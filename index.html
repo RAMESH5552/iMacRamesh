@@ -1304,6 +1304,96 @@
                 </div>
             </div>
 
+            <!-- FINAL 10% MASTER DIRECTION COMPASS (500–1,000 PT HIGH-CONVICTION COMPASS — RIGHT BELOW CHART) -->
+            <div id="master-direction-compass-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-indigo-950/35 to-gray-950 glow-yellow">
+                <!-- Header & Controls -->
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-amber-400 via-emerald-400 to-cyan-400 p-2 rounded-xl text-black font-black text-xs shadow-lg">
+                            <i class="fa-solid fa-compass"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">MASTER DIRECTION COMPASS • 500–1,000 PT HIGH-CONVICTION ENGINE</h3>
+                            <p id="mdc-meta-line" class="text-[10px] font-mono font-bold text-gray-300">All-Engine Confluence + Fresh Flow vs Closing Filter + Path Obstacle & Turn/Continuation Check</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="mdc-lock-badge" class="text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50">🧭 Compass Scanning...</span>
+                        <button type="button" onclick="resetMasterDirectionCompassLock()" class="bg-amber-500 hover:bg-amber-400 text-black px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-black transition shadow-md flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i> <span>Re-Align</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main High-Conviction Verdict & Locked Anchor Targets -->
+                <div class="bg-gray-900/95 border border-amber-400/45 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="mdc-state-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">
+                            Market State: Evaluating Fresh Order vs Closing...
+                        </span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span id="mdc-anchor-pill" class="text-xs font-mono font-black bg-gray-950 text-amber-300 px-2.5 py-1 rounded-lg border border-amber-400/40">
+                                Anchor: $--
+                            </span>
+                            <span id="mdc-conf-pill" class="text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-400/50">
+                                Confluence: --%
+                            </span>
+                        </div>
+                    </div>
+
+                    <h2 id="mdc-main-verdict" class="text-base sm:text-xl font-black text-amber-300 tracking-wide">
+                        அனைத்து இன்ஜின்களும் ஒருங்கிணைக்கப்பட்டு 500–1,000 புள்ளி திசை காட்டி தயாராகிறது...
+                    </h2>
+                    <p id="mdc-detail-desc" class="text-xs font-bold text-gray-200 leading-relaxed">
+                        புதிய பையர்ஸ் / செல்லர்ஸ் வரத்து, பழைய ஆர்டர் க்ளோசிங், மேல்/கீழ் பணக் குவியல் மற்றும் அனைத்து இன்ஜின்களின் ஒத்திசைவு சரிபார்க்கப்படுகிறது...
+                    </p>
+
+                    <!-- Dual-Side Conviction Meter Bar -->
+                    <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5 pt-2">
+                        <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
+                            <span id="mdc-up-pct-txt" class="text-emerald-400">🟢 மேல்நோக்கி (+500–1,000 Pts) பலம்: 50%</span>
+                            <span id="mdc-sl-txt" class="text-amber-300">Invalid / SL: --</span>
+                            <span id="mdc-dn-pct-txt" class="text-rose-400">🔴 கீழ்நோக்கி (-500–1,000 Pts) பலம்: 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-3.5 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                            <div id="mdc-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-700" style="width: 50%"></div>
+                            <div id="mdc-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-700" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Precision Pillars: (1) Current Market Action | (2) 500 & 1,000 Pt Targets | (3) Path Obstacle & Turn/Break | (4) Multi-Engine Vote Breakdown -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                    <!-- Pillar 1: Fresh Order vs Closing Diagnosis -->
+                    <div class="bg-gray-900/90 border border-cyan-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-cyan-300 block">1. இப்போதைய நிகழ்நேர நிலை (Action)</span>
+                        <h4 id="mdc-p1-val" class="text-xs font-mono font-black text-white">Scanning...</h4>
+                        <p id="mdc-p1-sub" class="text-[10px] font-bold text-gray-300 leading-snug">புதிய பையர்/செல்லர் vs பழைய ஆர்டர் க்ளோஸ்</p>
+                    </div>
+
+                    <!-- Pillar 2: Locked 500 & 1,000 Pt Targets -->
+                    <div class="bg-gray-900/90 border border-emerald-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-emerald-300 block">2. 500 & 1,000 Pt இலக்குகள்</span>
+                        <h4 id="mdc-p2-val" class="text-xs font-mono font-black text-emerald-300">500: $-- | 1K: $--</h4>
+                        <p id="mdc-p2-sub" class="text-[10px] font-bold text-gray-300 leading-snug">உறுதி செய்த விலையிலிருந்து மீதமுள்ள தூரம்</p>
+                    </div>
+
+                    <!-- Pillar 3: Path Obstacle & Turn vs Continuation -->
+                    <div class="bg-gray-900/90 border border-purple-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-purple-300 block">3. பாதைத் தடை & திருப்புமுனை</span>
+                        <h4 id="mdc-p3-val" class="text-xs font-mono font-black text-white">Wall: $--</h4>
+                        <p id="mdc-p3-sub" class="text-[10px] font-bold text-gray-300 leading-snug">தொட்டால் திரும்புமா அல்லது உடைத்து தொடருமா</p>
+                    </div>
+
+                    <!-- Pillar 4: Multi-Engine Confluence Votes -->
+                    <div class="bg-gray-900/90 border border-amber-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-amber-300 block">4. அனைத்து இன்ஜின்கள் வாக்கு</span>
+                        <h4 id="mdc-p4-val" class="text-xs font-mono font-black text-amber-300">UP --/6 | DN --/6</h4>
+                        <p id="mdc-p4-sub" class="text-[10px] font-bold text-gray-300 leading-snug">Options + MM + Flow + Primary + Wick + Whale</p>
+                    </div>
+                </div>
+            </div>
+
             <div id="next-500-1000-predictor-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-cyan-400 shadow-2xl space-y-3.5 bg-gradient-to-r from-gray-950 via-cyan-950/30 to-gray-950 glow-yellow">
                 <!-- Header & Lock Controls -->
                 <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
@@ -5442,6 +5532,286 @@
             }
         }
 
+
+        // =========================================================================
+        // MASTER DIRECTION COMPASS (FINAL 10% PRECISION • 500–1,000 PT ENGINE)
+        // Synthesizes:
+        //  1. Fresh Order (+OI + Inflow/Outflow) vs Position Closing (-OI) Weighting
+        //  2. All-Engine Confluence (Options + MM + Order Flow + Primary + Wick + Whale + 24h/7D)
+        //  3. Anti-Chop / Conflict Guard (Explicitly warns when engines clash or chop)
+        //  4. Locked Anchor + Exact 500 Pt & 1,000 Pt Targets + Path Obstacle Turn/Break Check
+        // =========================================================================
+        let mdcState = {
+            lockedSide: null,     // 'UP' | 'DOWN' | null
+            anchorPrice: 0,
+            slPrice: 0,
+            lockedAtMs: 0,
+            emaUpPct: null,
+            forceRealign: false
+        };
+
+        function resetMasterDirectionCompassLock() {
+            mdcState.lockedSide = null;
+            mdcState.anchorPrice = 0;
+            mdcState.slPrice = 0;
+            mdcState.lockedAtMs = 0;
+            mdcState.emaUpPct = null;
+            mdcState.forceRealign = true;
+            if (window.lastGlobalPrice && window.lastGlobalOI) {
+                updateMasterDirectionCompass(
+                    window.lastGlobalPrice,
+                    window.lastGlobalOI,
+                    window._lastTfSummary || {},
+                    cachedRealMoney
+                );
+            }
+        }
+
+        function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMoney) {
+            try {
+                if (!currentPrice || isNaN(currentPrice) || !currentOI || isNaN(currentOI)) return;
+                const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+                const setW = (id, p) => { const el = document.getElementById(id); if (el) el.style.width = `${p}%`; };
+
+                const forceFresh = !!mdcState.forceRealign;
+                mdcState.forceRealign = false;
+
+                const rm = realMoney || cachedRealMoney || {
+                    buyUsd: 0, sellUsd: 0, netUsd: 0, buyPct: 50, sellPct: 50,
+                    bid2500Usd: 0, ask2500Usd: 0, peakAskPrice: Math.round((currentPrice + 500) / 250) * 250,
+                    peakBidPrice: Math.round((currentPrice - 500) / 250) * 250
+                };
+
+                const tf5 = (tfSummary && tfSummary['5m']) ? tfSummary['5m'] : { diff: 0, priceDelta: 0 };
+                const tf10 = (tfSummary && tfSummary['10m']) ? tfSummary['10m'] : { diff: 0, priceDelta: 0 };
+                const tf30 = (tfSummary && tfSummary['30m']) ? tfSummary['30m'] : { diff: 0, priceDelta: 0 };
+                const tf1h = (tfSummary && tfSummary['1h']) ? tfSummary['1h'] : { diff: 0, priceDelta: 0 };
+
+                const stOi = (tf5.diff * 0.45) + (tf10.diff * 0.35) + (tf30.diff * 0.20);
+                const stPx = (tf5.priceDelta * 0.45) + (tf10.priceDelta * 0.35) + (tf30.priceDelta * 0.20);
+                const buyP = typeof rm.buyPct === 'number' ? rm.buyPct : 50;
+                const sellP = 100 - buyP;
+                const netUsd = typeof rm.netUsd === 'number' ? rm.netUsd : 0;
+
+                // Step 1: Classify Live Market Action (Fresh Order vs Closing)
+                let liveActionTitle = '⚖️ Balanced / Mixed Flow';
+                let liveActionNote = 'புதிய ஆர்டர்களும் க்ளோசிங்கும் சமநிலையில் உள்ளன';
+                let isFreshOrder = false;
+                let freshUpBoost = 0;
+
+                if (stOi > 15 && stPx >= 20 && netUsd >= 0) {
+                    liveActionTitle = '🟢 New Buyers (+OI & Inflow ↑)';
+                    liveActionNote = `புதிய வாங்கும் ஆர்டர்கள் (+${stOi.toFixed(0)} BTC OI • Inflow ${fmtUsdCompact(netUsd)})`;
+                    isFreshOrder = true;
+                    freshUpBoost = 14;
+                } else if (stOi > 15 && stPx <= -20 && netUsd <= 0) {
+                    liveActionTitle = '🔴 New Sellers (+OI & Outflow ↓)';
+                    liveActionNote = `புதிய விற்கும் ஆர்டர்கள் (+${stOi.toFixed(0)} BTC OI • Outflow ${fmtUsdCompact(netUsd)})`;
+                    isFreshOrder = true;
+                    freshUpBoost = -14;
+                } else if (stOi < -15 && stPx >= 0) {
+                    liveActionTitle = '⚡ Short Closing (-OI ↑)';
+                    liveActionNote = `பழைய Short க்ளோசிங் (${stOi.toFixed(0)} BTC OI) — தற்காலிக மேல் எழுச்சி`;
+                    freshUpBoost = 5; // Lower weight than fresh buyers
+                } else if (stOi < -15 && stPx < 0) {
+                    liveActionTitle = '⚠️ Long Closing (-OI ↓)';
+                    liveActionNote = `பழைய Long க்ளோசிங் (${stOi.toFixed(0)} BTC OI) — கீழ் வெளியேற்றம்`;
+                    freshUpBoost = -6;
+                } else {
+                    liveActionNote = netUsd >= 0
+                        ? `Net Inflow ${fmtUsdCompact(netUsd)} • OI ${stOi >= 0 ? '+' : ''}${stOi.toFixed(0)} BTC`
+                        : `Net Outflow ${fmtUsdCompact(netUsd)} • OI ${stOi >= 0 ? '+' : ''}${stOi.toFixed(0)} BTC`;
+                }
+
+                // Step 2: Gather All 6 Engine Signals (Options/MM/Flow, OI Delta, 24h/7D, Book Imbalance, 1h Trend, Liquidity Magnet)
+                const oiBull = typeof window._oiDeltaBullPct === 'number' ? window._oiDeltaBullPct : 50;
+                const stBull = typeof window._m247BullPct === 'number' ? window._m247BullPct : 50;
+                const bid25 = Math.max(1, rm.bid2500Usd || 0);
+                const ask25 = Math.max(1, rm.ask2500Usd || 0);
+                const bookUpShare = Math.round((bid25 / (bid25 + ask25)) * 100);
+
+                let upVotes = 0;
+                let dnVotes = 0;
+
+                // Vote 1: Executed Real Money Flow
+                if (buyP >= 53 && netUsd >= 0) upVotes++;
+                else if (sellP >= 53 && netUsd <= 0) dnVotes++;
+
+                // Vote 2: Short-Term Price + OI Momentum
+                if (stPx >= 35 && stOi >= -10) upVotes++;
+                else if (stPx <= -35 && stOi >= -10) dnVotes++;
+
+                // Vote 3: Multi-Timeframe OI Delta Engine
+                if (oiBull >= 54) upVotes++;
+                else if (oiBull <= 46) dnVotes++;
+
+                // Vote 4: 24h & 7D Structural Engine
+                if (stBull >= 54) upVotes++;
+                else if (stBull <= 46) dnVotes++;
+
+                // Vote 5: Order Book Liquidity Balance (+-2,500 Pts)
+                if (bookUpShare >= 53) upVotes++;
+                else if (bookUpShare <= 47) dnVotes++;
+
+                // Vote 6: 1-Hour Macro Candle & OI Direction
+                if ((tf1h.priceDelta || 0) >= 50) upVotes++;
+                else if ((tf1h.priceDelta || 0) <= -50) dnVotes++;
+
+                const rawUpPct = Math.max(15, Math.min(85, Math.round(
+                    (buyP * 0.24) +
+                    (bookUpShare * 0.22) +
+                    (oiBull * 0.22) +
+                    (stBull * 0.18) +
+                    ((50 + freshUpBoost) * 0.14)
+                )));
+
+                if (forceFresh || mdcState.emaUpPct === null) {
+                    mdcState.emaUpPct = rawUpPct;
+                } else {
+                    mdcState.emaUpPct = (mdcState.emaUpPct * 0.55) + (rawUpPct * 0.45);
+                }
+
+                const upPct = Math.round(mdcState.emaUpPct);
+                const dnPct = 100 - upPct;
+
+                // Step 3: Manage Locked Anchor & Invalid/SL (Auto-releases if 1,000 Pt target reached or SL breached)
+                if (mdcState.lockedSide === 'UP') {
+                    if (currentPrice >= mdcState.anchorPrice + 1000 || currentPrice <= mdcState.slPrice) {
+                        mdcState.lockedSide = null;
+                        mdcState.anchorPrice = 0;
+                    }
+                } else if (mdcState.lockedSide === 'DOWN') {
+                    if (currentPrice <= mdcState.anchorPrice - 1000 || currentPrice >= mdcState.slPrice) {
+                        mdcState.lockedSide = null;
+                        mdcState.anchorPrice = 0;
+                    }
+                }
+
+                // Require strong confluence (>= 4/6 engines aligned & >= 57% directional score) to lock a 500-1,000 Pt move
+                if (!mdcState.lockedSide) {
+                    if (upVotes >= 4 && dnVotes <= 1 && upPct >= 57) {
+                        const anc = Math.round(currentPrice);
+                        mdcState.lockedSide = 'UP';
+                        mdcState.anchorPrice = anc;
+                        mdcState.slPrice = anc - 350;
+                        mdcState.lockedAtMs = Date.now();
+                    } else if (dnVotes >= 4 && upVotes <= 1 && dnPct >= 57) {
+                        const anc = Math.round(currentPrice);
+                        mdcState.lockedSide = 'DOWN';
+                        mdcState.anchorPrice = anc;
+                        mdcState.slPrice = anc + 350;
+                        mdcState.lockedAtMs = Date.now();
+                    }
+                }
+
+                // Step 4: Forward Path Obstacle & Turn vs Continuation Analysis
+                const upWall = rm.peakAskPrice || (Math.round((currentPrice + 500) / 250) * 250);
+                const dnWall = rm.peakBidPrice || (Math.round((currentPrice - 500) / 250) * 250);
+
+                const cardEl = document.getElementById('master-direction-compass-card');
+                const badgeEl = document.getElementById('mdc-lock-badge');
+                const stateTagEl = document.getElementById('mdc-state-tag');
+                const verdictEl = document.getElementById('mdc-main-verdict');
+                const descEl = document.getElementById('mdc-detail-desc');
+
+                setT('mdc-up-pct-txt', `🟢 மேல்நோக்கி (+500–1,000 Pts) பலம்: ${upPct}%`);
+                setT('mdc-dn-pct-txt', `🔴 கீழ்நோக்கி (-500–1,000 Pts) பலம்: ${dnPct}%`);
+                setW('mdc-up-bar', upPct);
+                setW('mdc-dn-bar', dnPct);
+                setT('mdc-p1-val', liveActionTitle);
+                setT('mdc-p1-sub', liveActionNote);
+                setT('mdc-p4-val', `UP ${upVotes}/6 | DOWN ${dnVotes}/6`);
+                setT('mdc-p4-sub', isFreshOrder ? 'புதிய ஆர்டர் வேகம் உறுதி' : 'க்ளோசிங் / கலப்பு ஓட்டம்');
+
+                if (mdcState.lockedSide === 'UP') {
+                    const anc = mdcState.anchorPrice;
+                    const t500 = anc + 500;
+                    const t1000 = anc + 1000;
+                    const rem500 = Math.max(0, Math.round(t500 - currentPrice));
+                    const rem1000 = Math.max(0, Math.round(t1000 - currentPrice));
+
+                    if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/25 to-gray-950 glow-green";
+                    if (badgeEl) {
+                        badgeEl.innerText = `🧭 LOCKED UPWARD (${upPct}%) • +500–1,000 Pts`;
+                        badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60";
+                    }
+                    if (stateTagEl) stateTagEl.innerText = `State: ${liveActionTitle} | Confluence ${upVotes}/6`;
+                    setT('mdc-anchor-pill', `Anchor: $${anc.toLocaleString()}`);
+                    setT('mdc-conf-pill', `Conviction: ${upPct}%`);
+                    setT('mdc-sl-txt', `Invalid / SL: < $${mdcState.slPrice.toLocaleString()}`);
+
+                    if (verdictEl) {
+                        verdictEl.innerText = `உறுதி திசை: மேல்நோக்கி (UP) — $${anc.toLocaleString()}-லிருந்து +500 ($${t500.toLocaleString()}) முதல் +1,000 ($${t1000.toLocaleString()}) Pts செல்ல வாய்ப்பு அதிகம் 🚀`;
+                        verdictEl.className = "text-base sm:text-xl font-black text-emerald-400 tracking-wide";
+                    }
+                    if (descEl) {
+                        descEl.innerText = `திசை காட்டி ஆய்வு: ${upVotes}/6 இன்ஜின்கள் மேல்நோக்கிய பலத்தை (${upPct}%) உறுதி செய்துள்ளன. பாதையில் உள்ள $${upWall.toLocaleString()} தடையை வாங்கும் பணம் உடைத்தால் $${t1000.toLocaleString()} வரை தொடரும்; $${mdcState.slPrice.toLocaleString()}-க்கு கீழ் இறங்கினால் மட்டுமே திசை மாறும்.`;
+                    }
+                    setT('mdc-p2-val', `500: $${t500.toLocaleString()} | 1K: $${t1000.toLocaleString()}`);
+                    setT('mdc-p2-sub', `மீதமுள்ள தூரம்: ${rem500} Pts / ${rem1000} Pts`);
+                    setT('mdc-p3-val', `மேல் தடை: $${upWall.toLocaleString()}`);
+                    setT('mdc-p3-sub', `உடைத்தால் +1,000 Pts ($${t1000.toLocaleString()}) தொடர்ச்சி`);
+                } else if (mdcState.lockedSide === 'DOWN') {
+                    const anc = mdcState.anchorPrice;
+                    const t500 = anc - 500;
+                    const t1000 = anc - 1000;
+                    const rem500 = Math.max(0, Math.round(currentPrice - t500));
+                    const rem1000 = Math.max(0, Math.round(currentPrice - t1000));
+
+                    if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-rose-950/25 to-gray-950 glow-red";
+                    if (badgeEl) {
+                        badgeEl.innerText = `🧭 LOCKED DOWNWARD (${dnPct}%) • -500–1,000 Pts`;
+                        badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
+                    }
+                    if (stateTagEl) stateTagEl.innerText = `State: ${liveActionTitle} | Confluence ${dnVotes}/6`;
+                    setT('mdc-anchor-pill', `Anchor: $${anc.toLocaleString()}`);
+                    setT('mdc-conf-pill', `Conviction: ${dnPct}%`);
+                    setT('mdc-sl-txt', `Invalid / SL: > $${mdcState.slPrice.toLocaleString()}`);
+
+                    if (verdictEl) {
+                        verdictEl.innerText = `உறுதி திசை: கீழ்நோக்கி (DOWN) — $${anc.toLocaleString()}-லிருந்து -500 ($${t500.toLocaleString()}) முதல் -1,000 ($${t1000.toLocaleString()}) Pts இறங்க வாய்ப்பு அதிகம் 📉`;
+                        verdictEl.className = "text-base sm:text-xl font-black text-rose-400 tracking-wide";
+                    }
+                    if (descEl) {
+                        descEl.innerText = `திசை காட்டி ஆய்வு: ${dnVotes}/6 இன்ஜின்கள் கீழ்நோக்கிய அழுத்தத்தை (${dnPct}%) உறுதி செய்துள்ளன. பாதையில் உள்ள $${dnWall.toLocaleString()} ஆதரவை விற்பனை அழுத்தம் உடைத்தால் $${t1000.toLocaleString()} வரை இறங்கும்; $${mdcState.slPrice.toLocaleString()}-க்கு மேல் சென்றால் மட்டுமே திசை மாறும்.`;
+                    }
+                    setT('mdc-p2-val', `500: $${t500.toLocaleString()} | 1K: $${t1000.toLocaleString()}`);
+                    setT('mdc-p2-sub', `மீதமுள்ள தூரம்: ${rem500} Pts / ${rem1000} Pts`);
+                    setT('mdc-p3-val', `கீழ் ஆதரவு: $${dnWall.toLocaleString()}`);
+                    setT('mdc-p3-sub', `உடைத்தால் -1,000 Pts ($${t1000.toLocaleString()}) தொடர்ச்சி`);
+                } else {
+                    // Conflict / Chop Zone: Do NOT give a false 500-1,000 Pt lock when engines oppose each other
+                    const leanDir = upPct >= dnPct ? `மேல் சாய்வு (${upPct}%)` : `கீழ் சாய்வு (${dnPct}%)`;
+                    const estUp500 = Math.round(currentPrice + 500);
+                    const estDn500 = Math.round(currentPrice - 500);
+
+                    if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-amber-950/20 to-gray-950 glow-yellow";
+                    if (badgeEl) {
+                        badgeEl.innerText = `⚠️ CHOP / CONFLICT ZONE — WAIT FOR 4/6 LOCK`;
+                        badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
+                    }
+                    if (stateTagEl) stateTagEl.innerText = `State: ${liveActionTitle} | Mixed Signals (${leanDir})`;
+                    setT('mdc-anchor-pill', `Live: $${Math.round(currentPrice).toLocaleString()} (No Lock)`);
+                    setT('mdc-conf-pill', `UP ${upVotes}/6 vs DN ${dnVotes}/6`);
+                    setT('mdc-sl-txt', `Breakout Watch: $${dnWall.toLocaleString()} ↔ $${upWall.toLocaleString()}`);
+
+                    if (verdictEl) {
+                        verdictEl.innerText = `காத்திருக்கவும் (CHOP / DECISION ZONE) — இன்ஜின்கள் முரண்படுவதால் உறுதியான 500–1,000 Pt திசை இன்னும் பூட்டப்படவில்லை ⚖️`;
+                        verdictEl.className = "text-base sm:text-xl font-black text-amber-300 tracking-wide";
+                    }
+                    if (descEl) {
+                        descEl.innerText = `தற்போது ${leanDir} இருந்தாலும், அனைத்து இன்ஜின்களும் ஒரே திசையில் (குறைந்தது 4/6 & 57%+) ஒருமிக்கவில்லை. மேல் எல்லை $${upWall.toLocaleString()} அல்லது கீழ் எல்லை $${dnWall.toLocaleString()} உடைந்து 4/6 உறுதி வரும்போது அடுத்த 500–1,000 புள்ளி திசை தானாகப் பூட்டப்படும்.`;
+                    }
+                    setT('mdc-p2-val', `↑$${estUp500.toLocaleString()} | ↓$${estDn500.toLocaleString()}`);
+                    setT('mdc-p2-sub', `4/6 உறுதி வந்தபின் இலக்கு பூட்டப்படும்`);
+                    setT('mdc-p3-val', `↑$${upWall.toLocaleString()} ↔ ↓$${dnWall.toLocaleString()}`);
+                    setT('mdc-p3-sub', `எல்லையைத் தொட்டு திரும்புமா/உடையுமா எனக் கண்காணிப்பு`);
+                }
+            } catch (err) {
+                console.warn("Master Direction Compass warning:", err);
+            }
+        }
+
         async function fetchAllData() {
             try {
                 let tickerData = await fetchBinanceData('https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=BTCUSDT');
@@ -5789,6 +6159,7 @@
                 safeRunEngine('runIndependentChartEngine', () => { runIndependentChartEngine(currentPrice, highPrice, lowPrice, currentOI, tfSummary, activeKlines1h); });
                 safeRunEngine('updateOptions4TradersAndMasterTrend', () => { updateOptions4TradersAndMasterTrend(currentPrice, highPrice, lowPrice, currentOI, tfSummary, realMoney); });
                 safeRunEngine('updatePrimeHomeConfluenceEngine', () => { updatePrimeHomeConfluenceEngine(currentPrice, highPrice, lowPrice, currentOI, tfSummary, realMoney); });
+                safeRunEngine('updateMasterDirectionCompass', () => { updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMoney); });
                 safeRunEngine('updateConfirmed500To1000Engine', () => { updateConfirmed500To1000Engine(currentPrice, currentOI, tfSummary, realMoney); });
                 safeRunEngine('updateMultiYearVolumeProfileEngine', () => { updateMultiYearVolumeProfileEngine(currentPrice, currentOI, tfSummary, realMoney); });
                 safeRunEngine('refreshBitcoinGlobalNews', () => { refreshBitcoinGlobalNews(false); });
