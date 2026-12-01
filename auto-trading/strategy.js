@@ -1,4 +1,4 @@
-export function evaluatePosition({ activePosition, signalSide, price, blockedLockKey, anchorPrice = null, configEnabled = true, halted = false }) {
+export function evaluatePosition({ activePosition, signalSide, price, blockedLockKey, anchorPrice = null, configEnabled = true, halted = false, stopLossPoints = 200 }) {
   const side = String(signalSide || "UNKNOWN").toUpperCase();
   const value = Number(price);
   if (!Number.isFinite(value) || value <= 0) return { action: "INVALID_PRICE" };
@@ -7,7 +7,9 @@ export function evaluatePosition({ activePosition, signalSide, price, blockedLoc
     const entry = Number(activePosition.entryPrice);
     if (!Number.isFinite(entry) || entry <= 0) return { action: "INVALID_ACTIVE_ENTRY" };
     const adverse = activePosition.side === "LONG" ? entry - value : value - entry;
-    if (adverse >= 200) return { action: "STOP_LOSS_CLOSE", blockCurrentLock: true };
+    const stopDistance = Number(activePosition.stopLossPoints ?? stopLossPoints);
+    if (!Number.isFinite(stopDistance) || stopDistance <= 0) return { action: "INVALID_STOP_LOSS" };
+    if (adverse >= stopDistance) return { action: "STOP_LOSS_CLOSE", blockCurrentLock: true };
 
     const flipped = (activePosition.side === "LONG" && side === "DOWN") ||
       (activePosition.side === "SHORT" && side === "UP");
