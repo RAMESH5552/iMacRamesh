@@ -72,3 +72,42 @@ test("signed account reads are allowed while trading is disarmed", async () => {
     assert.equal(called, true);
   } finally { restore(); }
 });
+
+test("wallet balance read is signed against the India endpoint and allowed while disarmed", async () => {
+  try {
+    process.env.DELTA_ENV = "LIVE";
+    process.env.DELTA_API_KEY = "unit-test-key";
+    process.env.DELTA_API_SECRET = "unit-test-secret";
+    process.env.TRADING_ARMED = "false";
+    process.env.LIVE_TRADING_UNLOCKED = "false";
+    let captured;
+    globalThis.fetch = async (url, options) => {
+      captured = { url: String(url), options };
+      return { ok: true, status: 200, json: async () => ({ success: true, result: [{ asset_symbol: "INR", available_balance: "10000" }] }) };
+    };
+    const client = new DeltaClient();
+    const result = await client.walletBalances();
+    assert.deepEqual(result, [{ asset_symbol: "INR", available_balance: "10000" }]);
+    assert.equal(captured.url, "https://api.india.delta.exchange/v2/wallet/balances");
+    const timestamp = captured.options.headers.timestamp;
+    const expected = crypto.createHmac("sha256", "unit-test-secret")
+      .update("GET" + timestamp + "/v2/wallet/balances")
+      .digest("hex");
+    assert.equal(captured.options.headers.signature, expected);
+    assert.equal(captured.options.headers["api-key"], "unit-test-key");
+    assert.equal(captured.options.body, undefined);
+  } finally { restore(); }
+});
+
+test("wallet balance read fails clearly when API credentials are absent", async () => {
+  try {
+    process.env.DELTA_ENV = "LIVE";
+    delete process.env.DELTA_API_KEY;
+    delete process.env.DELTA_API_SECRET;
+    let called = false;
+    globalThis.fetch = async () => { called = true; throw new Error("must not call network"); };
+    const client = new DeltaClient();
+    await assert.rejects(() => client.walletBalances(), /credentials are not configured/);
+    assert.equal(called, false);
+  } finally { restore(); }
+});

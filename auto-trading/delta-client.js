@@ -43,6 +43,7 @@ export class DeltaClient {
 
   product(symbol = "BTCUSD") { return this.request("GET", `/v2/products/${encodeURIComponent(symbol)}`, { auth: false }); }
   ticker(symbol = "BTCUSD") { return this.request("GET", `/v2/tickers/${encodeURIComponent(symbol)}`, { auth: false }); }
+  walletBalances() { return this.request("GET", "/v2/wallet/balances"); }
   position(productId) { return this.request("GET", "/v2/positions", { query: `product_id=${encodeURIComponent(productId)}` }); }
   async setLeverage(productId, leverage) { return this.request("POST", `/v2/products/${productId}/orders/leverage`, { body: { leverage }, trade: true }); }
   async placeOrder(order) { return this.request("POST", "/v2/orders", { body: order, trade: true }); }
