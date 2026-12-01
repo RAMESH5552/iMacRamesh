@@ -1,0 +1,28 @@
+name: Auto Trading Backend Safety Checks
+on:
+  push:
+    branches:
+      - imr-autotrade-integration-20261201
+    paths:
+      - "auto-trading/**"
+      - "index.html"
+      - ".github/workflows/auto-trading-check.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "auto-trading/**"
+      - "index.html"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: auto-trading
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
