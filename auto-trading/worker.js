@@ -64,6 +64,7 @@ async function openPosition(side, price, config, lockKey) {
   const size = Math.floor(notional / (price * contractValue));
   if (!Number.isSafeInteger(size) || size < 1) throw new Error("Calculated contract size is below minimum or invalid");
   const clientOrderId = `imr-${crypto.randomUUID().replaceAll("-","").slice(0,24)}`;
+  await delta.setLeverage(PRODUCT_ID, Number(config.leverage));
   const order = await delta.placeOrder({ product_id: PRODUCT_ID, size, side: side === "LONG" ? "buy" : "sell", order_type: "market_order", reduce_only: false, client_order_id: clientOrderId });
   if (!order?.id) throw new Error("Exchange did not return an order ID; no local position was assumed");
   await logTrade({ clientOrderId, exchangeOrderId: String(order.id), side, action: "OPEN", size, price, reason: "DIRECTION_LOCK", status: order.state || "ACCEPTED", details: order });
@@ -134,9 +135,31 @@ async function processSignal(signal) {
   return { action: DRY_RUN ? "SIMULATED_ENTRY" : "ENTRY_SENT" };
 }
 
+async function reconcileStartup() {
+  if (DRY_RUN || !delta.hasCredentials) return;
+  const exchangePosition = await getPosition();
+  const state = await dbState();
+  if (exchangePosition && !state.active_position) {
+    await saveState({ halted: true, last_error: "Untracked exchange position detected at startup. Bot halted; owner must reconcile manually." });
+    return;
+  }
+  if (!exchangePosition && state.active_position && !state.active_position.simulated) {
+    await saveState({ active_position: null, last_error: "Exchange position is flat; stale local position cleared during reconciliation." });
+    return;
+  }
+  if (exchangePosition && state.active_position) {
+    const exchangeSide = directionOf(exchangePosition);
+    const exchangeSize = Math.abs(Number(exchangePosition.size));
+    if (exchangeSide !== state.active_position.side || exchangeSize !== Number(state.active_position.size)) {
+      await saveState({ halted: true, last_error: "Exchange/local position mismatch detected. New entries halted." });
+    }
+  }
+}
+
 async function run() {
   console.log(`IMR worker starting | mode=${process.env.DELTA_ENV || "TESTNET"} | execution=${DRY_RUN ? "PAPER/DISARMED" : "EXCHANGE-ARMED"}`);
   await pool.query("SELECT 1");
+  await reconcileStartup();
   while (true) {
     try {
       // Single-worker lease prevents two Render instances from processing orders simultaneously.
