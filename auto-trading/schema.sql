@@ -1,0 +1,47 @@
+CREATE TABLE IF NOT EXISTS imr_at_config (
+  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  config JSONB NOT NULL DEFAULT '{"enabled":false,"symbol":"BTCUSD","leverage":1,"capitalPct":5,"totalCapital":1000,"stopLossPoints":200,"minConfluence":4,"exitMode":"HOLD_UNTIL_FLIP","allowReverseEntry":true}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+INSERT INTO imr_at_config (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS imr_at_signals (
+  id BIGSERIAL PRIMARY KEY,
+  signal_id TEXT NOT NULL UNIQUE,
+  compass_side TEXT NOT NULL CHECK (compass_side IN ('UP','DOWN','SIDEWAYS','UNKNOWN')),
+  anchor_price NUMERIC,
+  current_price NUMERIC NOT NULL,
+  up_votes INTEGER NOT NULL DEFAULT 0,
+  down_votes INTEGER NOT NULL DEFAULT 0,
+  confluence INTEGER NOT NULL DEFAULT 0,
+  received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  processed_at TIMESTAMPTZ,
+  result JSONB
+);
+CREATE INDEX IF NOT EXISTS imr_at_signals_pending_idx ON imr_at_signals (id) WHERE processed_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS imr_at_state (
+  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  active_position JSONB,
+  blocked_lock_key TEXT,
+  last_signal JSONB,
+  last_error TEXT,
+  halted BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+INSERT INTO imr_at_state (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS imr_at_trades (
+  id BIGSERIAL PRIMARY KEY,
+  client_order_id TEXT UNIQUE,
+  exchange_order_id TEXT,
+  symbol TEXT NOT NULL,
+  side TEXT NOT NULL,
+  action TEXT NOT NULL,
+  size INTEGER,
+  price NUMERIC,
+  reason TEXT,
+  status TEXT NOT NULL,
+  details JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
