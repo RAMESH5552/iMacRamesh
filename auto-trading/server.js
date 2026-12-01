@@ -58,6 +58,8 @@ const server = http.createServer(async (req, res) => {
       const currentMode = currentConfig.rows[0]?.config?.marketType || "FUTURES";
       const currentState = await pool.query("SELECT active_position FROM imr_at_state WHERE id=1");
       if (currentMode !== marketType && currentState.rows[0]?.active_position) return json(res, 409, { ok: false, error: "Close and reconcile the current position before switching Futures/Options mode." });
+      const stopLossPoints = Number(input.stopLossPoints ?? currentConfig.rows[0]?.config?.stopLossPoints ?? 200);
+      if (!Number.isFinite(stopLossPoints) || stopLossPoints < 1 || stopLossPoints > 50000) return json(res, 400, { ok: false, error: "stopLossPoints must be between 1 and 50000 points" });
       const config = {
         enabled: marketType === "FUTURES" && input.enabled === true,
         marketType,
@@ -68,7 +70,7 @@ const server = http.createServer(async (req, res) => {
         leverage: Math.min(20, Math.max(1, Math.round(Number(input.leverage) || 1))),
         totalCapital: Math.max(0, Number(input.totalCapital) || 0),
         capitalPct: Math.min(100, Math.max(1, Number(input.capitalPct) || 5)),
-        stopLossPoints: 200,
+        stopLossPoints,
         minConfluence: 4,
         exitMode: "HOLD_UNTIL_FLIP",
         allowReverseEntry: true
