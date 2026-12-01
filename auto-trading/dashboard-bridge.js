@@ -46,6 +46,12 @@
     const capital = $("at-total-capital");
     const leverage = $("at-leverage-input");
     const pct = $("at-cap-pct-input");
+    const marketType = $("at-market-type");
+    const optionType = $("at-option-type");
+    const optionStrike = $("at-option-strike");
+    const optionExpiry = $("at-option-expiry");
+    const optionFields = $("at-options-contract-fields");
+    if (optionFields) optionFields.classList.toggle("hidden", (marketType?.value || "FUTURES") !== "OPTIONS");
     if (deltaAutoTradeState) {
       deltaAutoTradeState.envMode = "TESTNET";
       deltaAutoTradeState.apiKey = "";
@@ -54,12 +60,20 @@
       if (capital) deltaAutoTradeState.totalCapital = Math.max(0, Number(capital.value) || 0);
       if (leverage) deltaAutoTradeState.leverage = Math.min(20, Math.max(1, Number(leverage.value) || 1));
       if (pct) deltaAutoTradeState.capitalPct = Math.min(100, Math.max(1, Number(pct.value) || 5));
+      deltaAutoTradeState.marketType = marketType?.value === "OPTIONS" ? "OPTIONS" : "FUTURES";
+      deltaAutoTradeState.optionType = optionType?.value === "PUT" ? "PUT" : "CALL";
+      deltaAutoTradeState.optionStrike = Number(optionStrike?.value) || null;
+      deltaAutoTradeState.optionExpiry = optionExpiry?.value || "";
       try {
         const safe = { ...deltaAutoTradeState, apiKey: "", apiSecret: "", webhookUrl: "", enabled: false };
         localStorage.setItem(stateKey, JSON.stringify(safe));
       } catch {}
     }
     if (env) env.value = "TESTNET";
+    const marketType = $("at-market-type");
+    if (marketType) marketType.value = "FUTURES";
+    const optionFields = $("at-options-contract-fields");
+    if (optionFields) optionFields.classList.add("hidden");
   };
 
   window.toggleDeltaAutoTradePermission = async function () {
@@ -72,7 +86,11 @@
           enabled: nextEnabled,
           leverage: Number($("at-leverage-input")?.value || 1),
           totalCapital: Number($("at-total-capital")?.value || 0),
-          capitalPct: Number($("at-cap-pct-input")?.value || 5)
+          capitalPct: Number($("at-cap-pct-input")?.value || 5),
+          marketType: $("at-market-type")?.value || "FUTURES",
+          optionType: $("at-option-type")?.value || "CALL",
+          optionStrike: Number($("at-option-strike")?.value) || null,
+          optionExpiry: $("at-option-expiry")?.value || ""
         })
       });
       deltaAutoTradeState.enabled = Boolean(data.config.enabled);
@@ -81,7 +99,7 @@
       if (pill) pill.textContent = data.config.enabled ? "🟢 AUTO-TRADE: ON (BACKEND PAPER/TESTNET)" : "⛔ AUTO-TRADE: OFF";
       if (txt) txt.textContent = data.config.enabled ? "Disable Auto-Trade" : "Enable Auto-Trade";
       const status = $("at-conn-status-txt");
-      if (status) status.textContent = "Backend configuration saved. Execution remains server-disarmed until Testnet validation.";
+      if (status) status.textContent = data.config.marketType === "OPTIONS" ? "Options selected. Contract discovery, product ID and premium-risk validation are required; exchange execution remains locked." : "Futures selected. Execution remains server-disarmed until Testnet validation.";
     } catch (error) {
       const status = $("at-conn-status-txt");
       if (status) status.textContent = "Backend error: " + error.message;
@@ -98,6 +116,11 @@
       if (!health.ok) throw new Error("Backend health check failed");
       const [stateData, configData] = await Promise.all([api("/api/status"), api("/api/config")]);
       deltaAutoTradeState.enabled = Boolean(configData.config?.enabled);
+      if ($("at-market-type")) $("at-market-type").value = configData.config?.marketType || "FUTURES";
+      if ($("at-option-type")) $("at-option-type").value = configData.config?.optionType || "CALL";
+      if ($("at-option-strike")) $("at-option-strike").value = configData.config?.optionStrike || "";
+      if ($("at-option-expiry")) $("at-option-expiry").value = configData.config?.optionExpiry || "";
+      if ($("at-options-contract-fields")) $("at-options-contract-fields").classList.toggle("hidden", (configData.config?.marketType || "FUTURES") !== "OPTIONS");
       const pill = $("at-master-status-pill");
       const txt = $("at-master-toggle-txt");
       if (pill) pill.textContent = deltaAutoTradeState.enabled ? "🟢 AUTO-TRADE: ON (BACKEND)" : "⛔ AUTO-TRADE: OFF";
