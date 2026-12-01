@@ -113,6 +113,10 @@ async function closePosition(reason, price, blockLock = false) {
 async function processSignal(signal) {
   const config = await getConfig();
   const state = await dbState();
+  if (config.marketType === "OPTIONS") {
+    await saveState({ last_signal: { side: signal.compass_side, price: Number(signal.current_price), receivedAt: signal.received_at }, last_error: "Options mode selected. No order sent: option contract discovery, exact product ID, premium-based sizing and option-specific risk/exit checks are not yet implemented." });
+    return { action: "OPTIONS_MODE_LOCKED_NO_ORDER", reason: "Options execution requires dedicated contract and risk validation." };
+  }
   const price = Number(signal.current_price);
   const side = signal.compass_side;
   const decision = evaluatePosition({
