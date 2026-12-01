@@ -151,7 +151,9 @@ async function processSignal(signal) {
 }
 
 async function reconcileStartup() {
-  if (DRY_RUN || !delta.hasCredentials) return;
+  // Signed account reads are allowed while trading is disarmed. Reconcile any
+  // real exchange exposure before the worker starts processing signals.
+  if (!delta.hasCredentials) return;
   const exchangePosition = await getPosition();
   const state = await dbState();
   if (exchangePosition && !state.active_position) {
