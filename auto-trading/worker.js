@@ -146,7 +146,7 @@ async function run() {
         const q = await pool.query("SELECT * FROM imr_at_signals WHERE processed_at IS NULL ORDER BY id DESC LIMIT 1");
         if (q.rowCount) {
           const signal = q.rows[0];
-          await pool.query("UPDATE imr_at_signals SET processed_at=NOW(), result='{"superseded":true}'::jsonb WHERE processed_at IS NULL AND id < $1", [signal.id]);
+          await pool.query("UPDATE imr_at_signals SET processed_at=NOW(), result=$1::jsonb WHERE processed_at IS NULL AND id < $2", [JSON.stringify({ superseded: true }), signal.id]);
           try {
             const result = await processSignal(signal);
             await pool.query("UPDATE imr_at_signals SET processed_at=NOW(), result=$2::jsonb WHERE id=$1", [signal.id, JSON.stringify(result)]);
