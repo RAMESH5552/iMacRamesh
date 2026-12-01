@@ -54,6 +54,10 @@ const server = http.createServer(async (req, res) => {
       if (optionStrike !== null && (!Number.isFinite(optionStrike) || optionStrike <= 0)) return json(res, 400, { ok: false, error: "Option strike must be a positive number" });
       const optionExpiry = String(input.optionExpiry || "");
       if (optionExpiry && !/^\d{4}-\d{2}-\d{2}$/.test(optionExpiry)) return json(res, 400, { ok: false, error: "Option expiry must use YYYY-MM-DD" });
+      const currentConfig = await pool.query("SELECT config FROM imr_at_config WHERE id=1");
+      const currentMode = currentConfig.rows[0]?.config?.marketType || "FUTURES";
+      const currentState = await pool.query("SELECT active_position FROM imr_at_state WHERE id=1");
+      if (currentMode !== marketType && currentState.rows[0]?.active_position) return json(res, 409, { ok: false, error: "Close and reconcile the current position before switching Futures/Options mode." });
       const config = {
         enabled: marketType === "FUTURES" && input.enabled === true,
         marketType,
