@@ -1,0 +1,48 @@
+import crypto from "node:crypto";
+
+const BASES = {
+  TESTNET: "https://cdn-ind.testnet.deltaex.org",
+  LIVE: "https://api.india.delta.exchange"
+};
+
+export class DeltaClient {
+  constructor() {
+    this.mode = process.env.DELTA_ENV || "TESTNET";
+    if (!["TESTNET", "LIVE"].includes(this.mode)) throw new Error("DELTA_ENV must be TESTNET or LIVE");
+    this.base = BASES[this.mode];
+    this.key = process.env.DELTA_API_KEY || "";
+    this.secret = process.env.DELTA_API_SECRET || "";
+  }
+
+  get hasCredentials() { return Boolean(this.key && this.secret); }
+
+  async request(method, path, { query = "", body = null, auth = true } = {}) {
+    const payload = body === null ? "" : JSON.stringify(body);
+    const queryString = query ? (query.startsWith("?") ? query : `?${query}`) : "";
+    const url = this.base + path + queryString;
+    const headers = { "Accept": "application/json", "User-Agent": "imr-auto-trading/1.0", "Content-Type": "application/json" };
+    if (auth) {
+      if (!this.hasCredentials) throw new Error("Delta API credentials are not configured");
+      const timestamp = Math.floor(Date.now() / 1000).toString();
+      const prehash = method.toUpperCase() + timestamp + path + queryString + payload;
+      const signature = crypto.createHmac("sha256", this.secret).update(prehash).digest("hex");
+      headers["api-key"] = this.key;
+      headers.timestamp = timestamp;
+      headers.signature = signature;
+    }
+    const response = await fetch(url, { method, headers, body: payload || undefined, signal: AbortSignal.timeout(10000) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.success === false) {
+      const message = data?.error?.message || data?.error?.code || data?.message || `Delta HTTP ${response.status}`;
+      throw new Error(message);
+    }
+    return data.result;
+  }
+
+  product(symbol = "BTCUSD") { return this.request("GET", `/v2/products/${encodeURIComponent(symbol)}`, { auth: false }); }
+  ticker(symbol = "BTCUSD") { return this.request("GET", `/v2/tickers/${encodeURIComponent(symbol)}`, { auth: false }); }
+  position(productId) { return this.request("GET", "/v2/positions", { query: `product_id=${encodeURIComponent(productId)}` }); }
+  async placeOrder(order) { return this.request("POST", "/v2/orders", { body: order }); }
+  async cancelOrder(id) { return this.request("DELETE", `/v2/orders/${encodeURIComponent(id)}`); }
+  async openOrders(productId) { return this.request("GET", "/v2/orders", { query: `product_id=${productId}&state=open` }); }
+}
