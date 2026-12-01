@@ -86,6 +86,12 @@ const server = http.createServer(async (req, res) => {
       ]);
       return json(res, 200, { ok: true, state: state.rows[0], trades: trades.rows, pendingSignals: pending.rows[0].count, executionMode: process.env.DELTA_ENV || "TESTNET", tradingArmed: process.env.TRADING_ARMED === "true" });
     }
+    if (req.method === "POST" && url.pathname === "/api/reset-halt") {
+      const r = await pool.query("SELECT active_position FROM imr_at_state WHERE id=1");
+      if (r.rows[0]?.active_position) return json(res, 409, { ok: false, error: "Cannot reset while a bot-tracked position is recorded. Reconcile the exchange position first." });
+      await pool.query("UPDATE imr_at_state SET halted=false, last_error=NULL, updated_at=NOW() WHERE id=1");
+      return json(res, 200, { ok: true, halted: false });
+    }
     if (req.method === "POST" && url.pathname === "/api/emergency-stop") {
       await pool.query("UPDATE imr_at_config SET config=jsonb_set(config,'{enabled}','false'::jsonb), updated_at=NOW() WHERE id=1");
       await pool.query("UPDATE imr_at_state SET halted=true, updated_at=NOW() WHERE id=1");
