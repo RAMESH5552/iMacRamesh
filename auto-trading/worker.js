@@ -1,6 +1,7 @@
 import pg from "pg";
 import crypto from "node:crypto";
 import { DeltaClient } from "./delta-client.js";
+import { evaluatePosition } from "./strategy.js";
 
 const { Pool } = pg;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL?.includes("localhost") ? false : { rejectUnauthorized: false }, max: 4 });
@@ -114,29 +115,32 @@ async function processSignal(signal) {
   const state = await dbState();
   const price = Number(signal.current_price);
   const side = signal.compass_side;
-  const lockKey = `${side}_${signal.anchor_price || "NO_ANCHOR"}`;
+  const decision = evaluatePosition({
+    activePosition: state.active_position,
+    signalSide: side,
+    price,
+    anchorPrice: signal.anchor_price,
+    blockedLockKey: state.blocked_lock_key,
+    configEnabled: config.enabled,
+    halted: state.halted
+  });
   await saveState({ last_signal: { side, price, anchorPrice: signal.anchor_price, upVotes: signal.up_votes, downVotes: signal.down_votes, receivedAt: signal.received_at } });
-  let active = state.active_position;
-  if (active) {
-    const adverse = active.side === "LONG" ? active.entryPrice - price : price - active.entryPrice;
-    if (adverse >= 200) {
-      await closePosition("REVERSE_200_POINT_STOP", price, true);
-      return { action: "STOP_LOSS_CLOSE", price };
-    }
-    const flipped = (active.side === "LONG" && side === "DOWN") || (active.side === "SHORT" && side === "UP");
-    if (flipped) {
-      await closePosition("DIRECTION_FLIP", price, false);
-      active = null;
-      if (!config.enabled || !config.allowReverseEntry) return { action: "CLOSED_ON_FLIP" };
-      await openPosition(side === "UP" ? "LONG" : "SHORT", price, config, lockKey);
-      return { action: "REVERSED_AFTER_CLOSE" };
-    }
-    return { action: "HOLD" };
+
+  if (decision.action === "STOP_LOSS_CLOSE") {
+    await closePosition("REVERSE_200_POINT_STOP", price, true);
+    return { action: decision.action, price };
   }
-  if (!config.enabled || state.halted || !["UP","DOWN"].includes(side)) return { action: "NO_ENTRY" };
-  if (state.blocked_lock_key === lockKey) return { action: "WAIT_FOR_NEW_DIRECTION_LOCK" };
-  await openPosition(side === "UP" ? "LONG" : "SHORT", price, config, lockKey);
-  return { action: DRY_RUN ? "SIMULATED_ENTRY" : "ENTRY_SENT" };
+  if (decision.action === "DIRECTION_FLIP_CLOSE") {
+    await closePosition("DIRECTION_FLIP", price, false);
+    if (!config.enabled || !config.allowReverseEntry) return { action: "CLOSED_ON_FLIP" };
+    await openPosition(decision.reverseSide, price, config, `${side}_${signal.anchor_price || "NO_ANCHOR"}`);
+    return { action: "REVERSED_AFTER_CLOSE" };
+  }
+  if (decision.action === "OPEN") {
+    await openPosition(decision.side, price, config, decision.lockKey);
+    return { action: DRY_RUN ? "SIMULATED_ENTRY" : "ENTRY_SENT" };
+  }
+  return { action: decision.action };
 }
 
 async function reconcileStartup() {
