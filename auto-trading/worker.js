@@ -7,7 +7,9 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process
 const delta = new DeltaClient();
 const PRODUCT_ID = Number(process.env.DELTA_PRODUCT_ID || 27);
 const SYMBOL = "BTCUSD";
-const DRY_RUN = process.env.TRADING_ARMED !== "true";
+const LIVE_UNLOCKED = process.env.LIVE_TRADING_UNLOCKED === "true";
+const EXCHANGE_ARMED = process.env.TRADING_ARMED === "true";
+const DRY_RUN = !EXCHANGE_ARMED || (process.env.DELTA_ENV === "LIVE" && !LIVE_UNLOCKED);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function dbState() {
@@ -43,6 +45,12 @@ function directionOf(position) {
   return Number(position.size) > 0 ? "LONG" : "SHORT";
 }
 async function openPosition(side, price, config, lockKey) {
+  if (DRY_RUN) {
+    const clientOrderId = `imr-paper-${crypto.randomUUID().replaceAll("-","").slice(0,20)}`;
+    await logTrade({ clientOrderId, side, action: "OPEN", size: 1, price, reason: "PAPER_MODE", status: "SIMULATED", details: { lockKey, leverage: config.leverage, capitalPct: config.capitalPct } });
+    await saveState({ active_position: { side, entryPrice: price, size: 1, lockKey, simulated: true, openedAt: new Date().toISOString() }, last_error: null });
+    return;
+  }
   const product = await delta.product(SYMBOL);
   const contractValue = Number(product?.contract_value);
   if (!Number.isFinite(contractValue) || contractValue <= 0) throw new Error("Cannot verify Delta contract_value; refusing to size order");
@@ -56,11 +64,6 @@ async function openPosition(side, price, config, lockKey) {
   const size = Math.floor(notional / (price * contractValue));
   if (!Number.isSafeInteger(size) || size < 1) throw new Error("Calculated contract size is below minimum or invalid");
   const clientOrderId = `imr-${crypto.randomUUID().replaceAll("-","").slice(0,24)}`;
-  if (DRY_RUN) {
-    await logTrade({ clientOrderId, side, action: "OPEN", size, price, reason: "DRY_RUN", status: "SIMULATED", details: { lockKey, notional, contractValue } });
-    await saveState({ active_position: { side, entryPrice: price, size, lockKey, simulated: true, openedAt: new Date().toISOString() }, last_error: null });
-    return;
-  }
   const order = await delta.placeOrder({ product_id: PRODUCT_ID, size, side: side === "LONG" ? "buy" : "sell", order_type: "market_order", reduce_only: false, client_order_id: clientOrderId });
   if (!order?.id) throw new Error("Exchange did not return an order ID; no local position was assumed");
   await logTrade({ clientOrderId, exchangeOrderId: String(order.id), side, action: "OPEN", size, price, reason: "DIRECTION_LOCK", status: order.state || "ACCEPTED", details: order });
@@ -132,7 +135,7 @@ async function processSignal(signal) {
 }
 
 async function run() {
-  console.log(`IMR worker starting | mode=${process.env.DELTA_ENV || "TESTNET"} | armed=${!DRY_RUN}`);
+  console.log(`IMR worker starting | mode=${process.env.DELTA_ENV || "TESTNET"} | execution=${DRY_RUN ? "PAPER/DISARMED" : "EXCHANGE-ARMED"}`);
   await pool.query("SELECT 1");
   while (true) {
     try {
