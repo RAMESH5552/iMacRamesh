@@ -79,11 +79,13 @@ async function openPosition(side, price, config, lockKey) {
   const entry = Number(live.entry_price);
   const actualSize = Math.abs(Number(live.size));
   if (!(entry > 0 && actualSize > 0)) throw new Error("Invalid exchange position after entry");
-  const stopPrice = side === "LONG" ? entry - 200 : entry + 200;
+  const stopLossPoints = Number(config.stopLossPoints) || 200;
+  if (!Number.isFinite(stopLossPoints) || stopLossPoints <= 0) throw new Error("Owner stop-loss distance is invalid");
+  const stopPrice = side === "LONG" ? entry - stopLossPoints : entry + stopLossPoints;
   const stopId = `imr-sl-${crypto.randomUUID().replaceAll("-","").slice(0,20)}`;
   const stop = await delta.placeOrder({ product_id: PRODUCT_ID, size: actualSize, side: side === "LONG" ? "sell" : "buy", order_type: "market_order", stop_order_type: "stop_loss_order", stop_price: String(stopPrice), stop_trigger_method: "last_traded_price", reduce_only: true, client_order_id: stopId });
   if (!stop?.id) throw new Error("Exchange stop-loss order was not confirmed; emergency close required");
-  await saveState({ active_position: { side, entryPrice: entry, size: actualSize, lockKey, exchangeOrderId: String(order.id), stopOrderId: String(stop.id), openedAt: new Date().toISOString() }, last_error: null });
+  await saveState({ active_position: { side, entryPrice: entry, size: actualSize, stopLossPoints, stopPrice, lockKey, exchangeOrderId: String(order.id), stopOrderId: String(stop.id), openedAt: new Date().toISOString() }, last_error: null });
 }
 async function closePosition(reason, price, blockLock = false) {
   const state = await dbState();
@@ -126,7 +128,8 @@ async function processSignal(signal) {
     anchorPrice: signal.anchor_price,
     blockedLockKey: state.blocked_lock_key,
     configEnabled: config.enabled,
-    halted: state.halted
+    halted: state.halted,
+    stopLossPoints: Number(config.stopLossPoints) || 200
   });
   await saveState({ last_signal: { side, price, anchorPrice: signal.anchor_price, upVotes: signal.up_votes, downVotes: signal.down_votes, receivedAt: signal.received_at } });
 
@@ -197,7 +200,9 @@ async function run() {
           const price = await getPrice();
           const p = state.active_position;
           const adverse = p.side === "LONG" ? p.entryPrice - price : price - p.entryPrice;
-          if (adverse >= 200) await closePosition("REVERSE_200_POINT_STOP", price, true);
+          const stopDistance = Number(p.stopLossPoints ?? config.stopLossPoints ?? 200);
+          if (!Number.isFinite(stopDistance) || stopDistance <= 0) throw new Error("Invalid active stop-loss distance; worker halted for safety");
+          if (adverse >= stopDistance) await closePosition(`REVERSE_${stopDistance}_POINT_STOP`, price, true);
         }
         await pool.query("SELECT pg_advisory_unlock(591986)");
       }
