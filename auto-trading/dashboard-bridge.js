@@ -70,9 +70,7 @@
       } catch {}
     }
     if (env) env.value = "TESTNET";
-    const marketType = $("at-market-type");
     if (marketType) marketType.value = "FUTURES";
-    const optionFields = $("at-options-contract-fields");
     if (optionFields) optionFields.classList.add("hidden");
   };
 
