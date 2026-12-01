@@ -218,6 +218,98 @@ async function closePosition(reason, price, blockLock = false) {
   if (!flat) throw new Error("Position remains open after reduce-only close attempt; worker halted and owner must reconcile");
   await saveState({ active_position: null, blocked_lock_key: blockLock ? local.lockKey : state.blocked_lock_key });
 }
+async function processManualRequest(request) {
+  const requestId = request.request_id;
+  if (DRY_RUN) throw new Error("EXCHANGE_TRADING_DISARMED: manual orders require the separate server-side exchange trading safety approval. Auto OFF does not disable manual controls, but this deployment is not armed.");
+  if (!delta.hasCredentials) throw new Error("Delta credentials are unavailable on the execution worker");
+  if (request.action === "OPEN") {
+    const existing = await getPosition();
+    if (existing) throw new Error("Manual entry refused: an exchange position already exists. Use Manual Close or reconcile it first.");
+    const product = await delta.product(SYMBOL);
+    if (!product || Number(product.id) !== PRODUCT_ID || String(product.symbol || "").toUpperCase() !== SYMBOL) throw new Error("Delta product identity mismatch");
+    if (product.state && !["live","trading"].includes(String(product.state).toLowerCase())) throw new Error("Delta product is not tradable");
+    const size = Number(request.size);
+    if (!Number.isSafeInteger(size) || size < 1) throw new Error("Manual contract size is invalid");
+    const side = request.side;
+    const config = await getConfig();
+    await delta.setLeverage(PRODUCT_ID, Number(config.leverage) || 1);
+    const clientOrderId = "imr-mn-" + crypto.randomUUID().replaceAll("-","").slice(0,24);
+    let order;
+    try { order = await delta.placeOrder({ product_id: PRODUCT_ID, size, side: side === "LONG" ? "buy" : "sell", order_type: "market_order", reduce_only: false, client_order_id: clientOrderId }); }
+    catch { order = await recoverOrderByClientId(clientOrderId); }
+    if (!order?.id) order = await recoverOrderByClientId(clientOrderId);
+    if (!order?.id) throw new Error("Manual entry outcome is uncertain; do not retry");
+    if (Number(order.unfilled_size) > 0 || ["open","pending"].includes(String(order.state || "").toLowerCase())) {
+      await delta.cancelOrder(order.id);
+      order = await recoverOrderByClientId(clientOrderId);
+      if (["open","pending"].includes(String(order?.state || "").toLowerCase()) && Number(order?.unfilled_size) > 0) {
+        await emergencyCloseAndVerify("Manual entry remainder could not be cancelled", side);
+        throw new Error("Manual entry remainder remains active; emergency close attempted");
+      }
+    }
+    const live = await waitForPosition({ expectedSide: side, timeoutMs: 15000 });
+    if (!live || !Number(live.size)) throw new Error("Manual entry position not confirmed; reconcile Delta before retry");
+    const entry = Number(live.entry_price), actualSize = Math.abs(Number(live.size));
+    const stopLossPoints = Number(request.stop_loss_points);
+    const stopPrice = side === "LONG" ? entry - stopLossPoints : entry + stopLossPoints;
+    if (!(entry > 0 && actualSize > 0 && stopPrice > 0 && stopLossPoints > 0)) {
+      await emergencyCloseAndVerify("Invalid manual entry or stop data", side);
+      throw new Error("Manual entry data invalid; emergency close attempted");
+    }
+    const stopClientId = "imr-ms-" + crypto.randomUUID().replaceAll("-","").slice(0,22);
+    let stop;
+    try { stop = await delta.placeOrder({ product_id: PRODUCT_ID, size: actualSize, side: side === "LONG" ? "sell" : "buy", order_type: "market_order", stop_order_type: "stop_loss_order", stop_price: String(stopPrice), stop_trigger_method: "last_traded_price", reduce_only: true, client_order_id: stopClientId }); }
+    catch { stop = await recoverOrderByClientId(stopClientId); }
+    if (!stop?.id) { await emergencyCloseAndVerify("Manual protective stop not confirmed", side); throw new Error("Manual protective stop failed; emergency close attempted"); }
+    const activeOrders = await delta.openOrders(PRODUCT_ID);
+    const orders = Array.isArray(activeOrders) ? activeOrders : (activeOrders?.result || []);
+    if (!orders.some(item => String(item.id) === String(stop.id) && item.reduce_only === true)) {
+      await emergencyCloseAndVerify("Manual protective stop not visible", side);
+      throw new Error("Manual protective stop visibility failed; emergency close attempted");
+    }
+    await logTrade({ clientOrderId, exchangeOrderId: String(order.id), side, action: "MANUAL_OPEN", size: actualSize, price: entry, reason: "OWNER_MANUAL", status: order.state || "ACCEPTED", details: { order, stopOrderId: String(stop.id), stopPrice } });
+    await saveState({ active_position: { origin: "MANUAL", side, entryPrice: entry, size: actualSize, stopLossPoints, stopPrice, stopOrderId: String(stop.id), stopClientOrderId: stopClientId, entryClientOrderId: clientOrderId, exchangeOrderId: String(order.id), openedAt: new Date().toISOString(), protected: true }, last_error: null });
+    return { action: "MANUAL_OPEN", side, size: actualSize, entryPrice: entry, stopPrice };
+  }
+  if (request.action === "CLOSE") {
+    const live = await getPosition();
+    if (!live || !Number(live.size)) {
+      await saveState({ active_position: null });
+      return { action: "ALREADY_FLAT" };
+    }
+    const state = await dbState();
+    if (state.active_position?.stopOrderId) {
+      try { await delta.cancelOrder(state.active_position.stopOrderId); } catch (e) { throw new Error("Could not confirm protective stop cancellation before manual close: " + e.message); }
+    }
+    const closeId = "imr-mc-" + crypto.randomUUID().replaceAll("-","").slice(0,22);
+    const side = Number(live.size) > 0 ? "sell" : "buy";
+    let order;
+    try { order = await delta.placeOrder({ product_id: PRODUCT_ID, size: Math.abs(Number(live.size)), side, order_type: "market_order", reduce_only: true, client_order_id: closeId }); }
+    catch { order = await recoverOrderByClientId(closeId); }
+    if (!order?.id) throw new Error("Manual close outcome uncertain; inspect Delta before retry");
+    if (!await waitUntilFlat(20000)) throw new Error("Manual close submitted but exchange has not confirmed flat; worker halted for reconciliation");
+    await logTrade({ clientOrderId: closeId, exchangeOrderId: String(order.id), side: directionOf(live), action: "MANUAL_CLOSE", size: Math.abs(Number(live.size)), reason: "OWNER_MANUAL_CLOSE", status: order.state || "ACCEPTED", details: order });
+    await saveState({ active_position: null, blocked_lock_key: state.active_position?.lockKey || state.blocked_lock_key, last_error: null });
+    return { action: "MANUAL_CLOSE", flat: true };
+  }
+  throw new Error("Unknown manual request action");
+}
+
+async function processManualQueue(client) {
+  const q = await client.query("SELECT * FROM imr_at_manual_requests WHERE status='QUEUED' ORDER BY id ASC LIMIT 1 FOR UPDATE SKIP LOCKED");
+  if (!q.rowCount) return false;
+  const request = q.rows[0];
+  await client.query("UPDATE imr_at_manual_requests SET status='PROCESSING',updated_at=NOW() WHERE id=$1", [request.id]);
+  try {
+    const result = await processManualRequest(request);
+    await client.query("UPDATE imr_at_manual_requests SET status='COMPLETED',result=$2::jsonb,updated_at=NOW() WHERE id=$1", [request.id, JSON.stringify(result)]);
+  } catch (error) {
+    await client.query("UPDATE imr_at_manual_requests SET status='FAILED',result=$2::jsonb,updated_at=NOW() WHERE id=$1", [request.id, JSON.stringify({ error: error.message })]);
+    await saveState({ last_error: error.message, halted: true });
+  }
+  return true;
+}
+
 async function processSignal(signal) {
   const config = await getConfig();
   const state = await dbState();
@@ -312,6 +404,8 @@ async function run() {
         const lock = await client.query("SELECT pg_try_advisory_lock(591986) AS locked");
         locked = Boolean(lock.rows[0]?.locked);
         if (locked) {
+          const manualHandled = await processManualQueue(client);
+          if (!manualHandled) {
           const q = await client.query("SELECT * FROM imr_at_signals WHERE processed_at IS NULL ORDER BY id DESC LIMIT 1");
           if (q.rowCount) {
             const signal = q.rows[0];
@@ -324,6 +418,7 @@ async function run() {
               await saveState({ last_error: e.message, halted: true });
               await client.query("UPDATE imr_at_signals SET processed_at=NOW(), result=$2::jsonb WHERE id=$1", [signal.id, JSON.stringify({ error: e.message, halted: true })]);
             }
+          }
           }
           const config = await getConfig();
           const state = await dbState();
