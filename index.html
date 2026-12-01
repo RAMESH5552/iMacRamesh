@@ -575,6 +575,24 @@
                         </select>
                     </div>
                     <div class="space-y-1">
+                        <label class="text-[10px] font-black text-violet-300 uppercase">3. Trading Market Type</label>
+                        <select id="at-market-type" onchange="saveDeltaAutoTradeConfig()" class="w-full bg-gray-950 border border-violet-500/50 rounded-lg px-2.5 py-2 font-black text-violet-200 text-xs outline-none">
+                            <option value="FUTURES" selected>Futures Trading</option>
+                            <option value="OPTIONS">Options Trading</option>
+                        </select>
+                    </div>
+                    <div id="at-options-contract-fields" class="hidden space-y-1">
+                        <label class="text-[10px] font-black text-violet-300 uppercase">Options Contract Selection</label>
+                        <div class="grid grid-cols-3 gap-1">
+                            <select id="at-option-type" onchange="saveDeltaAutoTradeConfig()" class="bg-gray-950 border border-gray-700 rounded-lg px-2 py-2 text-xs text-white">
+                                <option value="CALL">CALL</option><option value="PUT">PUT</option>
+                            </select>
+                            <input id="at-option-strike" type="number" min="1" step="any" placeholder="Strike" onchange="saveDeltaAutoTradeConfig()" class="min-w-0 bg-gray-950 border border-gray-700 rounded-lg px-2 py-2 text-xs text-white">
+                            <input id="at-option-expiry" type="date" onchange="saveDeltaAutoTradeConfig()" class="min-w-0 bg-gray-950 border border-gray-700 rounded-lg px-2 py-2 text-xs text-white">
+                        </div>
+                        <p class="text-[10px] text-amber-300">Options contract auto-execution remains locked until the exact Delta contract/product ID, premium sizing and exit rules are verified.</p>
+                    </div>
+                    <div class="space-y-1">
                         <label class="text-[10px] font-black text-cyan-300 uppercase">3. Render Backend HTTPS URL</label>
                         <input type="url" id="at-api-key" onchange="saveDeltaAutoTradeConfig()" placeholder="https://your-auto-trading-api.onrender.com" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 font-mono text-xs text-amber-300 outline-none">
                     </div>
