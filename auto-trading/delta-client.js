@@ -12,6 +12,7 @@ export class DeltaClient {
     this.base = BASES[this.mode];
     this.key = process.env.DELTA_API_KEY || "";
     this.secret = process.env.DELTA_API_SECRET || "";
+    this.tradingAllowed = process.env.TRADING_ARMED === "true" && (this.mode !== "LIVE" || process.env.LIVE_TRADING_UNLOCKED === "true");
   }
 
   get hasCredentials() { return Boolean(this.key && this.secret); }
@@ -22,6 +23,7 @@ export class DeltaClient {
     const url = this.base + path + queryString;
     const headers = { "Accept": "application/json", "User-Agent": "imr-auto-trading/1.0", "Content-Type": "application/json" };
     if (auth) {
+      if (!this.tradingAllowed) throw new Error("Exchange trading is disarmed by server safety settings");
       if (!this.hasCredentials) throw new Error("Delta API credentials are not configured");
       const timestamp = Math.floor(Date.now() / 1000).toString();
       const prehash = method.toUpperCase() + timestamp + path + queryString + payload;
