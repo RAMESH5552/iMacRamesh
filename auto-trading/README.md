@@ -55,3 +55,13 @@ The current worker code is an initial protected integration, not a certified liv
 - Options mode stores CALL/PUT, strike and expiry preferences, but is deliberately execution-locked. The current worker will record `OPTIONS_MODE_LOCKED_NO_ORDER` and will not send an order.
 - Do not treat the Options selector as completed Options trading. Before enabling Options execution, implement and validate Delta option-chain/product discovery, exact option product ID resolution, expiry/strike/side matching, premium-based quantity and margin checks, bid/ask/liquidity checks, option-specific exits and stop handling, and expiry/settlement safeguards on Testnet.
 - Switching market mode while a position is open must be prevented in the next UI/API hardening step; always close and reconcile the active position before changing product family.
+
+
+## Owner Manual Trading API (initial backend queue implementation)
+
+- `POST /api/manual/order` — owner-only; body: `{ "side":"LONG|SHORT", "size":1, "stopLossPoints":200 }`. Queues a whole-contract market entry and requires a protective stop.
+- `POST /api/manual/close` — owner-only; queues reduce-only close for the actual exchange position size.
+- `GET /api/manual/requests` — owner-only; returns recent request states.
+- Manual requests are executed by the same PostgreSQL-advisory-locked worker as Auto signals. Auto OFF does not block manual requests; the separate server-side `TRADING_ARMED` / live unlock safety gate still blocks all exchange mutations until deployment validation is complete.
+- Manual entry is rejected if an exchange position already exists. This prevents silent netting/averaging with an Auto position. Owner must close/reconcile first.
+- Manual orders are not available for live use until the India-hosted worker, secure owner session, API permissions and exchange lifecycle tests are verified. No API key belongs in browser code.
