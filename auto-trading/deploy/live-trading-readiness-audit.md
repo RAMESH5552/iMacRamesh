@@ -4,6 +4,10 @@
 
 **NOT READY FOR LIVE TRADING. Keep `TRADING_ARMED=false` and `LIVE_TRADING_UNLOCKED=false`.**
 
+Latest code changes include Delta order lookup by client order ID, entry timeout recovery without blind duplicate submissions, cancellation of unfilled entry remainder, protective stop visibility verification, emergency reduce-only close attempt with flat-position polling, same-connection advisory lock release, product ID/symbol validation, startup protective-stop reconciliation, and a guard against simulated closure of a real position while disarmed.
+
+A GitHub Actions CI workflow now runs `npm test`. Latest run: https://github.com/RAMESH5552/iMacRamesh/actions/runs/46619754339 — **success**. This confirms the existing syntax/strategy tests and newly added Delta signing/disarmed-gate unit tests passed. It does not exercise a real Delta account, live order, AWS network/IP allowlist, database, or real stop-loss trigger.
+
 This is a source-code review of the current branch, not a successful end-to-end exchange test. No AWS Mumbai worker has been provisioned, no India static IPv4 has been verified/whitelisted, no Delta API credentials have been installed, and no live order has been sent.
 
 ## Verified against current Delta India documentation
@@ -21,7 +25,7 @@ Official reference: https://docs.delta.exchange/
 
 ## Blocking issues found in source review
 
-1. **No tested live deployment** — the AWS Mumbai instance, static IPv4, database connection, service startup and single-worker cutover have not been executed.
+1. **No tested live deployment (still blocking)** — the AWS Mumbai instance, static IPv4, database connection, service startup and single-worker cutover have not been executed.
 2. **No live credential verification** — no API key has been configured or tested from the final India static IPv4. Do not send keys in chat.
 3. **Product metadata and sizing are unverified** — product ID, contract value, settlement asset, minimum size, margin requirements and account collateral must be fetched from the India production API and independently checked before any quantity calculation.
 4. **Partial-fill / uncertain-order handling is incomplete** — current entry flow expects the position to be visible immediately after the order response. It does not robustly reconcile order state, partial fills, delayed position updates or network timeout after an order may already have reached Delta.
@@ -34,13 +38,13 @@ Official reference: https://docs.delta.exchange/
 
 ## Required completion gates
 
-- Add isolated unit tests for request signing and exact URL/query/body prehash.
+- [x] Add isolated unit tests for request signing and exact URL/query/body prehash.
 - Add mocked integration tests for product metadata, order create, pending/partial/full fill, stop create, cancel, reduce-only close, timeout/duplicate client order ID, and API error responses.
-- Make entry/stop workflow fail-safe: if protection cannot be confirmed, reconcile by client order ID and exchange position, then attempt reduce-only close; verify flat; otherwise preserve an explicit unresolved exposure state and halt all new entries.
+- [x] Add client-order-ID recovery for uncertain entry/stop responses, cancel partial unfilled entry remainder, attempt reduce-only emergency close and poll for flat; unresolved outcomes halt the worker. [ ] Exercise all failure branches against a controlled Delta environment.
 - Reconcile positions, open/pending orders, protective stops and recent fills at startup and continuously.
-- Guarantee advisory lock release in `finally` using a dedicated checked-out DB client.
+- [x] Guarantee advisory lock release in `finally` using a dedicated checked-out DB client.
 - Harden Owner Dashboard authentication without exposing the owner token to public browser storage.
-- Run the full automated suite on the branch and record actual output.
+- [x] Run the GitHub Actions automated suite successfully: https://github.com/RAMESH5552/iMacRamesh/actions/runs/46619754339.
 - Deploy the worker on AWS Mumbai with static IPv4; verify India geolocation and Delta IP whitelist.
 - Verify API key has Trading permission only and no withdrawal permission.
 - Start with trading disarmed; verify read-only account/product/position/order reads and dashboard status first.
