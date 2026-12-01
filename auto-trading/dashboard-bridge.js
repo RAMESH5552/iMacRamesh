@@ -46,6 +46,7 @@
     const capital = $("at-total-capital");
     const leverage = $("at-leverage-input");
     const pct = $("at-cap-pct-input");
+    const stopLoss = $("at-rev-pts-input") || $("at-rev-pts-slider");
     const marketType = $("at-market-type");
     const optionType = $("at-option-type");
     const optionStrike = $("at-option-strike");
@@ -85,6 +86,7 @@
           leverage: Number($("at-leverage-input")?.value || 1),
           totalCapital: Number($("at-total-capital")?.value || 0),
           capitalPct: Number($("at-cap-pct-input")?.value || 5),
+          stopLossPoints: Number(($("at-rev-pts-input") || $("at-rev-pts-slider"))?.value || 200),
           marketType: $("at-market-type")?.value || "FUTURES",
           optionType: $("at-option-type")?.value || "CALL",
           optionStrike: Number($("at-option-strike")?.value) || null,
@@ -115,6 +117,9 @@
       const [stateData, configData] = await Promise.all([api("/api/status"), api("/api/config")]);
       deltaAutoTradeState.enabled = Boolean(configData.config?.enabled);
       if ($("at-market-type")) $("at-market-type").value = configData.config?.marketType || "FUTURES";
+      const savedStop = Number(configData.config?.stopLossPoints) || 200;
+      if ($("at-rev-pts-input")) $("at-rev-pts-input").value = String(savedStop);
+      if ($("at-rev-pts-slider")) $("at-rev-pts-slider").value = String(savedStop);
       if ($("at-option-type")) $("at-option-type").value = configData.config?.optionType || "CALL";
       if ($("at-option-strike")) $("at-option-strike").value = configData.config?.optionStrike || "";
       if ($("at-option-expiry")) $("at-option-expiry").value = configData.config?.optionExpiry || "";
