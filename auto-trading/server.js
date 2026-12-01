@@ -53,7 +53,7 @@ const server = http.createServer(async (req, res) => {
       const optionStrike = input.optionStrike == null || input.optionStrike === "" ? null : Number(input.optionStrike);
       if (optionStrike !== null && (!Number.isFinite(optionStrike) || optionStrike <= 0)) return json(res, 400, { ok: false, error: "Option strike must be a positive number" });
       const optionExpiry = String(input.optionExpiry || "");
-      if (optionExpiry && !/^\\d{4}-\\d{2}-\\d{2}$/.test(optionExpiry)) return json(res, 400, { ok: false, error: "Option expiry must use YYYY-MM-DD" });
+      if (optionExpiry && !/^\d{4}-\d{2}-\d{2}$/.test(optionExpiry)) return json(res, 400, { ok: false, error: "Option expiry must use YYYY-MM-DD" });
       const config = {
         enabled: marketType === "FUTURES" && input.enabled === true,
         marketType,
