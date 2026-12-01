@@ -25,6 +25,7 @@ Set these environment variables on BOTH API and Worker:
 - `DELTA_PRODUCT_ID=27`
 - `TRADING_ARMED=false`
 - `LIVE_TRADING_UNLOCKED=false`
+- `CAPITAL_CURRENCY` (must exactly match the product metadata `settling_asset.symbol`; leave unset until verified)
 - `CAPITAL_CURRENCY_CONFIRMED=false`
 
 API-only:
