@@ -259,7 +259,13 @@ async function processSignal(signal) {
 async function reconcileStartup() {
   // Signed account reads are allowed while trading is disarmed. Reconcile any
   // real exchange exposure before the worker starts processing signals.
-  if (!delta.hasCredentials) return;
+  if (!delta.hasCredentials) {
+    const stateWithoutCredentials = await dbState();
+    if (stateWithoutCredentials.active_position && !stateWithoutCredentials.active_position.simulated) {
+      await saveState({ halted: true, last_error: "A real local position exists but Delta API credentials are unavailable. Exchange reconciliation is impossible; owner must inspect Delta manually." });
+    }
+    return;
+  }
   const exchangePosition = await getPosition();
   const state = await dbState();
   if (exchangePosition && !state.active_position) {
