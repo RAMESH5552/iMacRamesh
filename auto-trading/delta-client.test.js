@@ -111,3 +111,23 @@ test("wallet balance read fails clearly when API credentials are absent", async 
     assert.equal(called, false);
   } finally { restore(); }
 });
+
+import { availableBalanceForAsset } from "./delta-client.js";
+
+test("available collateral is selected by the product settlement asset", () => {
+  const balances = [
+    { asset_symbol: "BTC", available_balance: "0.02" },
+    { asset_symbol: "INR", available_balance: "1250.50" }
+  ];
+  assert.equal(availableBalanceForAsset(balances, "inr"), 1250.5);
+});
+
+test("wallet sizing rejects missing, duplicate, negative and malformed balances", () => {
+  assert.throws(() => availableBalanceForAsset([], "INR"), /found 0/);
+  assert.throws(() => availableBalanceForAsset([
+    { asset_symbol: "INR", available_balance: "1" },
+    { asset_symbol: "INR", available_balance: "2" }
+  ], "INR"), /found 2/);
+  assert.throws(() => availableBalanceForAsset([{ asset_symbol: "INR", available_balance: "-1" }], "INR"), /invalid available/);
+  assert.throws(() => availableBalanceForAsset([{ asset_symbol: "INR", available_balance: "NaN" }], "INR"), /invalid available/);
+});

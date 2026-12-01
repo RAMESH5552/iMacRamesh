@@ -1,6 +1,6 @@
 import pg from "pg";
 import crypto from "node:crypto";
-import { DeltaClient } from "./delta-client.js";
+import { DeltaClient, availableBalanceForAsset } from "./delta-client.js";
 import { evaluatePosition } from "./strategy.js";
 
 const { Pool } = pg;
@@ -113,17 +113,19 @@ async function openPosition(side, price, config, lockKey) {
   }
   const contractValue = Number(product?.contract_value);
   if (!Number.isFinite(contractValue) || contractValue <= 0) throw new Error("Cannot verify Delta contract_value; refusing to size order");
-  const capital = Number(config.totalCapital);
   const pct = Number(config.capitalPct);
-  if (!(capital > 0 && pct > 0 && pct <= 100)) throw new Error("Owner capital settings are invalid");
-  // Never infer the user's account currency from the HTML label. Match the selected
-  // capital unit against the live product's settlement asset before calculating size.
-  const settlementCurrency = String(product?.settling_asset?.symbol || product?.settling_asset_symbol || "").toUpperCase();
-  const configuredCurrency = String(process.env.CAPITAL_CURRENCY || "").toUpperCase();
-  if (process.env.CAPITAL_CURRENCY_CONFIRMED !== "true" || !settlementCurrency || !configuredCurrency || settlementCurrency !== configuredCurrency) {
-    throw new Error(`Capital currency mismatch/unconfirmed (product settles in ${settlementCurrency || "unknown"}; configured ${configuredCurrency || "unset"}). Refusing to size an order.`);
+  const leverage = Number(config.leverage);
+  if (!(pct > 0 && pct <= 100 && Number.isFinite(leverage) && leverage >= 1 && leverage <= 200)) {
+    throw new Error("Owner capital percentage or leverage setting is invalid");
   }
-  const notional = capital * pct / 100 * Number(config.leverage);
+  // Size from the account's current free collateral, never a stale dashboard value.
+  const settlementCurrency = String(product?.settling_asset?.symbol || product?.settling_asset_symbol || "").toUpperCase();
+  if (!settlementCurrency) throw new Error("Delta product settlement asset is missing; refusing to size order");
+  const wallet = await delta.walletBalances();
+  const availableCapital = availableBalanceForAsset(wallet, settlementCurrency);
+  if (!(availableCapital > 0)) throw new Error(`No available ${settlementCurrency} collateral for a new position`);
+  const capital = availableCapital * pct / 100;
+  const notional = capital * leverage;
   const size = Math.floor(notional / (price * contractValue));
   if (!Number.isSafeInteger(size) || size < 1) throw new Error("Calculated contract size is below minimum or invalid");
   const clientOrderId = `imr-${crypto.randomUUID().replaceAll("-", "").slice(0, 24)}`;

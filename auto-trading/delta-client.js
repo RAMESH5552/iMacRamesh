@@ -1,5 +1,15 @@
 import crypto from "node:crypto";
 
+export function availableBalanceForAsset(balances, assetSymbol) {
+  const wanted = String(assetSymbol || "").trim().toUpperCase();
+  if (!wanted || !Array.isArray(balances)) throw new Error("Wallet balance response or settlement asset is invalid");
+  const matches = balances.filter(row => String(row?.asset_symbol || "").trim().toUpperCase() === wanted);
+  if (matches.length !== 1) throw new Error(`Expected exactly one ${wanted} wallet balance row; found ${matches.length}`);
+  const available = Number(matches[0].available_balance);
+  if (!Number.isFinite(available) || available < 0) throw new Error(`Delta returned an invalid available ${wanted} balance`);
+  return available;
+}
+
 const BASES = {
   TESTNET: "https://cdn-ind.testnet.deltaex.org",
   LIVE: "https://api.india.delta.exchange"
