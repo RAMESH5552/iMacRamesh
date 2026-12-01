@@ -46,9 +46,21 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "PUT" && url.pathname === "/api/config") {
       const input = await body(req);
+      const marketType = String(input.marketType || "FUTURES").toUpperCase();
+      if (!["FUTURES", "OPTIONS"].includes(marketType)) return json(res, 400, { ok: false, error: "marketType must be FUTURES or OPTIONS" });
+      const optionType = String(input.optionType || "CALL").toUpperCase();
+      if (!["CALL", "PUT"].includes(optionType)) return json(res, 400, { ok: false, error: "optionType must be CALL or PUT" });
+      const optionStrike = input.optionStrike == null || input.optionStrike === "" ? null : Number(input.optionStrike);
+      if (optionStrike !== null && (!Number.isFinite(optionStrike) || optionStrike <= 0)) return json(res, 400, { ok: false, error: "Option strike must be a positive number" });
+      const optionExpiry = String(input.optionExpiry || "");
+      if (optionExpiry && !/^\\d{4}-\\d{2}-\\d{2}$/.test(optionExpiry)) return json(res, 400, { ok: false, error: "Option expiry must use YYYY-MM-DD" });
       const config = {
-        enabled: input.enabled === true,
-        symbol: "BTCUSD",
+        enabled: marketType === "FUTURES" && input.enabled === true,
+        marketType,
+        optionType,
+        optionStrike,
+        optionExpiry,
+        symbol: marketType === "FUTURES" ? "BTCUSD" : null,
         leverage: Math.min(20, Math.max(1, Math.round(Number(input.leverage) || 1))),
         totalCapital: Math.max(0, Number(input.totalCapital) || 0),
         capitalPct: Math.min(100, Math.max(1, Number(input.capitalPct) || 5)),
@@ -60,7 +72,7 @@ const server = http.createServer(async (req, res) => {
       // Enabling the strategy is allowed in paper mode. Exchange orders remain separately disarmed by TRADING_ARMED.
       if (config.enabled && process.env.DELTA_ENV === "LIVE" && process.env.LIVE_TRADING_UNLOCKED !== "true") return json(res, 409, { ok: false, error: "Live trading is locked. Use Testnet/paper mode until all validations are complete." });
       const r = await pool.query("UPDATE imr_at_config SET config=$1::jsonb, updated_at=NOW() WHERE id=1 RETURNING config, updated_at", [JSON.stringify(config)]);
-      return json(res, 200, { ok: true, config: r.rows[0].config, updatedAt: r.rows[0].updated_at });
+      return json(res, 200, { ok: true, config: r.rows[0].config, updatedAt: r.rows[0].updated_at, notice: marketType === "OPTIONS" ? "Options preference saved. Options execution is intentionally locked pending contract discovery, exact product ID, premium sizing and option-specific exit validation." : null });
     }
     if (req.method === "POST" && url.pathname === "/api/signals") {
       const input = await body(req);
