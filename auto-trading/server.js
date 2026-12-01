@@ -57,7 +57,8 @@ const server = http.createServer(async (req, res) => {
         exitMode: "HOLD_UNTIL_FLIP",
         allowReverseEntry: true
       };
-      if (config.enabled && process.env.TRADING_ARMED !== "true") return json(res, 409, { ok: false, error: "Trading remains disarmed. Complete Testnet validation and explicitly arm the service in Render first." });
+      // Enabling the strategy is allowed in paper mode. Exchange orders remain separately disarmed by TRADING_ARMED.
+      if (config.enabled && process.env.DELTA_ENV === "LIVE" && process.env.LIVE_TRADING_UNLOCKED !== "true") return json(res, 409, { ok: false, error: "Live trading is locked. Use Testnet/paper mode until all validations are complete." });
       const r = await pool.query("UPDATE imr_at_config SET config=$1::jsonb, updated_at=NOW() WHERE id=1 RETURNING config, updated_at", [JSON.stringify(config)]);
       return json(res, 200, { ok: true, config: r.rows[0].config, updatedAt: r.rows[0].updated_at });
     }
