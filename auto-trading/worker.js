@@ -268,34 +268,44 @@ async function run() {
   await reconcileStartup();
   while (true) {
     try {
-      // Single-worker lease prevents two Render instances from processing orders simultaneously.
-      const lock = await pool.query("SELECT pg_try_advisory_lock(591986) AS locked");
-      if (lock.rows[0].locked) {
-        // Process the freshest Compass lock; stale queued locks must never trigger delayed entries.
-        const q = await pool.query("SELECT * FROM imr_at_signals WHERE processed_at IS NULL ORDER BY id DESC LIMIT 1");
-        if (q.rowCount) {
-          const signal = q.rows[0];
-          await pool.query("UPDATE imr_at_signals SET processed_at=NOW(), result=$1::jsonb WHERE processed_at IS NULL AND id < $2", [JSON.stringify({ superseded: true }), signal.id]);
-          try {
-            const result = await processSignal(signal);
-            await pool.query("UPDATE imr_at_signals SET processed_at=NOW(), result=$2::jsonb WHERE id=$1", [signal.id, JSON.stringify(result)]);
-          } catch (e) {
-            console.error("Signal processing failed:", e.message);
-            await saveState({ last_error: e.message, halted: true });
-            await pool.query("UPDATE imr_at_signals SET processed_at=NOW(), result=$2::jsonb WHERE id=$1", [signal.id, JSON.stringify({ error: e.message, halted: true })]);
+      // Acquire and release the advisory lock on the SAME checked-out DB
+      // connection. Pool.query() may use different sessions and is unsafe here.
+      const client = await pool.connect();
+      let locked = false;
+      try {
+        const lock = await client.query("SELECT pg_try_advisory_lock(591986) AS locked");
+        locked = Boolean(lock.rows[0]?.locked);
+        if (locked) {
+          const q = await client.query("SELECT * FROM imr_at_signals WHERE processed_at IS NULL ORDER BY id DESC LIMIT 1");
+          if (q.rowCount) {
+            const signal = q.rows[0];
+            await client.query("UPDATE imr_at_signals SET processed_at=NOW(), result=$1::jsonb WHERE processed_at IS NULL AND id < $2", [JSON.stringify({ superseded: true }), signal.id]);
+            try {
+              const result = await processSignal(signal);
+              await client.query("UPDATE imr_at_signals SET processed_at=NOW(), result=$2::jsonb WHERE id=$1", [signal.id, JSON.stringify(result)]);
+            } catch (e) {
+              console.error("Signal processing failed:", e.message);
+              await saveState({ last_error: e.message, halted: true });
+              await client.query("UPDATE imr_at_signals SET processed_at=NOW(), result=$2::jsonb WHERE id=$1", [signal.id, JSON.stringify({ error: e.message, halted: true })]);
+            }
+          }
+          const config = await getConfig();
+          const state = await dbState();
+          if (state.active_position && !state.active_position.simulated && delta.hasCredentials) {
+            const price = await getPrice();
+            const p = state.active_position;
+            const adverse = p.side === "LONG" ? Number(p.entryPrice) - price : price - Number(p.entryPrice);
+            const stopDistance = Number(p.stopLossPoints ?? config.stopLossPoints ?? 200);
+            if (!Number.isFinite(stopDistance) || stopDistance <= 0) throw new Error("Invalid active stop-loss distance; worker halted for safety");
+            if (adverse >= stopDistance) await closePosition(`REVERSE_${stopDistance}_POINT_STOP`, price, true);
           }
         }
-        const config = await getConfig();
-        const state = await dbState();
-        if (state.active_position) {
-          const price = await getPrice();
-          const p = state.active_position;
-          const adverse = p.side === "LONG" ? p.entryPrice - price : price - p.entryPrice;
-          const stopDistance = Number(p.stopLossPoints ?? config.stopLossPoints ?? 200);
-          if (!Number.isFinite(stopDistance) || stopDistance <= 0) throw new Error("Invalid active stop-loss distance; worker halted for safety");
-          if (adverse >= stopDistance) await closePosition(`REVERSE_${stopDistance}_POINT_STOP`, price, true);
+      } finally {
+        if (locked) {
+          try { await client.query("SELECT pg_advisory_unlock(591986)"); }
+          catch (unlockError) { console.error("Advisory unlock failed:", unlockError.message); }
         }
-        await pool.query("SELECT pg_advisory_unlock(591986)");
+        client.release();
       }
     } catch (e) {
       console.error("Worker loop error:", e.message);
