@@ -158,7 +158,7 @@ async function run() {
         }
         const config = await getConfig();
         const state = await dbState();
-        if (state.active_position && delta.hasCredentials) {
+        if (state.active_position) {
           const price = await getPrice();
           const p = state.active_position;
           const adverse = p.side === "LONG" ? p.entryPrice - price : price - p.entryPrice;
