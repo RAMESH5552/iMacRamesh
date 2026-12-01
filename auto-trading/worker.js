@@ -45,6 +45,58 @@ async function getPosition() {
 function directionOf(position) {
   return Number(position.size) > 0 ? "LONG" : "SHORT";
 }
+async function waitForPosition({ expectedSide, timeoutMs = 12000 } = {}) {
+  const deadline = Date.now() + timeoutMs;
+  let last = null;
+  while (Date.now() < deadline) {
+    last = await getPosition();
+    if (last && Number(last.size) !== 0 && (!expectedSide || directionOf(last) === expectedSide)) return last;
+    await sleep(500);
+  }
+  return last;
+}
+async function waitUntilFlat(timeoutMs = 15000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const position = await getPosition();
+    if (!position || Number(position.size) === 0) return true;
+    await sleep(500);
+  }
+  return false;
+}
+async function recoverOrderByClientId(clientOrderId) {
+  try { return await delta.orderByClientOrderId(clientOrderId); }
+  catch (error) {
+    throw new Error("Exchange order outcome is uncertain; do not retry. Reconcile client_order_id manually: " + error.message);
+  }
+}
+async function emergencyCloseAndVerify(reason, expectedSide) {
+  const live = await getPosition();
+  if (!live || Number(live.size) === 0) return true;
+  const closeId = `imr-em-${crypto.randomUUID().replaceAll("-", "").slice(0, 22)}`;
+  const closeSide = Number(live.size) > 0 ? "sell" : "buy";
+  try {
+    let result;
+    try {
+      result = await delta.placeOrder({ product_id: PRODUCT_ID, size: Math.abs(Number(live.size)), side: closeSide, order_type: "market_order", reduce_only: true, client_order_id: closeId });
+    } catch {
+      result = await recoverOrderByClientId(closeId);
+    }
+    if (!result?.id) result = await recoverOrderByClientId(closeId);
+    if (!result?.id) throw new Error("No exchange order ID for emergency close");
+    await logTrade({ clientOrderId: closeId, exchangeOrderId: String(result.id), side: expectedSide || directionOf(live), action: "EMERGENCY_CLOSE", size: Math.abs(Number(live.size)), reason, status: result.state || "ACCEPTED", details: result });
+  } catch (error) {
+    await saveState({ halted: true, last_error: "CRITICAL emergency close uncertain: " + error.message });
+    return false;
+  }
+  const flat = await waitUntilFlat();
+  if (!flat) {
+    await saveState({ halted: true, last_error: "CRITICAL: emergency reduce-only close not confirmed flat. Inspect Delta position immediately." });
+    return false;
+  }
+  await saveState({ active_position: null, halted: true, last_error: "Position flattened by emergency recovery: " + reason });
+  return true;
+}
 async function openPosition(side, price, config, lockKey) {
   if (DRY_RUN) {
     const clientOrderId = `imr-paper-${crypto.randomUUID().replaceAll("-","").slice(0,20)}`;
@@ -68,24 +120,61 @@ async function openPosition(side, price, config, lockKey) {
   const notional = capital * pct / 100 * Number(config.leverage);
   const size = Math.floor(notional / (price * contractValue));
   if (!Number.isSafeInteger(size) || size < 1) throw new Error("Calculated contract size is below minimum or invalid");
-  const clientOrderId = `imr-${crypto.randomUUID().replaceAll("-","").slice(0,24)}`;
+  const clientOrderId = `imr-${crypto.randomUUID().replaceAll("-", "").slice(0, 24)}`;
   await delta.setLeverage(PRODUCT_ID, Number(config.leverage));
-  const order = await delta.placeOrder({ product_id: PRODUCT_ID, size, side: side === "LONG" ? "buy" : "sell", order_type: "market_order", reduce_only: false, client_order_id: clientOrderId });
-  if (!order?.id) throw new Error("Exchange did not return an order ID; no local position was assumed");
+  let order;
+  try {
+    order = await delta.placeOrder({ product_id: PRODUCT_ID, size, side: side === "LONG" ? "buy" : "sell", order_type: "market_order", reduce_only: false, client_order_id: clientOrderId });
+  } catch {
+    // A timeout may happen after the exchange accepted the order. Recover the
+    // original request by its client ID; never create a blind duplicate entry.
+    order = await recoverOrderByClientId(clientOrderId);
+  }
+  if (!order?.id) order = await recoverOrderByClientId(clientOrderId);
+  if (!order?.id) throw new Error("Entry order is unconfirmed; new entries halted for reconciliation");
   await logTrade({ clientOrderId, exchangeOrderId: String(order.id), side, action: "OPEN", size, price, reason: "DIRECTION_LOCK", status: order.state || "ACCEPTED", details: order });
-  // Read the exchange's actual position and use its fill-derived entry price.
-  const live = await getPosition();
-  if (!live || !Number(live.size)) throw new Error("Entry order accepted but exchange position is not yet visible; reconciliation required");
+  const live = await waitForPosition({ expectedSide: side, timeoutMs: 15000 });
+  if (!live || !Number(live.size)) throw new Error("Entry position not visible after 15 seconds; reconcile order before retry");
   const entry = Number(live.entry_price);
   const actualSize = Math.abs(Number(live.size));
-  if (!(entry > 0 && actualSize > 0)) throw new Error("Invalid exchange position after entry");
+  if (!(entry > 0 && actualSize > 0)) {
+    await emergencyCloseAndVerify("Invalid exchange position after entry", side);
+    throw new Error("Invalid exchange position data; emergency close attempted");
+  }
   const stopLossPoints = Number(config.stopLossPoints) || 200;
-  if (!Number.isFinite(stopLossPoints) || stopLossPoints <= 0) throw new Error("Owner stop-loss distance is invalid");
+  if (!Number.isFinite(stopLossPoints) || stopLossPoints <= 0) {
+    await emergencyCloseAndVerify("Invalid stop-loss distance", side);
+    throw new Error("Invalid stop-loss distance; emergency close attempted");
+  }
   const stopPrice = side === "LONG" ? entry - stopLossPoints : entry + stopLossPoints;
-  const stopId = `imr-sl-${crypto.randomUUID().replaceAll("-","").slice(0,20)}`;
-  const stop = await delta.placeOrder({ product_id: PRODUCT_ID, size: actualSize, side: side === "LONG" ? "sell" : "buy", order_type: "market_order", stop_order_type: "stop_loss_order", stop_price: String(stopPrice), stop_trigger_method: "last_traded_price", reduce_only: true, client_order_id: stopId });
-  if (!stop?.id) throw new Error("Exchange stop-loss order was not confirmed; emergency close required");
-  await saveState({ active_position: { side, entryPrice: entry, size: actualSize, stopLossPoints, stopPrice, lockKey, exchangeOrderId: String(order.id), stopOrderId: String(stop.id), openedAt: new Date().toISOString() }, last_error: null });
+  if (!(stopPrice > 0)) {
+    await emergencyCloseAndVerify("Invalid calculated stop price", side);
+    throw new Error("Invalid stop price; emergency close attempted");
+  }
+  const stopId = `imr-sl-${crypto.randomUUID().replaceAll("-", "").slice(0, 20)}`;
+  let stop;
+  try {
+    stop = await delta.placeOrder({ product_id: PRODUCT_ID, size: actualSize, side: side === "LONG" ? "sell" : "buy", order_type: "market_order", stop_order_type: "stop_loss_order", stop_price: String(stopPrice), stop_trigger_method: "last_traded_price", reduce_only: true, client_order_id: stopId });
+  } catch {
+    try { stop = await recoverOrderByClientId(stopId); } catch {}
+  }
+  if (!stop?.id) {
+    await emergencyCloseAndVerify("Protective stop not confirmed", side);
+    throw new Error("Protective stop failed; emergency close attempted and worker halted");
+  }
+  let activeOrders;
+  try { activeOrders = await delta.openOrders(PRODUCT_ID); }
+  catch {
+    await emergencyCloseAndVerify("Unable to verify protective stop visibility", side);
+    throw new Error("Could not verify protective stop; emergency close attempted");
+  }
+  const orders = Array.isArray(activeOrders) ? activeOrders : (activeOrders?.result || []);
+  const stopVisible = orders.some(item => String(item.id) === String(stop.id) && item.reduce_only === true);
+  if (!stopVisible) {
+    await emergencyCloseAndVerify("Protective stop missing from active orders", side);
+    throw new Error("Protective stop visibility check failed; emergency close attempted");
+  }
+  await saveState({ active_position: { side, entryPrice: entry, size: actualSize, stopLossPoints, stopPrice, lockKey, exchangeOrderId: String(order.id), entryClientOrderId: clientOrderId, stopOrderId: String(stop.id), stopClientOrderId: stopId, openedAt: new Date().toISOString(), protected: true }, last_error: null });
 }
 async function closePosition(reason, price, blockLock = false) {
   const state = await dbState();
