@@ -669,6 +669,39 @@
                     </div>
                 </div>
 
+                <!-- Owner Manual Trading: independent from Auto Trading toggle -->
+                <div class="bg-gray-900/95 border border-amber-500/45 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs font-black text-amber-300 uppercase">Owner Manual Trading</h4>
+                            <p class="text-[10px] text-gray-300">Auto Trading OFF இருந்தாலும் Manual Buy / Sell / Close வசதி தொடரும்.</p>
+                        </div>
+                        <span class="text-[10px] font-black text-emerald-300 border border-emerald-500/40 rounded-lg px-2 py-1">MANUAL CONTROL</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <label class="text-[10px] text-gray-300 font-bold">Direction
+                            <select id="at-manual-side" class="mt-1 w-full bg-gray-950 border border-gray-700 rounded-lg px-2 py-2 text-xs text-white">
+                                <option value="LONG">BUY / LONG</option><option value="SHORT">SELL / SHORT</option>
+                            </select>
+                        </label>
+                        <label class="text-[10px] text-gray-300 font-bold">Contracts (whole number)
+                            <input id="at-manual-size" type="number" min="1" step="1" value="1" class="mt-1 w-full bg-gray-950 border border-gray-700 rounded-lg px-2 py-2 text-xs text-white">
+                        </label>
+                        <label class="text-[10px] text-gray-300 font-bold">Stop Loss (Points)
+                            <input id="at-manual-sl" type="number" min="1" max="50000" step="1" value="200" class="mt-1 w-full bg-gray-950 border border-gray-700 rounded-lg px-2 py-2 text-xs text-white">
+                        </label>
+                        <div class="flex items-end">
+                            <button type="button" onclick="submitImrManualOrder()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg px-3 py-2 text-xs font-black">Manual Buy / Sell</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="submitImrManualClose()" class="bg-rose-700 hover:bg-rose-600 text-white rounded-lg px-3 py-2 text-xs font-black">Close Actual Exchange Position</button>
+                        <button type="button" onclick="refreshImrManualRequests()" class="bg-slate-700 hover:bg-slate-600 text-white rounded-lg px-3 py-2 text-xs font-bold">Refresh Request Status</button>
+                        <span id="at-manual-status" class="text-[10px] text-cyan-300">Manual controls are independent of Auto ON/OFF. Exchange safety approval is still required.</span>
+                    </div>
+                    <div id="at-manual-requests" class="text-[10px] text-gray-400">No recent manual requests loaded.</div>
+                </div>
+
                 <!-- Step 3: Live Active Auto-Trade Monitor + Manual Profit Book / Close Controls -->
                 <div class="bg-gray-900/95 border border-cyan-500/45 rounded-2xl p-3.5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-2">
@@ -677,10 +710,10 @@
                             <span id="at-pos-badge" class="text-[10px] font-mono font-black bg-gray-800 text-gray-300 px-2.5 py-0.5 rounded border border-gray-700">NO OPEN POSITION</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="manualBookProfitOrClose('MANUAL_PROFIT_BOOK')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow-md transition flex items-center gap-1">
+                            <button type="button" onclick="submitImrManualClose()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow-md transition flex items-center gap-1">
                                 <i class="fa-solid fa-sack-dollar"></i> <span>Manual Profit Book</span>
                             </button>
-                            <button type="button" onclick="manualBookProfitOrClose('MANUAL_CLOSE')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow-md transition flex items-center gap-1">
+                            <button type="button" onclick="submitImrManualClose()" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow-md transition flex items-center gap-1">
                                 <i class="fa-solid fa-xmark-circle"></i> <span>Manual Close Order</span>
                             </button>
                         </div>
@@ -1608,10 +1641,10 @@
                         <span id="mdc-at-live-txt" class="text-[11px] font-mono font-bold text-cyan-200">Owner Panel → 5. Delta Auto-Trade மூலம் அனுமதி & Leverage/Capital % அமைக்கலாம்</span>
                     </div>
                     <div id="mdc-at-manual-btns" class="hidden flex items-center gap-1.5">
-                        <button type="button" onclick="manualBookProfitOrClose('MANUAL_PROFIT_BOOK')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-black transition">
+                        <button type="button" onclick="submitImrManualClose()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-black transition">
                             <i class="fa-solid fa-sack-dollar mr-1"></i> Book Profit
                         </button>
-                        <button type="button" onclick="manualBookProfitOrClose('MANUAL_CLOSE')" class="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-black transition">
+                        <button type="button" onclick="submitImrManualClose()" class="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-black transition">
                             <i class="fa-solid fa-xmark mr-1"></i> Close
                         </button>
                     </div>
