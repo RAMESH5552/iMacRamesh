@@ -139,6 +139,17 @@ async function openPosition(side, price, config, lockKey) {
   if (!order?.id) order = await recoverOrderByClientId(clientOrderId);
   if (!order?.id) throw new Error("Entry order is unconfirmed; new entries halted for reconciliation");
   await logTrade({ clientOrderId, exchangeOrderId: String(order.id), side, action: "OPEN", size, price, reason: "DIRECTION_LOCK", status: order.state || "ACCEPTED", details: order });
+  // Market orders can be partially filled. Cancel any remaining quantity before
+  // placing protection, then use the exchange's actual net position size.
+  let latestOrder = order;
+  if (Number(latestOrder.unfilled_size) > 0 || ["open", "pending"].includes(String(latestOrder.state || "").toLowerCase())) {
+    await delta.cancelOrder(order.id);
+    latestOrder = await recoverOrderByClientId(clientOrderId);
+    if (["open", "pending"].includes(String(latestOrder?.state || "").toLowerCase()) && Number(latestOrder?.unfilled_size) > 0) {
+      await emergencyCloseAndVerify("Entry order remainder could not be cancelled", side);
+      throw new Error("Entry order remainder remains active; emergency close attempted and worker halted");
+    }
+  }
   const live = await waitForPosition({ expectedSide: side, timeoutMs: 15000 });
   if (!live || !Number(live.size)) throw new Error("Entry position not visible after 15 seconds; reconcile order before retry");
   const entry = Number(live.entry_price);
@@ -203,8 +214,8 @@ async function closePosition(reason, price, blockLock = false) {
     if (!order?.id) throw new Error("Close order not confirmed by Delta");
     await logTrade({ clientOrderId: id, exchangeOrderId: String(order.id), side: local.side, action: "CLOSE", size: Math.abs(Number(live.size)), price, reason, status: order.state || "ACCEPTED", details: order });
   }
-  const after = await getPosition();
-  if (after && Number(after.size) !== 0) throw new Error("Position remains open after close attempt; auto entries halted");
+  const flat = await waitUntilFlat(15000);
+  if (!flat) throw new Error("Position remains open after reduce-only close attempt; worker halted and owner must reconcile");
   await saveState({ active_position: null, blocked_lock_key: blockLock ? local.lockKey : state.blocked_lock_key });
 }
 async function processSignal(signal) {
