@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS imr_at_config (
   id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  config JSONB NOT NULL DEFAULT '{"enabled":false,"symbol":"BTCUSD","leverage":1,"capitalPct":5,"totalCapital":1000,"stopLossPoints":200,"minConfluence":4,"exitMode":"HOLD_UNTIL_FLIP","allowReverseEntry":true}'::jsonb,
+  config JSONB NOT NULL DEFAULT '{"enabled":false,"marketType":"FUTURES","symbol":"BTCUSD","optionType":"CALL","optionStrike":null,"optionExpiry":"","leverage":1,"capitalPct":5,"totalCapital":1000,"stopLossPoints":200,"minConfluence":4,"exitMode":"HOLD_UNTIL_FLIP","allowReverseEntry":true}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 INSERT INTO imr_at_config (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
