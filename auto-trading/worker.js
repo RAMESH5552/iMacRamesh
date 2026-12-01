@@ -105,6 +105,12 @@ async function openPosition(side, price, config, lockKey) {
     return;
   }
   const product = await delta.product(SYMBOL);
+  if (!product || Number(product.id) !== PRODUCT_ID || String(product.symbol || "").toUpperCase() !== SYMBOL) {
+    throw new Error(`Delta product identity mismatch: expected ${SYMBOL} product_id=${PRODUCT_ID}; received ${product?.symbol || "unknown"} id=${product?.id || "unknown"}`);
+  }
+  if (product.state && !["live", "trading"].includes(String(product.state).toLowerCase())) {
+    throw new Error(`Delta product is not in a tradable state: ${product.state}`);
+  }
   const contractValue = Number(product?.contract_value);
   if (!Number.isFinite(contractValue) || contractValue <= 0) throw new Error("Cannot verify Delta contract_value; refusing to size order");
   const capital = Number(config.totalCapital);
@@ -258,6 +264,19 @@ async function reconcileStartup() {
     const exchangeSize = Math.abs(Number(exchangePosition.size));
     if (exchangeSide !== state.active_position.side || exchangeSize !== Number(state.active_position.size)) {
       await saveState({ halted: true, last_error: "Exchange/local position mismatch detected. New entries halted." });
+      return;
+    }
+    const activeOrders = await delta.openOrders(PRODUCT_ID);
+    const orders = Array.isArray(activeOrders) ? activeOrders : (activeOrders?.result || []);
+    const protectedStop = orders.some(order =>
+      String(order.id) === String(state.active_position.stopOrderId) &&
+      order.reduce_only === true &&
+      order.stop_order_type === "stop_loss_order" &&
+      ["open", "pending"].includes(String(order.state).toLowerCase())
+    );
+    if (!protectedStop) {
+      await saveState({ halted: true, last_error: "Active exchange position has no verified protective stop order. New entries halted; owner must inspect Delta immediately." });
+      return;
     }
   }
 }
@@ -309,7 +328,7 @@ async function run() {
       }
     } catch (e) {
       console.error("Worker loop error:", e.message);
-      try { await saveState({ last_error: e.message }); } catch {}
+      try { await saveState({ last_error: e.message, halted: true }); } catch {}
     }
     await sleep(1500);
   }
