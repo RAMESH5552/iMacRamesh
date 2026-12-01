@@ -1,0 +1,168 @@
+/* iMR Auto Trading dashboard bridge.
+ * Sends only confirmed Compass signals to the private backend.
+ * Exchange credentials must exist only in Render environment variables.
+ */
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const apiUrl = () => String($("at-api-key")?.value || "").trim().replace(/\/$/, "");
+  const ownerToken = () => String($("at-api-secret")?.value || "").trim();
+  let lastSubmittedLock = "";
+  let lastStatusAt = 0;
+  const stateKey = "imr_delta_autotrade_state_v1";
+
+  async function api(path, options = {}) {
+    const base = apiUrl();
+    const token = ownerToken();
+    if (!base || !/^https:\/\//i.test(base)) throw new Error("Render Backend HTTPS URL-ஐ உள்ளிடவும்");
+    if (!token || token.length < 32) throw new Error("Owner Access Token (32+ characters) உள்ளிடவும்");
+    const response = await fetch(base + path, {
+      ...options,
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, ...(options.headers || {}) },
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok === false) throw new Error(data.error || ("Backend HTTP " + response.status));
+    return data;
+  }
+
+  function cleanLocalState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(stateKey) || "{}");
+      saved.apiKey = "";
+      saved.apiSecret = "";
+      saved.webhookUrl = "";
+      saved.enabled = false;
+      localStorage.setItem(stateKey, JSON.stringify(saved));
+    } catch {}
+    const key = $("at-api-key");
+    const secret = $("at-api-secret");
+    if (key) key.value = "";
+    if (secret) secret.value = "";
+  }
+
+  window.saveDeltaAutoTradeConfig = function () {
+    const env = $("at-env-mode");
+    const capital = $("at-total-capital");
+    const leverage = $("at-leverage-input");
+    const pct = $("at-cap-pct-input");
+    if (window.deltaAutoTradeState) {
+      deltaAutoTradeState.envMode = "TESTNET";
+      deltaAutoTradeState.apiKey = "";
+      deltaAutoTradeState.apiSecret = "";
+      deltaAutoTradeState.webhookUrl = "";
+      if (capital) deltaAutoTradeState.totalCapital = Math.max(0, Number(capital.value) || 0);
+      if (leverage) deltaAutoTradeState.leverage = Math.min(20, Math.max(1, Number(leverage.value) || 1));
+      if (pct) deltaAutoTradeState.capitalPct = Math.min(100, Math.max(1, Number(pct.value) || 5));
+      try {
+        const safe = { ...deltaAutoTradeState, apiKey: "", apiSecret: "", webhookUrl: "", enabled: false };
+        localStorage.setItem(stateKey, JSON.stringify(safe));
+      } catch {}
+    }
+    if (env) env.value = "TESTNET";
+  };
+
+  window.toggleDeltaAutoTradePermission = async function () {
+    try {
+      window.saveDeltaAutoTradeConfig();
+      const nextEnabled = !(window.deltaAutoTradeState?.enabled);
+      const data = await api("/api/config", {
+        method: "PUT",
+        body: JSON.stringify({
+          enabled: nextEnabled,
+          leverage: Number($("at-leverage-input")?.value || 1),
+          totalCapital: Number($("at-total-capital")?.value || 0),
+          capitalPct: Number($("at-cap-pct-input")?.value || 5)
+        })
+      });
+      deltaAutoTradeState.enabled = Boolean(data.config.enabled);
+      const pill = $("at-master-status-pill");
+      const txt = $("at-master-toggle-txt");
+      if (pill) pill.textContent = data.config.enabled ? "🟢 AUTO-TRADE: ON (BACKEND PAPER/TESTNET)" : "⛔ AUTO-TRADE: OFF";
+      if (txt) txt.textContent = data.config.enabled ? "Disable Auto-Trade" : "Enable Auto-Trade";
+      const status = $("at-conn-status-txt");
+      if (status) status.textContent = "Backend configuration saved. Execution remains server-disarmed until Testnet validation.";
+    } catch (error) {
+      const status = $("at-conn-status-txt");
+      if (status) status.textContent = "Backend error: " + error.message;
+      console.error("IMR backend config:", error);
+    }
+  };
+
+  window.testDeltaExchangeConnection = async function () {
+    const status = $("at-conn-status-txt");
+    try {
+      const base = apiUrl();
+      if (!base) throw new Error("Render Backend URL உள்ளிடவும்");
+      const health = await fetch(base + "/health", { cache: "no-store" }).then(r => r.json());
+      if (!health.ok) throw new Error("Backend health check failed");
+      await api("/api/status");
+      if (status) status.textContent = "✅ Backend connected • " + health.mode + " • exchange orders disarmed";
+    } catch (error) {
+      if (status) status.textContent = "Backend connection: " + error.message;
+    }
+  };
+
+  window.evaluateDeltaAutoTradeExecution = async function (currentPrice, compassSide, anchorPrice, upVotes, dnVotes) {
+    if (!window.deltaAutoTradeState?.enabled) return;
+    const side = String(compassSide || "UNKNOWN").toUpperCase();
+    const anchor = Number(anchorPrice) || 0;
+    const lockKey = side + "_" + anchor;
+    if (side !== "UP" && side !== "DOWN") return;
+    if (Math.max(Number(upVotes) || 0, Number(dnVotes) || 0) < 4) return;
+    if (lockKey === lastSubmittedLock) return;
+    lastSubmittedLock = lockKey;
+    try {
+      await api("/api/signals", {
+        method: "POST",
+        body: JSON.stringify({
+          signalId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
+          compassSide: side,
+          currentPrice: Number(currentPrice),
+          anchorPrice: anchor,
+          upVotes: Number(upVotes) || 0,
+          downVotes: Number(dnVotes) || 0
+        })
+      });
+      const status = $("at-conn-status-txt");
+      if (status) status.textContent = "✅ Direction Lock sent to Cloud Backend: " + side + " • " + Math.round(Number(currentPrice));
+    } catch (error) {
+      lastSubmittedLock = "";
+      const status = $("at-conn-status-txt");
+      if (status) status.textContent = "Signal delivery failed: " + error.message;
+      console.error("IMR signal bridge:", error);
+    }
+  };
+
+  // Prevent the legacy browser-side Delta signing/order path from ever being used.
+  window.dispatchDeltaRelayOrder = async function () {
+    console.warn("Legacy browser order path blocked. Orders are server-controlled.");
+  };
+
+  window.loadDeltaAutoTradeState = function () {
+    try {
+      const saved = JSON.parse(localStorage.getItem(stateKey) || "{}");
+      if (window.deltaAutoTradeState) Object.assign(deltaAutoTradeState, saved, { apiKey: "", apiSecret: "", webhookUrl: "", enabled: false });
+    } catch {}
+    cleanLocalState();
+    const env = $("at-env-mode");
+    if (env) env.value = "TESTNET";
+    const rev = $("at-rev-pts-input");
+    const revSlider = $("at-rev-pts-slider");
+    if (rev) rev.value = "200";
+    if (revSlider) revSlider.value = "200";
+    const status = $("at-conn-status-txt");
+    if (status) status.textContent = "Cloud Backend URL + Owner Token required. Delta credentials are stored only in Render.";
+  };
+
+  // Refresh status only when the owner opens the Auto Trade panel / tests the connection.
+  window.refreshImrAutoTradeStatus = async function () {
+    try {
+      const data = await api("/api/status");
+      const status = $("at-conn-status-txt");
+      if (status) status.textContent = "Cloud worker status received • " + (data.state?.halted ? "HALTED" : "READY") + " • pending signals: " + data.pendingSignals;
+    } catch {}
+  };
+
+  cleanLocalState();
+})();
