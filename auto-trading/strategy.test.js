@@ -14,8 +14,18 @@ test("LONG holds while market moves in favorable direction", () => {
 test("LONG stops at 200 adverse points", () => {
   assert.equal(evaluatePosition({ activePosition: { side: "LONG", entryPrice: 1000 }, signalSide: "UP", price: 800 }).action, "STOP_LOSS_CLOSE");
 });
-test("SHORT stops at 200 adverse points", () => {
+test("SHORT stops at 200 adverse points by default", () => {
   assert.equal(evaluatePosition({ activePosition: { side: "SHORT", entryPrice: 1000 }, signalSide: "DOWN", price: 1200 }).action, "STOP_LOSS_CLOSE");
+});
+test("Owner-selected 75 point stop loss is applied to LONG", () => {
+  assert.equal(evaluatePosition({ activePosition: { side: "LONG", entryPrice: 1000 }, signalSide: "UP", price: 925, stopLossPoints: 75 }).action, "STOP_LOSS_CLOSE");
+});
+test("Owner-selected 350 point stop loss is applied to SHORT", () => {
+  assert.equal(evaluatePosition({ activePosition: { side: "SHORT", entryPrice: 1000 }, signalSide: "DOWN", price: 1350, stopLossPoints: 350 }).action, "STOP_LOSS_CLOSE");
+});
+test("position-specific stop loss is retained after owner setting changes", () => {
+  assert.equal(evaluatePosition({ activePosition: { side: "LONG", entryPrice: 1000, stopLossPoints: 100 }, signalSide: "UP", price: 899, stopLossPoints: 500 }).action, "STOP_LOSS_CLOSE");
+  assert.equal(evaluatePosition({ activePosition: { side: "LONG", entryPrice: 1000, stopLossPoints: 100 }, signalSide: "UP", price: 950, stopLossPoints: 500 }).action, "HOLD");
 });
 test("LONG closes on DOWN direction flip", () => {
   assert.equal(evaluatePosition({ activePosition: { side: "LONG", entryPrice: 1000 }, signalSide: "DOWN", price: 990 }).action, "DIRECTION_FLIP_CLOSE");
