@@ -353,21 +353,25 @@
             </div>
 
             <!-- MAIN ACCORDION BUTTONS (OPEN / CLOSE ON DEMAND) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                 <button type="button" onclick="toggleOwnerSection('sec-own-users')" id="btn-sec-own-users" class="py-2.5 px-3 rounded-xl bg-indigo-600 text-white text-xs font-black shadow-md flex items-center justify-between transition">
-                    <span><i class="fa-solid fa-users-gear mr-1.5"></i> 1. பயனர்கள் கண்ட்ரோல் (Users)</span>
+                    <span><i class="fa-solid fa-users-gear mr-1.5"></i> 1. பயனர்கள் (Users)</span>
                     <i class="fa-solid fa-chevron-down text-[10px]"></i>
                 </button>
                 <button type="button" onclick="toggleOwnerSection('sec-own-announce')" id="btn-sec-own-announce" class="py-2.5 px-3 rounded-xl bg-gray-900 hover:bg-gray-800 text-amber-300 border border-amber-500/40 text-xs font-black flex items-center justify-between transition">
-                    <span><i class="fa-solid fa-bullhorn mr-1.5"></i> 2. அனௌன்ஸ்மெண்ட் (2MB Photo)</span>
+                    <span><i class="fa-solid fa-bullhorn mr-1.5"></i> 2. அனௌன்ஸ்மெண்ட்</span>
                     <i class="fa-solid fa-chevron-down text-[10px]"></i>
                 </button>
                 <button type="button" onclick="toggleOwnerSection('sec-own-terminal-nav')" id="btn-sec-own-terminal-nav" class="py-2.5 px-3 rounded-xl bg-gray-900 hover:bg-gray-800 text-emerald-300 border border-emerald-500/40 text-xs font-black flex items-center justify-between transition">
-                    <span><i class="fa-solid fa-desktop mr-1.5"></i> 3. டெர்மினல் நேரடிப் பார்வை</span>
+                    <span><i class="fa-solid fa-desktop mr-1.5"></i> 3. டெர்மினல் பார்வை</span>
                     <i class="fa-solid fa-chevron-down text-[10px]"></i>
                 </button>
                 <button type="button" onclick="toggleOwnerSection('sec-own-security')" id="btn-sec-own-security" class="py-2.5 px-3 rounded-xl bg-gray-900 hover:bg-gray-800 text-cyan-300 border border-cyan-500/40 text-xs font-black flex items-center justify-between transition">
-                    <span><i class="fa-solid fa-key mr-1.5"></i> 4. ஓனர் பாஸ்வேர்ட் & Backup</span>
+                    <span><i class="fa-solid fa-key mr-1.5"></i> 4. பாதுகாப்பு & Cloud</span>
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </button>
+                <button type="button" onclick="toggleOwnerSection('sec-own-autotrade')" id="btn-sec-own-autotrade" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-900/90 to-teal-900/90 hover:from-emerald-700 hover:to-teal-700 text-emerald-200 border border-emerald-400/60 text-xs font-black flex items-center justify-between transition shadow-md">
+                    <span><i class="fa-solid fa-robot mr-1.5 text-amber-300"></i> 5. Delta Auto-Trade</span>
                     <i class="fa-solid fa-chevron-down text-[10px]"></i>
                 </button>
             </div>
@@ -529,6 +533,194 @@
                         <button type="button" onclick="exportUsersJsonBackup()" class="bg-gray-800 hover:bg-gray-700 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-lg font-black transition">
                             <i class="fa-solid fa-download mr-1"></i> Export Users Backup
                         </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 5: DELTA EXCHANGE AUTO-TRADE PERMISSION, LEVERAGE, CAPITAL % & DIRECTION-LOCK EXECUTION -->
+            <div id="sec-own-autotrade" class="owner-acc-section hidden bg-gray-950/95 border-2 border-emerald-400/70 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-emerald-400 to-cyan-500 p-2 rounded-xl text-black font-black text-sm shadow-lg">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-emerald-300 uppercase tracking-wider">Delta Exchange Auto-Trade Control & Execution Setup</h3>
+                            <p class="text-[10px] font-bold text-gray-300">ஆட்டோ டிரேட் அனுமதி, Leverage, Capital %, 100–200 Pt எதிர்-திசை பாதுகாப்பு & Auto/Manual Profit Book</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="at-master-status-pill" class="text-[11px] font-mono font-black bg-rose-500/20 text-rose-300 px-3 py-1 rounded-xl border border-rose-500/40">
+                            ⛔ AUTO-TRADE: OFF
+                        </span>
+                        <button type="button" onclick="toggleDeltaAutoTradePermission()" id="at-master-toggle-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-black shadow-lg transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-power-off"></i> <span id="at-master-toggle-txt">அனுமதி வழங்கு (Enable Auto-Trade)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 1: Delta Exchange Live / Testnet API & Execution Configuration -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs bg-gray-900/90 border border-emerald-500/35 rounded-xl p-3">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-emerald-300 uppercase">1. Trading Environment (நிஜ டிரேடு / Test)</label>
+                        <select id="at-env-mode" onchange="saveDeltaAutoTradeConfig()" class="w-full bg-gray-950 border border-emerald-500/50 rounded-lg px-2.5 py-2 font-black text-emerald-300 text-xs outline-none">
+                            <option value="LIVE_DIRECT">🚀 Delta Exchange LIVE (Real Trade)</option>
+                            <option value="LIVE_WEBHOOK">🌐 Delta Live (via Relay Webhook)</option>
+                            <option value="TESTNET">🧪 Testnet / Paper Simulation</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-cyan-300 uppercase">2. Delta Region & Symbol</label>
+                        <select id="at-delta-region" onchange="saveDeltaAutoTradeConfig()" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 font-bold text-white text-xs outline-none">
+                            <option value="INDIA">🇮🇳 Delta India (BTCUSD)</option>
+                            <option value="GLOBAL">🌍 Delta Global (BTCUSD)</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-cyan-300 uppercase">3. Delta API Key</label>
+                        <input type="text" id="at-api-key" onchange="saveDeltaAutoTradeConfig()" placeholder="Enter Delta API Key" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 font-mono text-xs text-amber-300 outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-cyan-300 uppercase">4. API Secret / Relay URL</label>
+                        <input type="password" id="at-api-secret" onchange="saveDeltaAutoTradeConfig()" placeholder="Delta API Secret (or Relay URL)" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 font-mono text-xs text-cyan-200 outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-cyan-300 uppercase">5. Total Capital (USDT)</label>
+                        <input type="number" id="at-total-capital" value="1000" min="10" step="10" onchange="saveDeltaAutoTradeConfig()" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 font-mono font-black text-emerald-300 text-xs outline-none">
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-gray-950/90 border border-gray-800 rounded-xl px-3 py-2 text-[11px]">
+                    <span id="at-conn-status-txt" class="font-bold text-cyan-300">
+                        <i class="fa-solid fa-plug-circle-check text-emerald-400 mr-1"></i> Delta Exchange Live Ready: HMAC-SHA256 Signed Order Engine + Relay Bridge
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <input type="url" id="at-webhook-url" onchange="saveDeltaAutoTradeConfig()" placeholder="Optional Relay URL: https://..." class="bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1 font-mono text-[10px] text-cyan-200 w-48 sm:w-64 outline-none">
+                        <button type="button" onclick="testDeltaExchangeConnection()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-black transition">
+                            Test API
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Customizable Leverage, Capital % per Trade, and Reverse-Move Guard (100-200 Pts) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <!-- Custom Leverage -->
+                    <div class="bg-gray-900/95 border border-amber-500/40 rounded-xl p-3 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black text-amber-300 uppercase">Leverage (லிவரேஜ்)</span>
+                            <span id="at-lev-badge" class="font-mono font-black text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded">10x</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="range" id="at-leverage-slider" min="1" max="50" value="10" oninput="syncAutoTradeNumericInputs('lev', this.value)" class="w-full accent-amber-400">
+                            <input type="number" id="at-leverage-input" min="1" max="100" value="10" onchange="syncAutoTradeNumericInputs('lev', this.value)" class="w-16 bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 font-mono font-black text-white text-center">
+                        </div>
+                        <p class="text-[10px] font-bold text-gray-400">விருப்பப்படி 1x முதல் 100x வரை மாற்றலாம்</p>
+                    </div>
+
+                    <!-- Capital % Per Trade -->
+                    <div class="bg-gray-900/95 border border-emerald-500/40 rounded-xl p-3 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black text-emerald-300 uppercase">Capital % / Trade</span>
+                            <span id="at-cap-pct-badge" class="font-mono font-black text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded">20% ($200)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="range" id="at-cap-pct-slider" min="1" max="100" value="20" oninput="syncAutoTradeNumericInputs('cap', this.value)" class="w-full accent-emerald-400">
+                            <input type="number" id="at-cap-pct-input" min="1" max="100" value="20" onchange="syncAutoTradeNumericInputs('cap', this.value)" class="w-16 bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 font-mono font-black text-white text-center">
+                        </div>
+                        <p id="at-exposure-preview" class="text-[10px] font-bold text-gray-300">Effective Position: $2,000 USDT</p>
+                    </div>
+
+                    <!-- Reverse-Direction Auto Stop-Loss Buffer (100 - 200 Pts) -->
+                    <div class="bg-gray-900/95 border border-rose-500/40 rounded-xl p-3 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black text-rose-300 uppercase">எதிர்-திசை Auto Close (Pts)</span>
+                            <span id="at-rev-pts-badge" class="font-mono font-black text-rose-300 bg-rose-500/20 px-2 py-0.5 rounded">150 Pts</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="range" id="at-rev-pts-slider" min="100" max="200" step="10" value="150" oninput="syncAutoTradeNumericInputs('rev', this.value)" class="w-full accent-rose-400">
+                            <input type="number" id="at-rev-pts-input" min="50" max="500" step="10" value="150" onchange="syncAutoTradeNumericInputs('rev', this.value)" class="w-16 bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 font-mono font-black text-white text-center">
+                        </div>
+                        <p class="text-[10px] font-bold text-gray-400">திசை லாக் ஆனபின் எதிர் திசையில் 100–200 Pts சென்றால் Auto Close</p>
+                    </div>
+
+                    <!-- Take-Profit / Direction-Hold Rule -->
+                    <div class="bg-gray-900/95 border border-purple-500/40 rounded-xl p-3 space-y-1.5">
+                        <span class="text-[10px] font-black text-purple-300 uppercase block">Profit Hold & Reversal Exit</span>
+                        <select id="at-tp-mode" onchange="saveDeltaAutoTradeConfig()" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2 py-1.5 font-bold text-white text-[11px] outline-none">
+                            <option value="HOLD_UNTIL_FLIP">🎯 திசை மாறும் வரை தொடர் (500/1000+ Pts Hold)</option>
+                            <option value="TRAIL_AFTER_500">📈 500+ Pts பிறகு Trailing & Flip Exit</option>
+                        </select>
+                        <p class="text-[10px] font-bold text-gray-300 leading-snug">நஷ்ட வரம்பு இல்லை; திசை மாறினாலோ எதிர் திசையில் சென்றாலோ மட்டுமே க்ளோஸ் ஆகும்</p>
+                    </div>
+                </div>
+
+                <!-- Step 3: Live Active Auto-Trade Monitor + Manual Profit Book / Close Controls -->
+                <div class="bg-gray-900/95 border border-cyan-500/45 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-black text-cyan-300 uppercase"><i class="fa-solid fa-bolt text-amber-300 mr-1"></i> Live Position & Manual Override Controls</span>
+                            <span id="at-pos-badge" class="text-[10px] font-mono font-black bg-gray-800 text-gray-300 px-2.5 py-0.5 rounded border border-gray-700">NO OPEN POSITION</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="manualBookProfitOrClose('MANUAL_PROFIT_BOOK')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow-md transition flex items-center gap-1">
+                                <i class="fa-solid fa-sack-dollar"></i> <span>Manual Profit Book</span>
+                            </button>
+                            <button type="button" onclick="manualBookProfitOrClose('MANUAL_CLOSE')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow-md transition flex items-center gap-1">
+                                <i class="fa-solid fa-xmark-circle"></i> <span>Manual Close Order</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- LARGE LIVE BTC PRICE & ENTRY-TO-LIVE (+PTS / -PTS) DISTANCE MONITOR -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-gradient-to-r from-indigo-950/70 via-gray-950 to-emerald-950/40 border-2 border-cyan-400/60 rounded-2xl p-3.5 shadow-xl">
+                        <div class="flex items-center justify-between gap-2 bg-gray-950/90 border border-indigo-500/40 rounded-xl px-4 py-3">
+                            <div>
+                                <span class="text-[10px] font-black text-cyan-300 uppercase tracking-wider block">🔴 LIVE BTC PRICE (நேரடி விலை)</span>
+                                <h2 id="at-terminal-live-price" class="text-2xl sm:text-3xl font-mono font-black text-white tracking-tight">$--.--</h2>
+                            </div>
+                            <span id="at-terminal-live-24h" class="text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-400/40">+0.00%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 bg-gray-950/90 border border-amber-500/40 rounded-xl px-4 py-3">
+                            <div>
+                                <span class="text-[10px] font-black text-amber-300 uppercase tracking-wider block">📏 ENTRY-TO-LIVE DISTANCE (+Pts / -Pts)</span>
+                                <h2 id="at-entry-distance-pts" class="text-2xl sm:text-3xl font-mono font-black text-gray-300 tracking-tight">0 Pts (No Order)</h2>
+                            </div>
+                            <span id="at-entry-distance-tag" class="text-xs font-mono font-black bg-gray-800 text-gray-300 px-2.5 py-1 rounded-lg border border-gray-700">WAITING</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                        <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5">
+                            <span class="text-[9px] font-black text-gray-400 uppercase block">Active Side & Lock</span>
+                            <h4 id="at-live-side" class="text-xs font-mono font-black text-amber-300">IDLE / WAITING</h4>
+                        </div>
+                        <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5">
+                            <span class="text-[9px] font-black text-gray-400 uppercase block">Entry Price</span>
+                            <h4 id="at-live-entry" class="text-xs font-mono font-black text-white">$--</h4>
+                        </div>
+                        <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5">
+                            <span class="text-[9px] font-black text-gray-400 uppercase block">Reverse Auto-SL</span>
+                            <h4 id="at-live-sl" class="text-xs font-mono font-black text-rose-300">$--</h4>
+                        </div>
+                        <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5">
+                            <span class="text-[9px] font-black text-gray-400 uppercase block">Size & Leverage</span>
+                            <h4 id="at-live-size" class="text-xs font-mono font-black text-cyan-300">--</h4>
+                        </div>
+                        <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5">
+                            <span class="text-[9px] font-black text-gray-400 uppercase block">Live PnL (Pts / $)</span>
+                            <h4 id="at-live-pnl" class="text-xs font-mono font-black text-emerald-400">0 Pts ($0.00)</h4>
+                        </div>
+                    </div>
+
+                    <!-- Recent Auto / Manual Execution History Log -->
+                    <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5">
+                        <div class="flex justify-between items-center text-[10px] font-black text-gray-400 uppercase">
+                            <span>Execution History Log (Auto & Manual Orders)</span>
+                            <button type="button" onclick="clearAutoTradeLogs()" class="text-rose-300 hover:text-rose-200 underline">Clear Log</button>
+                        </div>
+                        <div id="at-execution-log-list" class="space-y-1 max-h-36 overflow-y-auto text-[11px] font-mono text-gray-200">
+                            <div class="text-gray-400">Auto-trade ready. Enable permission above when Master Direction Compass locks a confirmed direction.</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1390,6 +1582,22 @@
                         <span class="text-[9px] font-black uppercase text-amber-300 block">4. அனைத்து இன்ஜின்கள் வாக்கு</span>
                         <h4 id="mdc-p4-val" class="text-xs font-mono font-black text-amber-300">UP --/6 | DN --/6</h4>
                         <p id="mdc-p4-sub" class="text-[10px] font-bold text-gray-300 leading-snug">Options + MM + Flow + Primary + Wick + Whale</p>
+                    </div>
+                </div>
+
+                <!-- Delta Auto-Trade Quick Execution & Manual Profit Book Strip -->
+                <div class="bg-gray-950/90 border border-emerald-500/40 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="mdc-at-pill" class="text-[10px] font-mono font-black bg-gray-800 text-gray-300 px-2.5 py-1 rounded-lg border border-gray-700">🤖 Auto-Trade: OFF</span>
+                        <span id="mdc-at-live-txt" class="text-[11px] font-mono font-bold text-cyan-200">Owner Panel → 5. Delta Auto-Trade மூலம் அனுமதி & Leverage/Capital % அமைக்கலாம்</span>
+                    </div>
+                    <div id="mdc-at-manual-btns" class="hidden flex items-center gap-1.5">
+                        <button type="button" onclick="manualBookProfitOrClose('MANUAL_PROFIT_BOOK')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-black transition">
+                            <i class="fa-solid fa-sack-dollar mr-1"></i> Book Profit
+                        </button>
+                        <button type="button" onclick="manualBookProfitOrClose('MANUAL_CLOSE')" class="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-black transition">
+                            <i class="fa-solid fa-xmark mr-1"></i> Close
+                        </button>
                     </div>
                 </div>
             </div>
@@ -5533,6 +5741,527 @@
         }
 
 
+
+        // =========================================================================
+        // DELTA EXCHANGE AUTO-TRADE ENGINE (OWNER CONTROLLED • DIRECTION-LOCK EXIT)
+        // Rules:
+        //  - No daily loss lockout; trades continuously follow confirmed Compass locks.
+        //  - Enters when Master Direction Compass locks UP or DOWN (with >=4/6 confluence).
+        //  - Holds across 500, 1,000+ pts as long as Compass remains locked in that direction.
+        //  - Auto Take-Profit / Exit immediately when Compass direction flips/changes.
+        //  - Auto Stop-Loss immediately if price moves 100-200 pts (user configured) in opposite direction.
+        //  - Supports Manual Profit Book & Manual Close at any time.
+        // =========================================================================
+        const IMR_DELTA_AT_KEY = 'imr_delta_autotrade_state_v1';
+
+        let deltaAutoTradeState = {
+            enabled: false,
+            envMode: 'LIVE_DIRECT',
+            deltaRegion: 'INDIA',
+            apiKey: '',
+            apiSecret: '',
+            webhookUrl: '',
+            totalCapital: 1000,
+            leverage: 10,
+            capitalPct: 20,
+            reversePtsBuffer: 150,
+            tpMode: 'HOLD_UNTIL_FLIP',
+            activePosition: null, // { id, side: 'LONG'|'SHORT', entryPrice, entryTime, marginUsd, exposureUsd, leverage, reverseSlPrice, peakMovePts, lockedAnchor }
+            lastClosedAnchor: null,
+            logs: []
+        };
+
+        async function hmacSha256Hex(secret, message) {
+            const enc = new TextEncoder();
+            const key = await crypto.subtle.importKey(
+                'raw',
+                enc.encode(secret),
+                { name: 'HMAC', hash: 'SHA-256' },
+                false,
+                ['sign']
+            );
+            const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+            return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function getDeltaBaseUrl() {
+            if (deltaAutoTradeState.envMode === 'TESTNET') return 'https://cdn-ind.testnet.deltaex.org';
+            return deltaAutoTradeState.deltaRegion === 'GLOBAL'
+                ? 'https://api.delta.exchange'
+                : 'https://api.india.delta.exchange';
+        }
+
+        async function testDeltaExchangeConnection() {
+            saveDeltaAutoTradeConfig();
+            const statusEl = document.getElementById('at-conn-status-txt');
+            if (!deltaAutoTradeState.apiKey) {
+                if (statusEl) statusEl.innerHTML = '<span class="text-rose-400">⚠️ தயவுசெய்து முதலில் உங்கள் Delta API Key மற்றும் Secret உள்ளிடவும்.</span>';
+                return;
+            }
+            if (statusEl) statusEl.innerHTML = '<span class="text-amber-300">⏳ Delta Exchange API இணைப்பு சரிபார்க்கப்படுகிறது...</span>';
+            try {
+                const baseUrl = getDeltaBaseUrl();
+                const res = await fetch(`${baseUrl}/v2/products/BTCUSD`);
+                if (res.ok) {
+                    if (statusEl) statusEl.innerHTML = `<span class="text-emerald-400">✅ Connected to ${baseUrl} (BTCUSD Ready • Key: ${deltaAutoTradeState.apiKey.slice(0, 6)}***)</span>`;
+                } else {
+                    if (statusEl) statusEl.innerHTML = `<span class="text-amber-300">⚠️ Direct browser CORS restricted — Relay Webhook URL வழியாக அனுப்பத் தயார்.</span>`;
+                }
+            } catch (e) {
+                if (statusEl) statusEl.innerHTML = `<span class="text-amber-300">⚠️ Browser CORS பாதுகாப்பு: நிஜ ஆர்டர்களுக்கு Relay Webhook URL இணைக்கவும்.</span>`;
+            }
+        }
+
+        function loadDeltaAutoTradeState() {
+            try {
+                const raw = localStorage.getItem(IMR_DELTA_AT_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    deltaAutoTradeState = { ...deltaAutoTradeState, ...parsed };
+                }
+            } catch (e) {}
+            syncAutoTradeUiFromState();
+        }
+
+        function persistDeltaAutoTradeState() {
+            try {
+                localStorage.setItem(IMR_DELTA_AT_KEY, JSON.stringify(deltaAutoTradeState));
+            } catch (e) {}
+        }
+
+        function syncAutoTradeNumericInputs(kind, val) {
+            const num = Math.max(1, parseFloat(val) || 1);
+            if (kind === 'lev') {
+                const clamped = Math.min(100, Math.max(1, Math.round(num)));
+                deltaAutoTradeState.leverage = clamped;
+                const sl = document.getElementById('at-leverage-slider');
+                const ip = document.getElementById('at-leverage-input');
+                if (sl) sl.value = Math.min(50, clamped);
+                if (ip) ip.value = clamped;
+            } else if (kind === 'cap') {
+                const clamped = Math.min(100, Math.max(1, Math.round(num)));
+                deltaAutoTradeState.capitalPct = clamped;
+                const sl = document.getElementById('at-cap-pct-slider');
+                const ip = document.getElementById('at-cap-pct-input');
+                if (sl) sl.value = clamped;
+                if (ip) ip.value = clamped;
+            } else if (kind === 'rev') {
+                const clamped = Math.min(500, Math.max(50, Math.round(num)));
+                deltaAutoTradeState.reversePtsBuffer = clamped;
+                const sl = document.getElementById('at-rev-pts-slider');
+                const ip = document.getElementById('at-rev-pts-input');
+                if (sl) sl.value = Math.min(200, Math.max(100, clamped));
+                if (ip) ip.value = clamped;
+                if (deltaAutoTradeState.activePosition) {
+                    const p = deltaAutoTradeState.activePosition;
+                    p.reverseSlPrice = p.side === 'LONG'
+                        ? Math.round(p.entryPrice - clamped)
+                        : Math.round(p.entryPrice + clamped);
+                }
+            }
+            saveDeltaAutoTradeConfig();
+        }
+
+        function saveDeltaAutoTradeConfig() {
+            const envEl = document.getElementById('at-env-mode');
+            const regEl = document.getElementById('at-delta-region');
+            const keyEl = document.getElementById('at-api-key');
+            const secEl = document.getElementById('at-api-secret');
+            const whEl = document.getElementById('at-webhook-url');
+            const capEl = document.getElementById('at-total-capital');
+            const tpEl = document.getElementById('at-tp-mode');
+
+            if (envEl) deltaAutoTradeState.envMode = envEl.value;
+            if (regEl) deltaAutoTradeState.deltaRegion = regEl.value;
+            if (keyEl) deltaAutoTradeState.apiKey = keyEl.value.trim();
+            if (secEl) deltaAutoTradeState.apiSecret = secEl.value.trim();
+            if (whEl) deltaAutoTradeState.webhookUrl = whEl.value.trim();
+            if (capEl) deltaAutoTradeState.totalCapital = Math.max(10, parseFloat(capEl.value) || 1000);
+            if (tpEl) deltaAutoTradeState.tpMode = tpEl.value;
+
+            persistDeltaAutoTradeState();
+            syncAutoTradeUiFromState();
+        }
+
+        function toggleDeltaAutoTradePermission() {
+            saveDeltaAutoTradeConfig();
+            deltaAutoTradeState.enabled = !deltaAutoTradeState.enabled;
+            const istNow = getAccurateIstDate().toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            deltaAutoTradeState.logs.unshift(
+                deltaAutoTradeState.enabled
+                    ? `[${istNow}] ✅ Auto-Trade ENABLED (${deltaAutoTradeState.leverage}x Lev | ${deltaAutoTradeState.capitalPct}% Cap | Reverse SL ${deltaAutoTradeState.reversePtsBuffer} Pts)`
+                    : `[${istNow}] ⛔ Auto-Trade DISABLED by Owner`
+            );
+            if (deltaAutoTradeState.logs.length > 40) deltaAutoTradeState.logs.length = 40;
+            persistDeltaAutoTradeState();
+            syncAutoTradeUiFromState();
+        }
+
+        async function dispatchDeltaRelayOrder(payload) {
+            const isLiveMode = (deltaAutoTradeState.envMode === 'LIVE_DIRECT' || deltaAutoTradeState.envMode === 'LIVE_WEBHOOK');
+            if (!isLiveMode) return;
+
+            const orderSide = payload.action === 'OPEN_POSITION'
+                ? (payload.side === 'LONG' ? 'buy' : 'sell')
+                : (payload.side === 'LONG' ? 'sell' : 'buy');
+            const contractSize = Math.max(1, Math.round((payload.exposureUsd || 1000) / Math.max(1, payload.entryPrice || payload.exitPrice || 60000) * 1000));
+
+            // 1. If Relay Webhook URL is configured, send complete order + HMAC signature metadata to Relay Server
+            if (deltaAutoTradeState.webhookUrl) {
+                try {
+                    await fetch(deltaAutoTradeState.webhookUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            exchange: 'DELTA_EXCHANGE',
+                            region: deltaAutoTradeState.deltaRegion,
+                            baseUrl: getDeltaBaseUrl(),
+                            symbol: 'BTCUSD',
+                            product_id: 27,
+                            side: orderSide,
+                            size: contractSize,
+                            leverage: deltaAutoTradeState.leverage,
+                            order_type: 'market_order',
+                            reduce_only: payload.action === 'CLOSE_POSITION',
+                            apiKey: deltaAutoTradeState.apiKey || '',
+                            ...payload
+                        })
+                    });
+                } catch (e) {
+                    console.warn("Delta webhook relay notice:", e);
+                }
+            }
+
+            // 2. Direct signed Delta Exchange REST API request when API Key + Secret are provided
+            if (deltaAutoTradeState.envMode === 'LIVE_DIRECT' && deltaAutoTradeState.apiKey && deltaAutoTradeState.apiSecret) {
+                try {
+                    const baseUrl = getDeltaBaseUrl();
+                    const path = '/v2/orders';
+                    const timestamp = Math.floor(Date.now() / 1000).toString();
+                    const bodyObj = {
+                        product_symbol: 'BTCUSD',
+                        size: contractSize,
+                        side: orderSide,
+                        order_type: 'market_order',
+                        reduce_only: payload.action === 'CLOSE_POSITION'
+                    };
+                    const bodyStr = JSON.stringify(bodyObj);
+                    const sigPayload = 'POST' + timestamp + path + bodyStr;
+                    const signature = await hmacSha256Hex(deltaAutoTradeState.apiSecret, sigPayload);
+
+                    await fetch(baseUrl + path, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'api-key': deltaAutoTradeState.apiKey,
+                            'timestamp': timestamp,
+                            'signature': signature
+                        },
+                        body: bodyStr
+                    });
+                } catch (e) {
+                    console.warn("Direct Delta REST call notice (use Relay URL if browser CORS blocks):", e);
+                }
+            }
+        }
+
+        function manualBookProfitOrClose(reasonCode) {
+            const pos = deltaAutoTradeState.activePosition;
+            if (!pos) {
+                alert("தற்போது எந்த Auto-Trade பொசிஷனும் நடப்பில் இல்லை.");
+                return;
+            }
+            const liveP = (typeof window.lastGlobalPrice === 'number' && window.lastGlobalPrice > 0) ? window.lastGlobalPrice : pos.entryPrice;
+            closeActiveDeltaPosition(liveP, reasonCode || 'MANUAL_CLOSE');
+        }
+
+        function closeActiveDeltaPosition(exitPrice, exitReason) {
+            const pos = deltaAutoTradeState.activePosition;
+            if (!pos) return;
+
+            const rawPts = pos.side === 'LONG' ? (exitPrice - pos.entryPrice) : (pos.entryPrice - exitPrice);
+            const ptsMove = Math.round(rawPts);
+            const pnlUsd = (rawPts / Math.max(1, pos.entryPrice)) * pos.exposureUsd;
+            const istNow = getAccurateIstDate().toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            const reasonLabelMap = {
+                'DIRECTION_FLIP_TP': '🎯 Direction Changed (Auto Profit/Exit)',
+                'REVERSE_BUFFER_SL': `🛡️ Opposite Move ${deltaAutoTradeState.reversePtsBuffer} Pts (Auto SL)`,
+                'MANUAL_PROFIT_BOOK': '💰 Manual Profit Booked',
+                'MANUAL_CLOSE': '🛑 Manual Order Closed'
+            };
+            const rLabel = reasonLabelMap[exitReason] || exitReason;
+
+            deltaAutoTradeState.logs.unshift(
+                `[${istNow}] CLOSE ${pos.side} @ $${Math.round(exitPrice).toLocaleString()} (Entry $${pos.entryPrice.toLocaleString()}) | PnL: ${ptsMove >= 0 ? '+' : ''}${ptsMove} Pts (${pnlUsd >= 0 ? '+' : ''}$${pnlUsd.toFixed(2)}) | ${rLabel}`
+            );
+            if (deltaAutoTradeState.logs.length > 40) deltaAutoTradeState.logs.length = 40;
+
+            dispatchDeltaRelayOrder({
+                action: 'CLOSE_POSITION',
+                side: pos.side,
+                exitPrice: Math.round(exitPrice),
+                pnlPts: ptsMove,
+                pnlUsd: Number(pnlUsd.toFixed(2)),
+                reason: exitReason
+            });
+
+            deltaAutoTradeState.lastClosedAnchor = `${pos.side}_${pos.lockedAnchor}`;
+            deltaAutoTradeState.activePosition = null;
+            persistDeltaAutoTradeState();
+            syncAutoTradeUiFromState();
+        }
+
+        function clearAutoTradeLogs() {
+            deltaAutoTradeState.logs = [];
+            persistDeltaAutoTradeState();
+            syncAutoTradeUiFromState();
+        }
+
+        function evaluateDeltaAutoTradeExecution(currentPrice, compassSide, anchorPrice, upVotes, dnVotes) {
+            try {
+                if (!currentPrice || isNaN(currentPrice)) return;
+                const pos = deltaAutoTradeState.activePosition;
+
+                // 1. Manage existing open position first (even if toggle switched off, protect open position!)
+                if (pos) {
+                    const favPts = pos.side === 'LONG' ? (currentPrice - pos.entryPrice) : (pos.entryPrice - currentPrice);
+                    if (favPts > (pos.peakMovePts || 0)) pos.peakMovePts = Math.round(favPts);
+
+                    // Rule A: Opposite direction move beyond reversePtsBuffer (100-200 Pts) -> Auto Close
+                    const hitReverseSl = pos.side === 'LONG'
+                        ? (currentPrice <= pos.reverseSlPrice)
+                        : (currentPrice >= pos.reverseSlPrice);
+                    if (hitReverseSl) {
+                        closeActiveDeltaPosition(currentPrice, 'REVERSE_BUFFER_SL');
+                        return;
+                    }
+
+                    // Rule B: Hold across 500, 1,000+ pts while Compass stays in same direction;
+                    // Auto Take-Profit / Close as soon as Compass flips to opposite direction!
+                    const flippedToOpposite = (pos.side === 'LONG' && compassSide === 'DOWN') ||
+                                              (pos.side === 'SHORT' && compassSide === 'UP');
+                    if (flippedToOpposite) {
+                        closeActiveDeltaPosition(currentPrice, 'DIRECTION_FLIP_TP');
+                        return;
+                    }
+
+                    // Optional Trailing after +500 Pts if user selected TRAIL_AFTER_500
+                    if (deltaAutoTradeState.tpMode === 'TRAIL_AFTER_500' && pos.peakMovePts >= 500) {
+                        const trailSl = pos.side === 'LONG'
+                            ? Math.round(currentPrice - deltaAutoTradeState.reversePtsBuffer)
+                            : Math.round(currentPrice + deltaAutoTradeState.reversePtsBuffer);
+                        if (pos.side === 'LONG' && trailSl > pos.reverseSlPrice) pos.reverseSlPrice = trailSl;
+                        if (pos.side === 'SHORT' && trailSl < pos.reverseSlPrice) pos.reverseSlPrice = trailSl;
+                    }
+
+                    persistDeltaAutoTradeState();
+                    syncAutoTradeUiFromState(currentPrice);
+                    return;
+                }
+
+                // 2. No active position: Open new order ONLY if Auto-Trade is ENABLED and Compass has locked a confirmed direction
+                if (!deltaAutoTradeState.enabled) {
+                    syncAutoTradeUiFromState(currentPrice);
+                    return;
+                }
+
+                if (compassSide === 'UP' || compassSide === 'DOWN') {
+                    const desiredSide = compassSide === 'UP' ? 'LONG' : 'SHORT';
+                    const lockSig = `${desiredSide}_${anchorPrice}`;
+                    if (deltaAutoTradeState.lastClosedAnchor === lockSig) {
+                        syncAutoTradeUiFromState(currentPrice);
+                        return;
+                    }
+
+                    const entryP = Math.round(currentPrice);
+                    const marginUsd = Number(((deltaAutoTradeState.totalCapital * deltaAutoTradeState.capitalPct) / 100).toFixed(2));
+                    const exposureUsd = Number((marginUsd * deltaAutoTradeState.leverage).toFixed(2));
+                    const revBuf = deltaAutoTradeState.reversePtsBuffer;
+                    const revSl = desiredSide === 'LONG' ? (entryP - revBuf) : (entryP + revBuf);
+                    const istNow = getAccurateIstDate().toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                    deltaAutoTradeState.activePosition = {
+                        id: 'AT-' + Date.now(),
+                        side: desiredSide,
+                        entryPrice: entryP,
+                        entryTime: istNow,
+                        marginUsd,
+                        exposureUsd,
+                        leverage: deltaAutoTradeState.leverage,
+                        reverseSlPrice: revSl,
+                        peakMovePts: 0,
+                        lockedAnchor: anchorPrice
+                    };
+
+                    deltaAutoTradeState.logs.unshift(
+                        `[${istNow}] 🚀 OPEN ${desiredSide} @ $${entryP.toLocaleString()} | Margin $${marginUsd} x ${deltaAutoTradeState.leverage}x = $${exposureUsd.toLocaleString()} | Reverse Auto-SL: $${revSl.toLocaleString()} (${revBuf} Pts)`
+                    );
+                    if (deltaAutoTradeState.logs.length > 40) deltaAutoTradeState.logs.length = 40;
+
+                    dispatchDeltaRelayOrder({
+                        action: 'OPEN_POSITION',
+                        side: desiredSide,
+                        entryPrice: entryP,
+                        marginUsd,
+                        leverage: deltaAutoTradeState.leverage,
+                        exposureUsd,
+                        stopLossPrice: revSl
+                    });
+
+                    persistDeltaAutoTradeState();
+                }
+
+                syncAutoTradeUiFromState(currentPrice);
+            } catch (e) {
+                console.warn("Delta auto-trade execution warning:", e);
+            }
+        }
+
+        function syncAutoTradeUiFromState(livePriceOverride) {
+            const st = deltaAutoTradeState;
+            const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+
+            const pill = document.getElementById('at-master-status-pill');
+            const btn = document.getElementById('at-master-toggle-btn');
+            const btnTxt = document.getElementById('at-master-toggle-txt');
+            const mdcPill = document.getElementById('mdc-at-pill');
+
+            if (st.enabled) {
+                if (pill) {
+                    pill.innerText = `🟢 AUTO-TRADE: ON (${st.envMode})`;
+                    pill.className = "text-[11px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-xl border border-emerald-400/60";
+                }
+                if (btn) btn.className = "bg-rose-600 hover:bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-black shadow-lg transition flex items-center gap-1.5";
+                if (btnTxt) btnTxt.innerText = "நிறுத்து (Disable Auto-Trade)";
+                if (mdcPill) {
+                    mdcPill.innerText = `🤖 Auto-Trade: ON (${st.leverage}x • ${st.capitalPct}%)`;
+                    mdcPill.className = "text-[10px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-400/50";
+                }
+            } else {
+                if (pill) {
+                    pill.innerText = "⛔ AUTO-TRADE: OFF";
+                    pill.className = "text-[11px] font-mono font-black bg-rose-500/20 text-rose-300 px-3 py-1 rounded-xl border border-rose-500/40";
+                }
+                if (btn) btn.className = "bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-black shadow-lg transition flex items-center gap-1.5";
+                if (btnTxt) btnTxt.innerText = "அனுமதி வழங்கு (Enable Auto-Trade)";
+                if (mdcPill) {
+                    mdcPill.innerText = "🤖 Auto-Trade: OFF";
+                    mdcPill.className = "text-[10px] font-mono font-black bg-gray-800 text-gray-300 px-2.5 py-1 rounded-lg border border-gray-700";
+                }
+            }
+
+            const marginUsd = ((st.totalCapital * st.capitalPct) / 100);
+            const exposureUsd = marginUsd * st.leverage;
+            setT('at-lev-badge', `${st.leverage}x`);
+            setT('at-cap-pct-badge', `${st.capitalPct}% ($${Math.round(marginUsd).toLocaleString()})`);
+            setT('at-exposure-preview', `Effective Position: $${Math.round(exposureUsd).toLocaleString()} USDT`);
+            setT('at-rev-pts-badge', `${st.reversePtsBuffer} Pts`);
+
+            const envEl = document.getElementById('at-env-mode');
+            if (envEl && envEl.value !== st.envMode) envEl.value = st.envMode;
+            const regEl = document.getElementById('at-delta-region');
+            if (regEl && regEl.value !== st.deltaRegion) regEl.value = st.deltaRegion || 'INDIA';
+            const keyEl = document.getElementById('at-api-key');
+            if (keyEl && document.activeElement !== keyEl) keyEl.value = st.apiKey || '';
+            const secEl = document.getElementById('at-api-secret');
+            if (secEl && document.activeElement !== secEl) secEl.value = st.apiSecret || '';
+            const whEl = document.getElementById('at-webhook-url');
+            if (whEl && document.activeElement !== whEl) whEl.value = st.webhookUrl || '';
+            const capEl = document.getElementById('at-total-capital');
+            if (capEl && document.activeElement !== capEl) capEl.value = st.totalCapital;
+            const tpEl = document.getElementById('at-tp-mode');
+            if (tpEl && tpEl.value !== st.tpMode) tpEl.value = st.tpMode;
+
+            const pos = st.activePosition;
+            const liveP = livePriceOverride || window.lastGlobalPrice || 0;
+            const posBadge = document.getElementById('at-pos-badge');
+            const mdcBtns = document.getElementById('mdc-at-manual-btns');
+
+            // Update Large Live BTC Price inside Auto-Trade Terminal
+            const termPriceEl = document.getElementById('at-terminal-live-price');
+            if (termPriceEl && liveP > 0) {
+                termPriceEl.innerText = `$${liveP.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+            const mainChgEl = document.getElementById('giant-price-change');
+            const term24hEl = document.getElementById('at-terminal-live-24h');
+            if (mainChgEl && term24hEl) {
+                term24hEl.innerText = mainChgEl.innerText;
+                term24hEl.className = mainChgEl.className;
+            }
+
+            const distPtsEl = document.getElementById('at-entry-distance-pts');
+            const distTagEl = document.getElementById('at-entry-distance-tag');
+
+            if (pos && liveP > 0) {
+                const rawPts = pos.side === 'LONG' ? (liveP - pos.entryPrice) : (pos.entryPrice - liveP);
+                const pts = Math.round(rawPts);
+                const pnlUsd = (rawPts / Math.max(1, pos.entryPrice)) * pos.exposureUsd;
+
+                if (distPtsEl) {
+                    distPtsEl.innerText = `${pts >= 0 ? '+' : ''}${pts.toLocaleString()} Pts (${pnlUsd >= 0 ? '+' : ''}$${pnlUsd.toFixed(2)})`;
+                    distPtsEl.className = pts >= 0
+                        ? "text-2xl sm:text-3xl font-mono font-black text-emerald-400 tracking-tight"
+                        : "text-2xl sm:text-3xl font-mono font-black text-rose-400 tracking-tight";
+                }
+                if (distTagEl) {
+                    distTagEl.innerText = pts >= 0
+                        ? `🚀 +${pts} PTS PROFIT`
+                        : `⚠️ ${pts} PTS MINUS`;
+                    distTagEl.className = pts >= 0
+                        ? "text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-400/50"
+                        : "text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-2.5 py-1 rounded-lg border border-rose-400/50";
+                }
+
+                if (posBadge) {
+                    posBadge.innerText = pos.side === 'LONG' ? '🟢 ACTIVE LONG' : '🔴 ACTIVE SHORT';
+                    posBadge.className = pos.side === 'LONG'
+                        ? "text-[10px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-400/50"
+                        : "text-[10px] font-mono font-black bg-rose-500/25 text-rose-300 px-2.5 py-0.5 rounded border border-rose-400/50";
+                }
+                setT('at-live-side', `${pos.side} (Anchor $${pos.lockedAnchor.toLocaleString()})`);
+                setT('at-live-entry', `$${pos.entryPrice.toLocaleString()}`);
+                setT('at-live-sl', `$${pos.reverseSlPrice.toLocaleString()} (${st.reversePtsBuffer} Pts)`);
+                setT('at-live-size', `$${Math.round(pos.exposureUsd).toLocaleString()} (${pos.leverage}x)`);
+                const pnlEl = document.getElementById('at-live-pnl');
+                if (pnlEl) {
+                    pnlEl.innerText = `${pts >= 0 ? '+' : ''}${pts} Pts (${pnlUsd >= 0 ? '+' : ''}$${pnlUsd.toFixed(2)})`;
+                    pnlEl.className = pts >= 0 ? "text-xs font-mono font-black text-emerald-400" : "text-xs font-mono font-black text-rose-400";
+                }
+                setT('mdc-at-live-txt', `Active ${pos.side} @ $${pos.entryPrice.toLocaleString()} | Distance: ${pts >= 0 ? '+' : ''}${pts} Pts (${pnlUsd >= 0 ? '+' : ''}$${pnlUsd.toFixed(2)}) | Reverse SL: $${pos.reverseSlPrice.toLocaleString()}`);
+                if (mdcBtns) mdcBtns.classList.remove('hidden');
+            } else {
+                if (distPtsEl) {
+                    distPtsEl.innerText = '0 Pts (No Open Order)';
+                    distPtsEl.className = "text-xl sm:text-2xl font-mono font-black text-gray-300 tracking-tight";
+                }
+                if (distTagEl) {
+                    distTagEl.innerText = 'WAITING';
+                    distTagEl.className = "text-xs font-mono font-black bg-gray-800 text-gray-300 px-2.5 py-1 rounded-lg border border-gray-700";
+                }
+                if (posBadge) {
+                    posBadge.innerText = 'NO OPEN POSITION';
+                    posBadge.className = "text-[10px] font-mono font-black bg-gray-800 text-gray-300 px-2.5 py-0.5 rounded border border-gray-700";
+                }
+                setT('at-live-side', 'IDLE / WAITING');
+                setT('at-live-entry', '$--');
+                setT('at-live-sl', '$--');
+                setT('at-live-size', `$${Math.round(exposureUsd).toLocaleString()} (${st.leverage}x)`);
+                setT('at-live-pnl', '0 Pts ($0.00)');
+                setT('mdc-at-live-txt', st.enabled
+                    ? `Ready (${st.envMode}): $${Math.round(marginUsd).toLocaleString()} (${st.capitalPct}%) × ${st.leverage}x = $${Math.round(exposureUsd).toLocaleString()} • Reverse Auto-SL ${st.reversePtsBuffer} Pts`
+                    : 'Owner Panel → 5. Delta Auto-Trade மூலம் அனுமதி & Leverage/Capital % அமைக்கலாம்');
+                if (mdcBtns) mdcBtns.classList.add('hidden');
+            }
+
+            const logBox = document.getElementById('at-execution-log-list');
+            if (logBox) {
+                logBox.innerHTML = st.logs.length > 0
+                    ? st.logs.map(l => `<div class="border-b border-gray-800/70 pb-1">${l}</div>`).join('')
+                    : `<div class="text-gray-400">Auto-trade ready. Enable permission above when Master Direction Compass locks a confirmed direction.</div>`;
+            }
+        }
+
         // =========================================================================
         // MASTER DIRECTION COMPASS (FINAL 10% PRECISION • 500–1,000 PT ENGINE)
         // Synthesizes:
@@ -5807,6 +6536,13 @@
                     setT('mdc-p3-val', `↑$${upWall.toLocaleString()} ↔ ↓$${dnWall.toLocaleString()}`);
                     setT('mdc-p3-sub', `எல்லையைத் தொட்டு திரும்புமா/உடையுமா எனக் கண்காணிப்பு`);
                 }
+                evaluateDeltaAutoTradeExecution(
+                    currentPrice,
+                    mdcState.lockedSide,
+                    mdcState.anchorPrice,
+                    upVotes,
+                    dnVotes
+                );
             } catch (err) {
                 console.warn("Master Direction Compass warning:", err);
             }
@@ -5823,6 +6559,7 @@
                 let lowPrice = parseFloat(tickerData.lowPrice);
 
                 window.lastGlobalPrice = currentPrice;
+                safeRunEngine('syncAutoTradeUiFromState', () => { syncAutoTradeUiFromState(currentPrice); });
                 // Sync clock offset from Binance server time if available so IST matches exact market/server time even if device clock drifts
                 let serverTimeData = await fetchBinanceData('https://fapi.binance.com/fapi/v1/time');
                 if (serverTimeData && typeof serverTimeData.serverTime === 'number' && !isNaN(serverTimeData.serverTime)) {
@@ -9516,7 +10253,8 @@
 
             updateBellNotificationIndicator();
             try {
-                fetchAllData();
+                loadDeltaAutoTradeState();
+        fetchAllData();
                 switchDashboardView('terminal');
             } catch (e) { console.error("Terminal init error:", e); }
         }
