@@ -1,0 +1,96 @@
+name: Auto Trading CI and EC2 Deploy
+
+on:
+  push:
+    branches:
+      - imr-india-single-account-production
+    paths:
+      - "auto-trading/**"
+      - ".github/workflows/auto-trading-ec2-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: imr-auto-trading-ec2
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: auto-trading
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: auto-trading/package-lock.json
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Run automated tests
+        run: npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Deployment stays disabled until the owner has configured and verified
+    # the EC2 SSH secrets, host-key fingerprint, and deploy-enable variable.
+    if: ${{ vars.IMR_EC2_DEPLOY_ENABLED == 'true' }}
+    steps:
+      - name: Configure SSH
+        env:
+          EC2_SSH_PRIVATE_KEY: ${{ secrets.IMR_EC2_SSH_PRIVATE_KEY }}
+          EC2_KNOWN_HOSTS: ${{ secrets.IMR_EC2_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$EC2_SSH_PRIVATE_KEY"
+          test -n "$EC2_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$EC2_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$EC2_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Deploy tested commit to the single EC2 worker
+        env:
+          EC2_HOST: ${{ secrets.IMR_EC2_HOST }}
+          EC2_USER: ${{ secrets.IMR_EC2_USER }}
+          DEPLOY_SHA: ${{ github.sha }}
+          DEPLOY_BRANCH: imr-india-single-account-production
+        run: |
+          set -euo pipefail
+          test -n "$EC2_HOST"
+          test -n "$EC2_USER"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$EC2_USER@$EC2_HOST" \
+            "bash -s -- '$DEPLOY_BRANCH' '$DEPLOY_SHA'" <<'REMOTE'
+          set -Eeuo pipefail
+          branch="$1"
+          sha="$2"
+          repo_dir="/opt/imr-auto-trading/repo"
+          service="imr-auto-trading-worker.service"
+
+          test -d "$repo_dir/.git" || { echo "Deployment repo missing; refusing to deploy"; exit 1; }
+          cd "$repo_dir"
+          git fetch origin "$branch"
+          git checkout "$branch"
+          git reset --hard "$sha"
+          cd auto-trading
+
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm test
+
+          # Never arm trading or alter server-side credentials in deployment.
+          sudo systemctl restart "$service"
+          sudo systemctl is-active --quiet "$service"
+          echo "Deployed $sha; service active. Trading safety flags unchanged."
+          REMOTE
