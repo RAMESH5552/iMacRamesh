@@ -1,0 +1,22 @@
+export function evaluatePosition({ activePosition, signalSide, price, blockedLockKey, configEnabled = true, halted = false }) {
+  const side = String(signalSide || "UNKNOWN").toUpperCase();
+  const value = Number(price);
+  if (!Number.isFinite(value) || value <= 0) return { action: "INVALID_PRICE" };
+
+  if (activePosition) {
+    const entry = Number(activePosition.entryPrice);
+    if (!Number.isFinite(entry) || entry <= 0) return { action: "INVALID_ACTIVE_ENTRY" };
+    const adverse = activePosition.side === "LONG" ? entry - value : value - entry;
+    if (adverse >= 200) return { action: "STOP_LOSS_CLOSE", blockCurrentLock: true };
+
+    const flipped = (activePosition.side === "LONG" && side === "DOWN") ||
+      (activePosition.side === "SHORT" && side === "UP");
+    if (flipped) return { action: "DIRECTION_FLIP_CLOSE", reverseSide: side === "UP" ? "LONG" : "SHORT" };
+    return { action: "HOLD" };
+  }
+
+  if (!configEnabled || halted || !["UP", "DOWN"].includes(side)) return { action: "NO_ENTRY" };
+  const lockKey = `${side}_${arguments[0]?.anchorPrice || "NO_ANCHOR"}`;
+  if (blockedLockKey && blockedLockKey === lockKey) return { action: "WAIT_FOR_NEW_DIRECTION_LOCK" };
+  return { action: "OPEN", side: side === "UP" ? "LONG" : "SHORT", lockKey };
+}
