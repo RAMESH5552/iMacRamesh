@@ -65,3 +65,19 @@ The current worker code is an initial protected integration, not a certified liv
 - Manual requests are executed by the same PostgreSQL-advisory-locked worker as Auto signals. Auto OFF does not block manual requests; the separate server-side `TRADING_ARMED` / live unlock safety gate still blocks all exchange mutations until deployment validation is complete.
 - Manual entry is rejected if an exchange position already exists. This prevents silent netting/averaging with an Auto position. Owner must close/reconcile first.
 - Manual orders are not available for live use until the India-hosted worker, secure owner session, API permissions and exchange lifecycle tests are verified. No API key belongs in browser code.
+
+
+## Secure Delta Exchange India credential setup
+
+Never paste API credentials into ChatGPT, GitHub issues, source files, browser code, or commit history.
+
+The worker reads credentials only from server-side environment variables:
+- `DELTA_ENV=TESTNET` for Demo keys, or `DELTA_ENV=LIVE` for India production keys.
+- `DELTA_API_KEY`
+- `DELTA_API_SECRET`
+
+Initial connection must use a Demo/Testnet key and `TRADING_ARMED=false`. Verify signed wallet, product and position reads before considering a production key. For production, create a separate Delta India API key with only the required Read Data and Trading permissions, whitelist only the verified static India IPv4 of the worker, and store the key/secret in the protected server environment file `/etc/imr-auto-trading.env` (root-owned, mode 0600) or the chosen server secret manager. Do not enable live trading as part of credential installation.
+
+Delta Trading permission permits order placement and order/position management, so keep the production key off the server until the worker host/IP, database, owner authentication, contract sizing, protective stop and recovery tests have passed. Revoke the key immediately if it is exposed. The API key does not permit withdrawals unless separate account features/permissions are granted; never grant withdrawal permissions to this bot.
+
+For AWS deployment, the EC2/Lightsail host must first have a static public IPv4 located in India. Add that exact IP to the Delta key whitelist; do not whitelist a temporary home/mobile IP for a cloud-hosted worker. Credentials are installed by the account owner directly over a secure SSH session, never sent in chat.
