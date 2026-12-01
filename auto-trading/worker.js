@@ -49,7 +49,7 @@ async function openPosition(side, price, config, lockKey) {
   if (DRY_RUN) {
     const clientOrderId = `imr-paper-${crypto.randomUUID().replaceAll("-","").slice(0,20)}`;
     await logTrade({ clientOrderId, side, action: "OPEN", size: 1, price, reason: "PAPER_MODE", status: "SIMULATED", details: { lockKey, leverage: config.leverage, capitalPct: config.capitalPct } });
-    await saveState({ active_position: { side, entryPrice: price, size: 1, lockKey, simulated: true, openedAt: new Date().toISOString() }, last_error: null });
+    await saveState({ active_position: { side, entryPrice: price, size: 1, stopLossPoints: Number(config.stopLossPoints) || 200, lockKey, simulated: true, openedAt: new Date().toISOString() }, last_error: null });
     return;
   }
   const product = await delta.product(SYMBOL);
