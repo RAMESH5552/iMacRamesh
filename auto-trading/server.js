@@ -1,0 +1,99 @@
+import http from "node:http";
+import crypto from "node:crypto";
+import pg from "pg";
+
+const { Pool } = pg;
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL?.includes("localhost") ? false : { rejectUnauthorized: false }, max: 5 });
+const PORT = Number(process.env.PORT || 10000);
+const OWNER_TOKEN = process.env.OWNER_ACCESS_TOKEN || "";
+const ALLOWED_ORIGIN = process.env.DASHBOARD_ORIGIN || "";
+
+function json(res, status, data) {
+  res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+  res.end(JSON.stringify(data));
+}
+function authorized(req) {
+  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  return OWNER_TOKEN.length >= 32 && token.length === OWNER_TOKEN.length &&
+    crypto.timingSafeEqual(Buffer.from(token), Buffer.from(OWNER_TOKEN));
+}
+async function body(req) {
+  let raw = "";
+  for await (const chunk of req) { raw += chunk; if (raw.length > 20000) throw new Error("Request too large"); }
+  return raw ? JSON.parse(raw) : {};
+}
+async function ensureSchema() {
+  const fs = await import("node:fs/promises");
+  await pool.query(await fs.readFile(new URL("./schema.sql", import.meta.url), "utf8"));
+}
+const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGIN && origin === ALLOWED_ORIGIN) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
+    res.setHeader("Vary", "Origin");
+  }
+  if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  try {
+    if (req.method === "GET" && url.pathname === "/health") return json(res, 200, { ok: true, service: "imr-auto-trading-api", time: new Date().toISOString(), mode: process.env.DELTA_ENV || "TESTNET", liveArmed: process.env.LIVE_TRADING_UNLOCKED === "true" });
+    if (!authorized(req)) return json(res, 401, { ok: false, error: "Owner authorization required" });
+
+    if (req.method === "GET" && url.pathname === "/api/config") {
+      const r = await pool.query("SELECT config, updated_at FROM imr_at_config WHERE id=1");
+      return json(res, 200, { ok: true, config: r.rows[0]?.config || null, updatedAt: r.rows[0]?.updated_at });
+    }
+    if (req.method === "PUT" && url.pathname === "/api/config") {
+      const input = await body(req);
+      const config = {
+        enabled: input.enabled === true,
+        symbol: "BTCUSD",
+        leverage: Math.min(20, Math.max(1, Math.round(Number(input.leverage) || 1))),
+        totalCapital: Math.max(0, Number(input.totalCapital) || 0),
+        capitalPct: Math.min(100, Math.max(1, Number(input.capitalPct) || 5)),
+        stopLossPoints: 200,
+        minConfluence: 4,
+        exitMode: "HOLD_UNTIL_FLIP",
+        allowReverseEntry: true
+      };
+      if (config.enabled && process.env.TRADING_ARMED !== "true") return json(res, 409, { ok: false, error: "Trading remains disarmed. Complete Testnet validation and explicitly arm the service in Render first." });
+      const r = await pool.query("UPDATE imr_at_config SET config=$1::jsonb, updated_at=NOW() WHERE id=1 RETURNING config, updated_at", [JSON.stringify(config)]);
+      return json(res, 200, { ok: true, config: r.rows[0].config, updatedAt: r.rows[0].updated_at });
+    }
+    if (req.method === "POST" && url.pathname === "/api/signals") {
+      const input = await body(req);
+      const side = String(input.compassSide || "").toUpperCase();
+      const price = Number(input.currentPrice);
+      const up = Number(input.upVotes) || 0;
+      const down = Number(input.downVotes) || 0;
+      const confluence = Math.max(up, down);
+      if (!["UP", "DOWN", "SIDEWAYS", "UNKNOWN"].includes(side) || !Number.isFinite(price) || price <= 0) return json(res, 400, { ok: false, error: "Invalid Compass signal" });
+      if ((side === "UP" && (up < 4 || up <= down)) || (side === "DOWN" && (down < 4 || down <= up))) return json(res, 422, { ok: false, error: "Direction lock does not meet 4/6 confluence" });
+      const signalId = String(input.signalId || crypto.randomUUID()).slice(0, 100);
+      const r = await pool.query(
+        "INSERT INTO imr_at_signals(signal_id, compass_side, anchor_price, current_price, up_votes, down_votes, confluence) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(signal_id) DO NOTHING RETURNING id",
+        [signalId, side, Number(input.anchorPrice) || null, price, up, down, confluence]
+      );
+      return json(res, 202, { ok: true, accepted: r.rowCount === 1, signalId });
+    }
+    if (req.method === "GET" && url.pathname === "/api/status") {
+      const [state, trades, pending] = await Promise.all([
+        pool.query("SELECT active_position, blocked_lock_key, last_signal, last_error, halted, updated_at FROM imr_at_state WHERE id=1"),
+        pool.query("SELECT id, symbol, side, action, size, price, reason, status, created_at FROM imr_at_trades ORDER BY id DESC LIMIT 25"),
+        pool.query("SELECT count(*)::int AS count FROM imr_at_signals WHERE processed_at IS NULL")
+      ]);
+      return json(res, 200, { ok: true, state: state.rows[0], trades: trades.rows, pendingSignals: pending.rows[0].count, executionMode: process.env.DELTA_ENV || "TESTNET", tradingArmed: process.env.TRADING_ARMED === "true" });
+    }
+    if (req.method === "POST" && url.pathname === "/api/emergency-stop") {
+      await pool.query("UPDATE imr_at_config SET config=jsonb_set(config,'{enabled}','false'::jsonb), updated_at=NOW() WHERE id=1");
+      await pool.query("UPDATE imr_at_state SET halted=true, updated_at=NOW() WHERE id=1");
+      return json(res, 200, { ok: true, halted: true, note: "New entries stopped. Existing exchange position must be closed/verified separately." });
+    }
+    return json(res, 404, { ok: false, error: "Not found" });
+  } catch (error) {
+    console.error("API error:", error.message);
+    return json(res, 500, { ok: false, error: error.message });
+  }
+});
+ensureSchema().then(() => server.listen(PORT, "0.0.0.0", () => console.log(`IMR Auto Trading API listening on ${PORT}`))).catch(error => { console.error("Database/schema startup failed:", error); process.exit(1); });
