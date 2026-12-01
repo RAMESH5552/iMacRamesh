@@ -11,7 +11,7 @@
 
 ## Instance selection
 
-Start with Linux/Unix **2 GB RAM / 2 vCPU / 60 GB SSD** in Mumbai. AWS currently lists this public-IPv4 bundle at **US$12/month**; Mumbai data-transfer allowance is half the standard bundle allowance. Taxes, exchange rate and any additional usage may apply. A Lightsail Static IP is free while attached to an instance; an unattached static IP can incur a charge. Confirm the displayed Mumbai-region price in the AWS console before purchase.
+Start with Linux/Unix **2 GB RAM / 2 vCPU / 60 GB SSD** with public IPv4 in Mumbai. AWS currently lists this bundle at **US$12/month** (hourly billing, capped at the monthly plan price); Mumbai data-transfer allowance is **1.5 TB/month** because Mumbai receives half of the standard 3 TB allowance. Taxes, exchange rate and any additional usage may apply. A Lightsail Static IP is included while attached to an instance; an unattached static IP can incur a charge. Confirm the displayed Mumbai-region price in the AWS console before purchase. For this first trial, authorize only one month of usage and review before continuing.
 
 ## Create the instance
 
@@ -107,7 +107,7 @@ sudo journalctl -u imr-auto-trading-worker -n 100 --no-pager
 
 ## Cutover order
 
-1. Create the Lightsail host and static IPv4; do not add exchange credentials yet.
+1. Create the Lightsail host and static IPv4; do not add exchange credentials yet. This is a one-month trial, not an automatic one-month shutdown.
 2. Verify the public IPv4 from the host and confirm India geolocation.
 3. Add the IP to the Delta India API key whitelist only after it is verified.
 4. Validate Render database connectivity from AWS and run application tests.
@@ -115,6 +115,7 @@ sudo journalctl -u imr-auto-trading-worker -n 100 --no-pager
 6. Stop the old Render Background Worker only after the AWS worker is stable and connected to the same database. Never leave two workers active.
 7. Complete testnet/API-contract checks, live product ID and settlement asset verification, order/stop-loss/restart reconciliation tests, and Owner Dashboard emergency-stop checks.
 8. Live trading remains disabled until the owner explicitly approves after reviewing the complete test report.
+9. Before the one-month trial ends, decide whether to continue. **Stopping** a normal Lightsail instance does not stop billing; to end charges, delete the instance and any unattached Static IP, snapshots, or other billable resources after safely stopping the worker and preserving required logs/backups. Do not delete the Render API or database.
 
 ## Critical safety gaps to close before real orders
 
@@ -123,6 +124,7 @@ The current worker is an initial integration, not a certified live execution eng
 ## Official references
 
 - Lightsail Mumbai region: https://docs.aws.amazon.com/lightsail/latest/userguide/understanding-regions-and-availability-zones-in-amazon-lightsail.html
-- Lightsail pricing: https://aws.amazon.com/lightsail/pricing/
+- Lightsail pricing: https://aws.amazon.com/lightsail/pricing/ (2 GB public IPv4 plan: US$12/month; Mumbai transfer allowance 1.5 TB/month)
+- Lightsail billing FAQ: https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-frequently-asked-questions-faq-billing-and-account-management.html
 - Attach static IPv4: https://docs.aws.amazon.com/lightsail/latest/userguide/lightsail-create-static-ip.html
 - Delta India API docs and India-only IP whitelist guidance: https://docs.delta.exchange/
