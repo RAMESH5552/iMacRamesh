@@ -96,8 +96,13 @@
       if (!base) throw new Error("Render Backend URL உள்ளிடவும்");
       const health = await fetch(base + "/health", { cache: "no-store" }).then(r => r.json());
       if (!health.ok) throw new Error("Backend health check failed");
-      await api("/api/status");
-      if (status) status.textContent = "✅ Backend connected • " + health.mode + " • exchange orders disarmed";
+      const [stateData, configData] = await Promise.all([api("/api/status"), api("/api/config")]);
+      deltaAutoTradeState.enabled = Boolean(configData.config?.enabled);
+      const pill = $("at-master-status-pill");
+      const txt = $("at-master-toggle-txt");
+      if (pill) pill.textContent = deltaAutoTradeState.enabled ? "🟢 AUTO-TRADE: ON (BACKEND)" : "⛔ AUTO-TRADE: OFF";
+      if (txt) txt.textContent = deltaAutoTradeState.enabled ? "Disable Auto-Trade" : "Enable Auto-Trade";
+      if (status) status.textContent = "✅ Backend connected • " + health.mode + " • worker " + (stateData.state?.halted ? "HALTED" : "READY") + " • exchange orders disarmed";
     } catch (error) {
       if (status) status.textContent = "Backend connection: " + error.message;
     }
