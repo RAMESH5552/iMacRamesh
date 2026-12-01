@@ -45,3 +45,12 @@ The browser dashboard must send only Compass signals and owner configuration. Ne
 ## Important deployment gate
 
 The current worker code is an initial protected integration, not a certified live trading system. Validate API response shapes, position/order reconciliation, product contract size, stop-order behavior, and restart recovery on Testnet before arming it. Do not enable Live trading based on a successful deployment alone.
+
+
+## Owner-selectable Futures / Options mode
+
+- The Owner Dashboard offers `FUTURES` and `OPTIONS` market modes.
+- Futures mode currently uses the existing BTCUSD perpetual-futures worker path.
+- Options mode stores CALL/PUT, strike and expiry preferences, but is deliberately execution-locked. The current worker will record `OPTIONS_MODE_LOCKED_NO_ORDER` and will not send an order.
+- Do not treat the Options selector as completed Options trading. Before enabling Options execution, implement and validate Delta option-chain/product discovery, exact option product ID resolution, expiry/strike/side matching, premium-based quantity and margin checks, bid/ask/liquidity checks, option-specific exits and stop handling, and expiry/settlement safeguards on Testnet.
+- Switching market mode while a position is open must be prevented in the next UI/API hardening step; always close and reconcile the active position before changing product family.
