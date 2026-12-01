@@ -1,0 +1,13 @@
+{
+  "name": "imr-auto-trading",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start:api": "node server.js",
+    "start:worker": "node worker.js",
+    "test": "node --test"
+  },
+  "dependencies": { "pg": "^8.13.1" }
+}
