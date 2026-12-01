@@ -1,4 +1,4 @@
-export function evaluatePosition({ activePosition, signalSide, price, blockedLockKey, configEnabled = true, halted = false }) {
+export function evaluatePosition({ activePosition, signalSide, price, blockedLockKey, anchorPrice = null, configEnabled = true, halted = false }) {
   const side = String(signalSide || "UNKNOWN").toUpperCase();
   const value = Number(price);
   if (!Number.isFinite(value) || value <= 0) return { action: "INVALID_PRICE" };
@@ -16,7 +16,7 @@ export function evaluatePosition({ activePosition, signalSide, price, blockedLoc
   }
 
   if (!configEnabled || halted || !["UP", "DOWN"].includes(side)) return { action: "NO_ENTRY" };
-  const lockKey = `${side}_${arguments[0]?.anchorPrice || "NO_ANCHOR"}`;
+  const lockKey = `${side}_${anchorPrice || "NO_ANCHOR"}`;
   if (blockedLockKey && blockedLockKey === lockKey) return { action: "WAIT_FOR_NEW_DIRECTION_LOCK" };
   return { action: "OPEN", side: side === "UP" ? "LONG" : "SHORT", lockKey };
 }
