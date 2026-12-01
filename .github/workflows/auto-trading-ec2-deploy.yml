@@ -74,6 +74,12 @@ jobs:
           service="imr-auto-trading-worker.service"
 
           test -d "$repo_dir/.git" || { echo "Deployment repo missing; refusing to deploy"; exit 1; }
+          test -f "/etc/imr-auto-trading.env" || { echo "Protected environment file missing; refusing deployment"; exit 1; }
+          sudo -u imrbot bash -s -- "$repo_dir" "$branch" "$sha" <<'IMRBOT'
+          set -Eeuo pipefail
+          repo_dir="$1"
+          branch="$2"
+          sha="$3"
           cd "$repo_dir"
           git fetch origin "$branch"
           git checkout "$branch"
@@ -86,6 +92,7 @@ jobs:
             npm install
           fi
           npm test
+          IMRBOT
 
           # Never arm trading or alter server-side credentials in deployment.
           sudo systemctl restart "$service"
