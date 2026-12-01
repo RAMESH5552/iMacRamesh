@@ -5,6 +5,7 @@ This service lives only under `auto-trading/`; it does not change the existing d
 ## Current safety state
 
 - Trading is DISARMED unless `TRADING_ARMED=true` is explicitly set in Render.
+- Signed account reads (positions/open orders) are permitted with credentials while trading is disarmed, so startup can reconcile exposure without enabling order placement. Mutating requests (leverage, place/cancel orders) require the server-side trading arm.
 - Delta environment defaults to TESTNET. Use a Demo/Testnet API key only.
 - Live execution additionally requires `DELTA_ENV=LIVE`, `LIVE_TRADING_UNLOCKED=true`, and `TRADING_ARMED=true`; do not set these during initial setup.
 - Capital sizing is blocked until `CAPITAL_CURRENCY_CONFIRMED=true`. The supplied HTML labels capital as USDT, while Delta India BTCUSD product documentation describes BTCUSD as INR-settled. Confirm the account/product settlement currency before enabling sizing.
