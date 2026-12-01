@@ -1,0 +1,46 @@
+# iMac Ramesh Auto Trading (isolated)
+
+This service lives only under `auto-trading/`; it does not change the existing dashboard or other Render services.
+
+## Current safety state
+
+- Trading is DISARMED unless `TRADING_ARMED=true` is explicitly set in Render.
+- Delta environment defaults to TESTNET. Use a Demo/Testnet API key only.
+- Live execution additionally requires `DELTA_ENV=LIVE`, `LIVE_TRADING_UNLOCKED=true`, and `TRADING_ARMED=true`; do not set these during initial setup.
+- Capital sizing is blocked until `CAPITAL_CURRENCY_CONFIRMED=true`. The supplied HTML labels capital as USDT, while Delta India BTCUSD product documentation describes BTCUSD as INR-settled. Confirm the account/product settlement currency before enabling sizing.
+- The 200-point stop is measured from the exchange-reported entry price. A reduce-only exchange stop is placed after entry confirmation; if stop placement or reconciliation fails, the worker halts new entries.
+- After a stop-out, the same direction lock is blocked until a different direction lock is received.
+- Direction flip closes the existing position and verifies it is flat before attempting the reverse entry.
+- One active product position is managed at a time. Existing manual positions must be reconciled before enabling this bot.
+
+## Render services
+
+Create a PostgreSQL database, a Web Service (Root Directory `auto-trading`, Build `npm install`, Start `npm run start:api`), and a Background Worker (same root/build, Start `npm run start:worker`).
+
+Set these environment variables on BOTH API and Worker:
+- `DATABASE_URL` (Render PostgreSQL internal URL)
+- `OWNER_ACCESS_TOKEN` (random 32+ character token; owner-only API access)
+- `DELTA_ENV=TESTNET`
+- `DELTA_API_KEY` and `DELTA_API_SECRET` (Demo/Testnet credentials only; worker needs them)
+- `DELTA_PRODUCT_ID=27`
+- `TRADING_ARMED=false`
+- `LIVE_TRADING_UNLOCKED=false`
+- `CAPITAL_CURRENCY_CONFIRMED=false`
+
+API-only:
+- `DASHBOARD_ORIGIN` exact HTTPS dashboard origin.
+
+## API
+
+- `GET /health` public health status
+- `GET /api/config` owner token required
+- `PUT /api/config` owner token required
+- `POST /api/signals` owner token required; body: `{signalId, compassSide, currentPrice, anchorPrice, upVotes, downVotes}`
+- `GET /api/status` owner token required
+- `POST /api/emergency-stop` owner token required (stops new entries; does not claim to close an exchange position)
+
+The browser dashboard must send only Compass signals and owner configuration. Never send API key/secret from the browser.
+
+## Important deployment gate
+
+The current worker code is an initial protected integration, not a certified live trading system. Validate API response shapes, position/order reconciliation, product contract size, stop-order behavior, and restart recovery on Testnet before arming it. Do not enable Live trading based on a successful deployment alone.
