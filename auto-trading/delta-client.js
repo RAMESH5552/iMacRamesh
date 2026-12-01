@@ -47,5 +47,11 @@ export class DeltaClient {
   async setLeverage(productId, leverage) { return this.request("POST", `/v2/products/${productId}/orders/leverage`, { body: { leverage }, trade: true }); }
   async placeOrder(order) { return this.request("POST", "/v2/orders", { body: order, trade: true }); }
   async cancelOrder(id) { return this.request("DELETE", `/v2/orders/${encodeURIComponent(id)}`, { trade: true }); }
-  async openOrders(productId) { return this.request("GET", "/v2/orders", { query: `product_id=${productId}&state=open` }); }
+  async openOrders(productId) { return this.request("GET", "/v2/orders", { query: `product_id=${encodeURIComponent(productId)}&state=open` }); }
+  async orderByClientOrderId(clientOrderId) {
+    return this.request("GET", `/v2/orders/client_order_id/${encodeURIComponent(clientOrderId)}`);
+  }
+  async orders(productId, state = "open") {
+    return this.request("GET", "/v2/orders", { query: `product_id=${encodeURIComponent(productId)}&state=${encodeURIComponent(state)}` });
+  }
 }
