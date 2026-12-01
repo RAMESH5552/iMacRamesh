@@ -142,9 +142,11 @@ async function run() {
       // Single-worker lease prevents two Render instances from processing orders simultaneously.
       const lock = await pool.query("SELECT pg_try_advisory_lock(591986) AS locked");
       if (lock.rows[0].locked) {
-        const q = await pool.query("SELECT * FROM imr_at_signals WHERE processed_at IS NULL ORDER BY id ASC LIMIT 1");
+        // Process the freshest Compass lock; stale queued locks must never trigger delayed entries.
+        const q = await pool.query("SELECT * FROM imr_at_signals WHERE processed_at IS NULL ORDER BY id DESC LIMIT 1");
         if (q.rowCount) {
           const signal = q.rows[0];
+          await pool.query("UPDATE imr_at_signals SET processed_at=NOW(), result='{"superseded":true}'::jsonb WHERE processed_at IS NULL AND id < $1", [signal.id]);
           try {
             const result = await processSignal(signal);
             await pool.query("UPDATE imr_at_signals SET processed_at=NOW(), result=$2::jsonb WHERE id=$1", [signal.id, JSON.stringify(result)]);
@@ -156,7 +158,7 @@ async function run() {
         }
         const config = await getConfig();
         const state = await dbState();
-        if (state.active_position && !state.active_position.simulated && delta.hasCredentials) {
+        if (state.active_position && delta.hasCredentials) {
           const price = await getPrice();
           const p = state.active_position;
           const adverse = p.side === "LONG" ? p.entryPrice - price : price - p.entryPrice;
