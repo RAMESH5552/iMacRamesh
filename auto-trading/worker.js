@@ -57,9 +57,13 @@ async function openPosition(side, price, config, lockKey) {
   const capital = Number(config.totalCapital);
   const pct = Number(config.capitalPct);
   if (!(capital > 0 && pct > 0 && pct <= 100)) throw new Error("Owner capital settings are invalid");
-  // The source UI labels capital as USDT, but Delta India BTCUSD is INR-settled.
-  // Block sizing until owner confirms the settlement currency and balance convention.
-  if (process.env.CAPITAL_CURRENCY_CONFIRMED !== "true") throw new Error("Capital currency is not confirmed for this Delta India BTCUSD contract. Keep trading disarmed.");
+  // Never infer the user's account currency from the HTML label. Match the selected
+  // capital unit against the live product's settlement asset before calculating size.
+  const settlementCurrency = String(product?.settling_asset?.symbol || product?.settling_asset_symbol || "").toUpperCase();
+  const configuredCurrency = String(process.env.CAPITAL_CURRENCY || "").toUpperCase();
+  if (process.env.CAPITAL_CURRENCY_CONFIRMED !== "true" || !settlementCurrency || !configuredCurrency || settlementCurrency !== configuredCurrency) {
+    throw new Error(`Capital currency mismatch/unconfirmed (product settles in ${settlementCurrency || "unknown"}; configured ${configuredCurrency || "unset"}). Refusing to size an order.`);
+  }
   const notional = capital * pct / 100 * Number(config.leverage);
   const size = Math.floor(notional / (price * contractValue));
   if (!Number.isSafeInteger(size) || size < 1) throw new Error("Calculated contract size is below minimum or invalid");
