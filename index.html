@@ -562,11 +562,9 @@
                 <!-- Step 1: Delta Exchange Live / Testnet API & Execution Configuration -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs bg-gray-900/90 border border-emerald-500/35 rounded-xl p-3">
                     <div class="space-y-1">
-                        <label class="text-[10px] font-black text-emerald-300 uppercase">1. Trading Environment (நிஜ டிரேடு / Test)</label>
+                        <label class="text-[10px] font-black text-emerald-300 uppercase">1. Cloud Execution Environment</label>
                         <select id="at-env-mode" onchange="saveDeltaAutoTradeConfig()" class="w-full bg-gray-950 border border-emerald-500/50 rounded-lg px-2.5 py-2 font-black text-emerald-300 text-xs outline-none">
-                            <option value="LIVE_DIRECT">🚀 Delta Exchange LIVE (Real Trade)</option>
-                            <option value="LIVE_WEBHOOK">🌐 Delta Live (via Relay Webhook)</option>
-                            <option value="TESTNET">🧪 Testnet / Paper Simulation</option>
+                            <option value="TESTNET" selected>🧪 Paper / Delta Testnet (Live Trading Locked)</option>
                         </select>
                     </div>
                     <div class="space-y-1">
@@ -577,21 +575,21 @@
                         </select>
                     </div>
                     <div class="space-y-1">
-                        <label class="text-[10px] font-black text-cyan-300 uppercase">3. Delta API Key</label>
-                        <input type="text" id="at-api-key" onchange="saveDeltaAutoTradeConfig()" placeholder="Enter Delta API Key" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 font-mono text-xs text-amber-300 outline-none">
+                        <label class="text-[10px] font-black text-cyan-300 uppercase">3. Render Backend HTTPS URL</label>
+                        <input type="url" id="at-api-key" onchange="saveDeltaAutoTradeConfig()" placeholder="https://your-auto-trading-api.onrender.com" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 font-mono text-xs text-amber-300 outline-none">
                     </div>
                     <div class="space-y-1">
-                        <label class="text-[10px] font-black text-cyan-300 uppercase">4. API Secret / Relay URL</label>
-                        <input type="password" id="at-api-secret" onchange="saveDeltaAutoTradeConfig()" placeholder="Delta API Secret (or Relay URL)" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 font-mono text-xs text-cyan-200 outline-none">
+                        <label class="text-[10px] font-black text-cyan-300 uppercase">4. Owner Access Token (Render)</label>
+                        <input type="password" id="at-api-secret" autocomplete="off" onchange="saveDeltaAutoTradeConfig()" placeholder="Paste OWNER_ACCESS_TOKEN (never Delta API Secret)" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 font-mono text-xs text-cyan-200 outline-none">
                     </div>
                     <div class="space-y-1">
-                        <label class="text-[10px] font-black text-cyan-300 uppercase">5. Total Capital (USDT)</label>
+                        <label class="text-[10px] font-black text-cyan-300 uppercase">5. Total Capital (account currency confirmation pending)</label>
                         <input type="number" id="at-total-capital" value="1000" min="10" step="10" onchange="saveDeltaAutoTradeConfig()" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 font-mono font-black text-emerald-300 text-xs outline-none">
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-gray-950/90 border border-gray-800 rounded-xl px-3 py-2 text-[11px]">
                     <span id="at-conn-status-txt" class="font-bold text-cyan-300">
-                        <i class="fa-solid fa-plug-circle-check text-emerald-400 mr-1"></i> Delta Exchange Live Ready: HMAC-SHA256 Signed Order Engine + Relay Bridge
+                        <i class="fa-solid fa-plug-circle-check text-emerald-400 mr-1"></i> Cloud Backend Bridge • Delta credentials stay on Render • Live trading locked
                     </span>
                     <div class="flex items-center gap-2">
                         <input type="url" id="at-webhook-url" onchange="saveDeltaAutoTradeConfig()" placeholder="Optional Relay URL: https://..." class="bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1 font-mono text-[10px] text-cyan-200 w-48 sm:w-64 outline-none">
@@ -610,10 +608,10 @@
                             <span id="at-lev-badge" class="font-mono font-black text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded">10x</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <input type="range" id="at-leverage-slider" min="1" max="50" value="10" oninput="syncAutoTradeNumericInputs('lev', this.value)" class="w-full accent-amber-400">
-                            <input type="number" id="at-leverage-input" min="1" max="100" value="10" onchange="syncAutoTradeNumericInputs('lev', this.value)" class="w-16 bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 font-mono font-black text-white text-center">
+                            <input type="range" id="at-leverage-slider" min="1" max="20" value="1" oninput="syncAutoTradeNumericInputs('lev', this.value)" class="w-full accent-amber-400">
+                            <input type="number" id="at-leverage-input" min="1" max="20" value="1" onchange="syncAutoTradeNumericInputs('lev', this.value)" class="w-16 bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 font-mono font-black text-white text-center">
                         </div>
-                        <p class="text-[10px] font-bold text-gray-400">விருப்பப்படி 1x முதல் 100x வரை மாற்றலாம்</p>
+                        <p class="text-[10px] font-bold text-gray-400">தொடக்க பாதுகாப்பு வரம்பு: 1x முதல் 20x வரை</p>
                     </div>
 
                     <!-- Capital % Per Trade -->
@@ -636,10 +634,10 @@
                             <span id="at-rev-pts-badge" class="font-mono font-black text-rose-300 bg-rose-500/20 px-2 py-0.5 rounded">150 Pts</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <input type="range" id="at-rev-pts-slider" min="100" max="200" step="10" value="150" oninput="syncAutoTradeNumericInputs('rev', this.value)" class="w-full accent-rose-400">
-                            <input type="number" id="at-rev-pts-input" min="50" max="500" step="10" value="150" onchange="syncAutoTradeNumericInputs('rev', this.value)" class="w-16 bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 font-mono font-black text-white text-center">
+                            <input type="range" id="at-rev-pts-slider" min="200" max="200" step="1" value="200" oninput="syncAutoTradeNumericInputs('rev', this.value)" class="w-full accent-rose-400">
+                            <input type="number" id="at-rev-pts-input" min="200" max="200" step="1" value="200" onchange="syncAutoTradeNumericInputs('rev', this.value)" class="w-16 bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 font-mono font-black text-white text-center">
                         </div>
-                        <p class="text-[10px] font-bold text-gray-400">திசை லாக் ஆனபின் எதிர் திசையில் 100–200 Pts சென்றால் Auto Close</p>
+                        <p class="text-[10px] font-bold text-gray-400">Entry Fill Price-இலிருந்து எதிர்திசையில் 200 Pts சென்றால் Auto Close</p>
                     </div>
 
                     <!-- Take-Profit / Direction-Hold Rule -->
@@ -10802,5 +10800,6 @@ if ('serviceWorker' in navigator) {
     });
 }
 </script>
+<script src="./auto-trading/dashboard-bridge.js"></script>
 </body>
 </html>
