@@ -46,7 +46,7 @@
     const capital = $("at-total-capital");
     const leverage = $("at-leverage-input");
     const pct = $("at-cap-pct-input");
-    if (window.deltaAutoTradeState) {
+    if (deltaAutoTradeState) {
       deltaAutoTradeState.envMode = "TESTNET";
       deltaAutoTradeState.apiKey = "";
       deltaAutoTradeState.apiSecret = "";
@@ -65,7 +65,7 @@
   window.toggleDeltaAutoTradePermission = async function () {
     try {
       window.saveDeltaAutoTradeConfig();
-      const nextEnabled = !(window.deltaAutoTradeState?.enabled);
+      const nextEnabled = !(deltaAutoTradeState?.enabled);
       const data = await api("/api/config", {
         method: "PUT",
         body: JSON.stringify({
@@ -104,7 +104,7 @@
   };
 
   window.evaluateDeltaAutoTradeExecution = async function (currentPrice, compassSide, anchorPrice, upVotes, dnVotes) {
-    if (!window.deltaAutoTradeState?.enabled) return;
+    if (!deltaAutoTradeState?.enabled) return;
     const side = String(compassSide || "UNKNOWN").toUpperCase();
     const anchor = Number(anchorPrice) || 0;
     const lockKey = side + "_" + anchor;
@@ -142,7 +142,7 @@
   window.loadDeltaAutoTradeState = function () {
     try {
       const saved = JSON.parse(localStorage.getItem(stateKey) || "{}");
-      if (window.deltaAutoTradeState) Object.assign(deltaAutoTradeState, saved, { apiKey: "", apiSecret: "", webhookUrl: "", enabled: false });
+      if (deltaAutoTradeState) Object.assign(deltaAutoTradeState, saved, { apiKey: "", apiSecret: "", webhookUrl: "", enabled: false });
     } catch {}
     cleanLocalState();
     const env = $("at-env-mode");
