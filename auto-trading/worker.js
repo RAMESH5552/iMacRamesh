@@ -121,6 +121,10 @@ async function openPosition(side, price, config, lockKey) {
   // Size from the account's current free collateral, never a stale dashboard value.
   const settlementCurrency = String(product?.settling_asset?.symbol || product?.settling_asset_symbol || "").toUpperCase();
   if (!settlementCurrency) throw new Error("Delta product settlement asset is missing; refusing to size order");
+  const confirmedCurrency = String(process.env.CAPITAL_CURRENCY || "").trim().toUpperCase();
+  if (process.env.CAPITAL_CURRENCY_CONFIRMED !== "true" || !confirmedCurrency || confirmedCurrency !== settlementCurrency) {
+    throw new Error(`Capital currency is not owner-confirmed for this product. Delta reports ${settlementCurrency}; set CAPITAL_CURRENCY to the exact symbol and CAPITAL_CURRENCY_CONFIRMED=true only after verifying your account collateral.`);
+  }
   const wallet = await delta.walletBalances();
   const availableCapital = availableBalanceForAsset(wallet, settlementCurrency);
   if (!(availableCapital > 0)) throw new Error(`No available ${settlementCurrency} collateral for a new position`);
