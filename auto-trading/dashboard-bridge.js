@@ -72,8 +72,9 @@
       } catch {}
     }
     if (env) env.value = "TESTNET";
-    if (marketType) marketType.value = "FUTURES";
-    if (optionFields) optionFields.classList.add("hidden");
+    // Preserve the owner's selected market mode in the UI. Options remain
+    // execution-locked by the API, but must not silently switch back to Futures.
+    if (optionFields) optionFields.classList.toggle("hidden", (marketType?.value || "FUTURES") !== "OPTIONS");
   };
 
   window.toggleDeltaAutoTradePermission = async function () {
