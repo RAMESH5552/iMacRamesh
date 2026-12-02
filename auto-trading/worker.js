@@ -2,6 +2,7 @@ import pg from "pg";
 import crypto from "node:crypto";
 import { DeltaClient, availableBalanceForAsset } from "./delta-client.js";
 import { evaluatePosition } from "./strategy.js";
+import { validateCompassExecutionSignal } from "./signal-guard.js";
 
 const { Pool } = pg;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL?.includes("localhost") ? false : { rejectUnauthorized: false }, max: 4 });
@@ -339,11 +340,24 @@ async function processManualQueue(client) {
 async function processSignal(signal) {
   const config = await getConfig();
   const state = await dbState();
+  const deltaPrice = await getPrice();
+  const guard = validateCompassExecutionSignal({
+    signal,
+    deltaPrice,
+    maxAgeMs: Number(process.env.MAX_COMPASS_SIGNAL_AGE_MS || 30000),
+    maxDriftPoints: Number(process.env.MAX_SIGNAL_PRICE_DRIFT_POINTS || 100)
+  });
+  if (!guard.ok) {
+    await saveState({ last_signal: { side: signal.compass_side, compassPrice: Number(signal.current_price), deltaPrice, receivedAt: signal.received_at, rejected: guard.reason }, last_error: "Compass signal rejected: " + guard.reason });
+    return { action: "SIGNAL_REJECTED", reason: guard.reason, deltaPrice };
+  }
   if (config.marketType === "OPTIONS") {
     await saveState({ last_signal: { side: signal.compass_side, price: Number(signal.current_price), receivedAt: signal.received_at }, last_error: "Options mode selected. No order sent: option contract discovery, exact product ID, premium-based sizing and option-specific risk/exit checks are not yet implemented." });
     return { action: "OPTIONS_MODE_LOCKED_NO_ORDER", reason: "Options execution requires dedicated contract and risk validation." };
   }
-  const price = Number(signal.current_price);
+  // Direction is determined by the original Compass vote set, but all entry,
+  // exit and stop calculations use the execution venue's current BTCUSD price.
+  const price = guard.executionPrice;
   const side = signal.compass_side;
   const decision = evaluatePosition({
     activePosition: state.active_position,
@@ -355,7 +369,7 @@ async function processSignal(signal) {
     halted: state.halted,
     stopLossPoints: Number(config.stopLossPoints) || 200
   });
-  await saveState({ last_signal: { side, price, anchorPrice: signal.anchor_price, upVotes: signal.up_votes, downVotes: signal.down_votes, receivedAt: signal.received_at } });
+  await saveState({ last_signal: { side, price, compassPrice: Number(signal.current_price), priceSource: "DELTA_INDIA_BTCUSD", anchorPrice: signal.anchor_price, upVotes: signal.up_votes, downVotes: signal.down_votes, directionScore: Number(signal.direction_score), priceDriftPoints: guard.driftPoints, receivedAt: signal.received_at }, last_error: null });
 
   if (decision.action === "STOP_LOSS_CLOSE") {
     await closePosition("REVERSE_200_POINT_STOP", price, true);
@@ -422,6 +436,8 @@ async function run() {
   await reconcileStartup();
   while (true) {
     try {
+      // Independent heartbeat lets the API report whether this worker is alive.
+      await pool.query("UPDATE imr_at_state SET worker_heartbeat_at=NOW(), updated_at=NOW() WHERE id=1");
       // Acquire and release the advisory lock on the SAME checked-out DB
       // connection. Pool.query() may use different sessions and is unsafe here.
       const client = await pool.connect();

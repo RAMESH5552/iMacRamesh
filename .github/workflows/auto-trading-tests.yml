@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - imr-india-single-account-production
+      - imr-compass-execution-alignment-20261202
     paths:
       - "auto-trading/**"
       - ".github/workflows/auto-trading-tests.yml"

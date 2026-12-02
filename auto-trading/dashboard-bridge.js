@@ -8,6 +8,7 @@
   const apiUrl = () => String($("at-api-key")?.value || "").trim().replace(/\/$/, "");
   const ownerToken = () => String($("at-api-secret")?.value || "").trim();
   let lastSubmittedLock = "";
+  let pendingLock = "";
   let lastStatusAt = 0;
   const stateKey = "imr_delta_autotrade_state_v1";
 
@@ -71,8 +72,9 @@
       } catch {}
     }
     if (env) env.value = "TESTNET";
-    if (marketType) marketType.value = "FUTURES";
-    if (optionFields) optionFields.classList.add("hidden");
+    // Preserve the owner's selected market mode in the UI. Options remain
+    // execution-locked by the API, but must not silently switch back to Futures.
+    if (optionFields) optionFields.classList.toggle("hidden", (marketType?.value || "FUTURES") !== "OPTIONS");
   };
 
   window.toggleDeltaAutoTradePermission = async function () {
@@ -128,21 +130,28 @@
       const txt = $("at-master-toggle-txt");
       if (pill) pill.textContent = deltaAutoTradeState.enabled ? "🟢 AUTO-TRADE: ON (BACKEND)" : "⛔ AUTO-TRADE: OFF";
       if (txt) txt.textContent = deltaAutoTradeState.enabled ? "Disable Auto-Trade" : "Enable Auto-Trade";
-      if (status) status.textContent = "✅ Backend connected • " + health.mode + " • worker " + (stateData.state?.halted ? "HALTED" : "READY") + " • exchange orders disarmed";
+      if (status) status.textContent = "✅ Backend connected • " + health.mode + " • worker " + (stateData.state?.worker_healthy ? "ONLINE" : "OFFLINE / STALE HEARTBEAT") + (stateData.state?.halted ? " • HALTED" : " • READY") + " • exchange orders disarmed";
     } catch (error) {
       if (status) status.textContent = "Backend connection: " + error.message;
     }
   };
 
-  window.evaluateDeltaAutoTradeExecution = async function (currentPrice, compassSide, anchorPrice, upVotes, dnVotes) {
-    if (!deltaAutoTradeState?.enabled) return;
+  window.evaluateDeltaAutoTradeExecution = async function (currentPrice, compassSide, anchorPrice, upVotes, dnVotes, upPct, dnPct) {
     const side = String(compassSide || "UNKNOWN").toUpperCase();
+    // A neutral Compass state releases the dedupe key so a later fresh lock
+    // at the same rounded anchor can be delivered again.
+    if (side !== "UP" && side !== "DOWN") {
+      if (!pendingLock) lastSubmittedLock = "";
+      return;
+    }
+    if (!deltaAutoTradeState?.enabled) return;
     const anchor = Number(anchorPrice) || 0;
     const lockKey = side + "_" + anchor;
-    if (side !== "UP" && side !== "DOWN") return;
-    if (Math.max(Number(upVotes) || 0, Number(dnVotes) || 0) < 4) return;
-    if (lockKey === lastSubmittedLock) return;
-    lastSubmittedLock = lockKey;
+    const votes = side === "UP" ? Number(upVotes) || 0 : Number(dnVotes) || 0;
+    const score = side === "UP" ? Number(upPct) || 0 : Number(dnPct) || 0;
+    if (anchor <= 0 || votes < 4 || score < 57) return;
+    if (lockKey === lastSubmittedLock || lockKey === pendingLock) return;
+    pendingLock = lockKey;
     try {
       await api("/api/signals", {
         method: "POST",
@@ -152,16 +161,20 @@
           currentPrice: Number(currentPrice),
           anchorPrice: anchor,
           upVotes: Number(upVotes) || 0,
-          downVotes: Number(dnVotes) || 0
+          downVotes: Number(dnVotes) || 0,
+          directionScore: score,
+          signalPriceSource: "BINANCE_FUTURES_BTCUSDT"
         })
       });
+      lastSubmittedLock = lockKey;
       const status = $("at-conn-status-txt");
       if (status) status.textContent = "✅ Direction Lock sent to Cloud Backend: " + side + " • " + Math.round(Number(currentPrice));
     } catch (error) {
-      lastSubmittedLock = "";
       const status = $("at-conn-status-txt");
       if (status) status.textContent = "Signal delivery failed: " + error.message;
       console.error("IMR signal bridge:", error);
+    } finally {
+      pendingLock = "";
     }
   };
 
@@ -226,7 +239,7 @@
     try {
       const data = await api("/api/status");
       const status = $("at-conn-status-txt");
-      if (status) status.textContent = "Cloud worker status received • " + (data.state?.halted ? "HALTED" : "READY") + " • pending signals: " + data.pendingSignals;
+      if (status) status.textContent = "Cloud worker " + (data.state?.worker_healthy ? "ONLINE" : "OFFLINE / STALE HEARTBEAT") + (data.state?.halted ? " • HALTED" : " • READY") + " • pending signals: " + data.pendingSignals;
     } catch {}
   };
 

@@ -114,18 +114,23 @@ const server = http.createServer(async (req, res) => {
       const up = Number(input.upVotes) || 0;
       const down = Number(input.downVotes) || 0;
       const confluence = Math.max(up, down);
-      if (!["UP", "DOWN", "SIDEWAYS", "UNKNOWN"].includes(side) || !Number.isFinite(price) || price <= 0) return json(res, 400, { ok: false, error: "Invalid Compass signal" });
-      if ((side === "UP" && (up < 4 || up <= down)) || (side === "DOWN" && (down < 4 || down <= up))) return json(res, 422, { ok: false, error: "Direction lock does not meet 4/6 confluence" });
+      const directionScore = Number(input.directionScore);
+      const anchorPrice = Number(input.anchorPrice);
+      if (!["UP", "DOWN"].includes(side) || !Number.isFinite(price) || price <= 0 || !Number.isFinite(anchorPrice) || anchorPrice <= 0) return json(res, 400, { ok: false, error: "Invalid Compass direction, price or anchor" });
+      if ((side === "UP" && (up < 4 || up <= down || !Number.isFinite(directionScore) || directionScore < 57)) ||
+          (side === "DOWN" && (down < 4 || down <= up || !Number.isFinite(directionScore) || directionScore < 57))) {
+        return json(res, 422, { ok: false, error: "Direction lock must meet the Compass 4/6 and 57% directional-score rules" });
+      }
       const signalId = String(input.signalId || crypto.randomUUID()).slice(0, 100);
       const r = await pool.query(
-        "INSERT INTO imr_at_signals(signal_id, compass_side, anchor_price, current_price, up_votes, down_votes, confluence) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(signal_id) DO NOTHING RETURNING id",
-        [signalId, side, Number(input.anchorPrice) || null, price, up, down, confluence]
+        "INSERT INTO imr_at_signals(signal_id, compass_side, anchor_price, current_price, up_votes, down_votes, confluence, direction_score) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(signal_id) DO NOTHING RETURNING id",
+        [signalId, side, anchorPrice, price, up, down, confluence, directionScore]
       );
       return json(res, 202, { ok: true, accepted: r.rowCount === 1, signalId });
     }
     if (req.method === "GET" && url.pathname === "/api/status") {
       const [state, trades, pending] = await Promise.all([
-        pool.query("SELECT active_position, blocked_lock_key, last_signal, last_error, halted, updated_at FROM imr_at_state WHERE id=1"),
+        pool.query("SELECT active_position, blocked_lock_key, last_signal, last_error, halted, worker_heartbeat_at, (worker_heartbeat_at > NOW() - INTERVAL '15 seconds') AS worker_healthy, updated_at FROM imr_at_state WHERE id=1"),
         pool.query("SELECT id, symbol, side, action, size, price, reason, status, created_at FROM imr_at_trades ORDER BY id DESC LIMIT 25"),
         pool.query("SELECT count(*)::int AS count FROM imr_at_signals WHERE processed_at IS NULL")
       ]);
