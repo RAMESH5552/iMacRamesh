@@ -210,7 +210,19 @@ async function closePosition(reason, price, blockLock = false) {
     return;
   }
   if (local.stopOrderId) {
-    try { await delta.cancelOrder(local.stopOrderId); } catch (e) { console.warn("Stop cancellation notice:", e.message); }
+    // Never reverse into a new position while the previous side's protective
+    // stop could still be resting at the exchange.
+    try {
+      await delta.cancelOrder(local.stopOrderId);
+    } catch (cancelError) {
+      // Cancellation may have succeeded despite a lost response; verify exchange state below.
+      console.warn("Stop cancellation response uncertain:", cancelError.message);
+    }
+    const remaining = await delta.openOrders(PRODUCT_ID);
+    const orders = Array.isArray(remaining) ? remaining : (remaining?.result || []);
+    if (orders.some(order => String(order.id) === String(local.stopOrderId) && ["open", "pending"].includes(String(order.state || "").toLowerCase()))) {
+      throw new Error("Previous protective stop is still active; refusing close/reverse until it is cancelled");
+    }
   }
   const live = await getPosition();
   if (live && Number(live.size)) {
