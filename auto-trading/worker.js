@@ -216,8 +216,16 @@ async function closePosition(reason, price, blockLock = false) {
   if (live && Number(live.size)) {
     const side = Number(live.size) > 0 ? "sell" : "buy";
     const id = `imr-cl-${crypto.randomUUID().replaceAll("-","").slice(0,22)}`;
-    const order = await delta.placeOrder({ product_id: PRODUCT_ID, size: Math.abs(Number(live.size)), side, order_type: "market_order", reduce_only: true, client_order_id: id });
-    if (!order?.id) throw new Error("Close order not confirmed by Delta");
+    let order;
+    try {
+      order = await delta.placeOrder({ product_id: PRODUCT_ID, size: Math.abs(Number(live.size)), side, order_type: "market_order", reduce_only: true, client_order_id: id });
+    } catch {
+      // Delta may accept the close even when the HTTP response times out.
+      // Resolve the original client_order_id instead of sending a duplicate close.
+      order = await recoverOrderByClientId(id);
+    }
+    if (!order?.id) order = await recoverOrderByClientId(id);
+    if (!order?.id) throw new Error("Close order outcome is uncertain; reconcile the exchange position before retrying");
     await logTrade({ clientOrderId: id, exchangeOrderId: String(order.id), side: local.side, action: "CLOSE", size: Math.abs(Number(live.size)), price, reason, status: order.state || "ACCEPTED", details: order });
   }
   const flat = await waitUntilFlat(15000);
