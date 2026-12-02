@@ -80,6 +80,33 @@ const server = http.createServer(async (req, res) => {
       const r = await pool.query("UPDATE imr_at_config SET config=$1::jsonb, updated_at=NOW() WHERE id=1 RETURNING config, updated_at", [JSON.stringify(config)]);
       return json(res, 200, { ok: true, config: r.rows[0].config, updatedAt: r.rows[0].updated_at, notice: marketType === "OPTIONS" ? "Options preference saved. Options execution is intentionally locked pending contract discovery, exact product ID, premium sizing and option-specific exit validation." : null });
     }
+    if (req.method === "POST" && url.pathname === "/api/manual/order") {
+      const input = await body(req);
+      const side = String(input.side || "").toUpperCase();
+      const size = Number(input.size);
+      const stopLossPoints = Number(input.stopLossPoints);
+      if (!["LONG", "SHORT"].includes(side)) return json(res, 400, { ok: false, error: "side must be LONG or SHORT" });
+      if (!Number.isSafeInteger(size) || size < 1 || size > 1000000) return json(res, 400, { ok: false, error: "size must be a positive whole number of contracts" });
+      if (!Number.isFinite(stopLossPoints) || stopLossPoints < 1 || stopLossPoints > 50000) return json(res, 400, { ok: false, error: "stopLossPoints must be between 1 and 50000" });
+      const state = await pool.query("SELECT active_position, halted FROM imr_at_state WHERE id=1");
+      if (state.rows[0]?.halted) return json(res, 409, { ok: false, error: "Worker is halted. Reconcile account state before manual execution." });
+      const pending = await pool.query("SELECT 1 FROM imr_at_manual_requests WHERE status IN ('QUEUED','PROCESSING') LIMIT 1");
+      if (pending.rowCount) return json(res, 409, { ok: false, error: "Another manual request is already pending." });
+      const requestId = "imr-manual-" + crypto.randomUUID();
+      await pool.query("INSERT INTO imr_at_manual_requests(request_id,action,side,size,stop_loss_points) VALUES($1,'OPEN',$2,$3,$4)", [requestId, side, size, stopLossPoints]);
+      return json(res, 202, { ok: true, requestId, status: "QUEUED", note: "Manual order queued for the single account execution worker. Check status before retrying." });
+    }
+    if (req.method === "POST" && url.pathname === "/api/manual/close") {
+      const pending = await pool.query("SELECT 1 FROM imr_at_manual_requests WHERE status IN ('QUEUED','PROCESSING') LIMIT 1");
+      if (pending.rowCount) return json(res, 409, { ok: false, error: "Another manual request is already pending." });
+      const requestId = "imr-manual-close-" + crypto.randomUUID();
+      await pool.query("INSERT INTO imr_at_manual_requests(request_id,action) VALUES($1,'CLOSE')", [requestId]);
+      return json(res, 202, { ok: true, requestId, status: "QUEUED", note: "Manual close queued. Verify exchange flat status before any retry." });
+    }
+    if (req.method === "GET" && url.pathname === "/api/manual/requests") {
+      const r = await pool.query("SELECT request_id,action,side,size,status,result,created_at,updated_at FROM imr_at_manual_requests ORDER BY id DESC LIMIT 20");
+      return json(res, 200, { ok: true, requests: r.rows });
+    }
     if (req.method === "POST" && url.pathname === "/api/signals") {
       const input = await body(req);
       const side = String(input.compassSide || "").toUpperCase();

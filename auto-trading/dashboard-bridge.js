@@ -165,6 +165,41 @@
     }
   };
 
+  window.submitImrManualOrder = async function () {
+    const status = $("at-manual-status");
+    try {
+      const side = $("at-manual-side")?.value || "LONG";
+      const size = Number($("at-manual-size")?.value);
+      const stopLossPoints = Number($("at-manual-sl")?.value);
+      if (!Number.isSafeInteger(size) || size < 1) throw new Error("Contracts எண்ணிக்கை 1 அல்லது அதற்கு மேல் முழு எண்ணாக இருக்க வேண்டும்.");
+      if (!Number.isFinite(stopLossPoints) || stopLossPoints < 1) throw new Error("சரியான Stop Loss Points உள்ளிடவும்.");
+      if (!confirm(side + " manual market order அனுப்ப வேண்டுமா? Position ஏற்கெனவே இருந்தால் புதிய Entry மறுக்கப்படும்.")) return;
+      const data = await api("/api/manual/order", { method: "POST", body: JSON.stringify({ side, size, stopLossPoints }) });
+      if (status) status.textContent = "Manual request queued: " + data.requestId + " • Exchange execution இன்னும் safety gate-க்கு உட்பட்டது.";
+      await refreshImrManualRequests();
+    } catch (error) { if (status) status.textContent = "Manual order: " + error.message; }
+  };
+
+  window.submitImrManualClose = async function () {
+    const status = $("at-manual-status");
+    try {
+      if (!confirm("Delta Exchange-இல் உள்ள உண்மையான BTCUSD position-ஐ reduce-only market order மூலம் முழுமையாக Close செய்ய வேண்டுமா?")) return;
+      const data = await api("/api/manual/close", { method: "POST", body: JSON.stringify({}) });
+      if (status) status.textContent = "Manual Close queued: " + data.requestId + " • Exchange flat confirmation வரும் வரை மீண்டும் அழுத்த வேண்டாம்.";
+      await refreshImrManualRequests();
+    } catch (error) { if (status) status.textContent = "Manual close: " + error.message; }
+  };
+
+  window.refreshImrManualRequests = async function () {
+    const target = $("at-manual-requests");
+    try {
+      const data = await api("/api/manual/requests");
+      if (target) target.textContent = data.requests.length
+        ? data.requests.slice(0,8).map(x => x.action + " • " + x.status + " • " + x.request_id + (x.result?.error ? " • " + x.result.error : "")).join(" | ")
+        : "No manual requests yet.";
+    } catch (error) { if (target) target.textContent = "Request status: " + error.message; }
+  };
+
   // Prevent the legacy browser-side Delta signing/order path from ever being used.
   window.dispatchDeltaRelayOrder = async function () {
     console.warn("Legacy browser order path blocked. Orders are server-controlled.");

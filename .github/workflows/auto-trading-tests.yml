@@ -1,0 +1,32 @@
+name: Auto Trading Safety Tests
+
+on:
+  push:
+    branches:
+      - imr-india-single-account-production
+    paths:
+      - "auto-trading/**"
+      - ".github/workflows/auto-trading-tests.yml"
+  pull_request:
+    branches:
+      - main
+      - imr-autotrade-integration-20261201
+      - imr-india-single-account-production
+    paths:
+      - "auto-trading/**"
+      - ".github/workflows/auto-trading-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: auto-trading
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm test

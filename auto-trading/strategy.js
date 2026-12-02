@@ -3,6 +3,10 @@ export function evaluatePosition({ activePosition, signalSide, price, blockedLoc
   const value = Number(price);
   if (!Number.isFinite(value) || value <= 0) return { action: "INVALID_PRICE" };
 
+  // Auto OFF disables signal-driven entries, reversals and exits. Exchange-side
+  // protective stops and the independent risk monitor remain active.
+  if (!configEnabled) return { action: "AUTO_DISABLED_NO_ACTION" };
+
   if (activePosition) {
     const entry = Number(activePosition.entryPrice);
     if (!Number.isFinite(entry) || entry <= 0) return { action: "INVALID_ACTIVE_ENTRY" };
@@ -13,7 +17,9 @@ export function evaluatePosition({ activePosition, signalSide, price, blockedLoc
 
     const flipped = (activePosition.side === "LONG" && side === "DOWN") ||
       (activePosition.side === "SHORT" && side === "UP");
-    if (flipped) return { action: "DIRECTION_FLIP_CLOSE", reverseSide: side === "UP" ? "LONG" : "SHORT" };
+    if (flipped) return halted
+      ? { action: "DIRECTION_FLIP_CLOSE" }
+      : { action: "DIRECTION_FLIP_CLOSE", reverseSide: side === "UP" ? "LONG" : "SHORT" };
     return { action: "HOLD" };
   }
 

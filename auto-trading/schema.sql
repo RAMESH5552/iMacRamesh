@@ -45,3 +45,20 @@ CREATE TABLE IF NOT EXISTS imr_at_trades (
   details JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+
+-- Owner-requested manual actions are queued and executed by the same locked worker
+-- that manages automatic signals, preventing concurrent account/product mutations.
+CREATE TABLE IF NOT EXISTS imr_at_manual_requests (
+  id BIGSERIAL PRIMARY KEY,
+  request_id TEXT NOT NULL UNIQUE,
+  action TEXT NOT NULL CHECK (action IN ('OPEN','CLOSE')),
+  side TEXT CHECK (side IN ('LONG','SHORT')),
+  size INTEGER,
+  stop_loss_points NUMERIC,
+  status TEXT NOT NULL DEFAULT 'QUEUED' CHECK (status IN ('QUEUED','PROCESSING','COMPLETED','REJECTED','FAILED')),
+  result JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS imr_at_manual_pending_idx ON imr_at_manual_requests (id) WHERE status='QUEUED';
