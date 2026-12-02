@@ -369,7 +369,7 @@ async function processSignal(signal) {
     halted: state.halted,
     stopLossPoints: Number(config.stopLossPoints) || 200
   });
-  await saveState({ last_signal: { side, price, compassPrice: Number(signal.current_price), priceSource: "DELTA_INDIA_BTCUSD", anchorPrice: signal.anchor_price, upVotes: signal.up_votes, downVotes: signal.down_votes, directionScore: Number(signal.direction_score), priceDriftPoints: guard.driftPoints, receivedAt: signal.received_at } });
+  await saveState({ last_signal: { side, price, compassPrice: Number(signal.current_price), priceSource: "DELTA_INDIA_BTCUSD", anchorPrice: signal.anchor_price, upVotes: signal.up_votes, downVotes: signal.down_votes, directionScore: Number(signal.direction_score), priceDriftPoints: guard.driftPoints, receivedAt: signal.received_at }, last_error: null });
 
   if (decision.action === "STOP_LOSS_CLOSE") {
     await closePosition("REVERSE_200_POINT_STOP", price, true);
@@ -436,6 +436,8 @@ async function run() {
   await reconcileStartup();
   while (true) {
     try {
+      // Independent heartbeat lets the API report whether this worker is alive.
+      await pool.query("UPDATE imr_at_state SET worker_heartbeat_at=NOW(), updated_at=NOW() WHERE id=1");
       // Acquire and release the advisory lock on the SAME checked-out DB
       // connection. Pool.query() may use different sessions and is unsafe here.
       const client = await pool.connect();
