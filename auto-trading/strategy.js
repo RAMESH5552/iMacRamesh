@@ -17,7 +17,9 @@ export function evaluatePosition({ activePosition, signalSide, price, blockedLoc
 
     const flipped = (activePosition.side === "LONG" && side === "DOWN") ||
       (activePosition.side === "SHORT" && side === "UP");
-    if (flipped) return { action: "DIRECTION_FLIP_CLOSE", reverseSide: side === "UP" ? "LONG" : "SHORT" };
+    if (flipped) return halted
+      ? { action: "DIRECTION_FLIP_CLOSE" }
+      : { action: "DIRECTION_FLIP_CLOSE", reverseSide: side === "UP" ? "LONG" : "SHORT" };
     return { action: "HOLD" };
   }
 
