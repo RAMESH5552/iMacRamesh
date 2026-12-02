@@ -8,6 +8,7 @@
   const apiUrl = () => String($("at-api-key")?.value || "").trim().replace(/\/$/, "");
   const ownerToken = () => String($("at-api-secret")?.value || "").trim();
   let lastSubmittedLock = "";
+  let pendingLock = "";
   let lastStatusAt = 0;
   const stateKey = "imr_delta_autotrade_state_v1";
 
@@ -134,15 +135,22 @@
     }
   };
 
-  window.evaluateDeltaAutoTradeExecution = async function (currentPrice, compassSide, anchorPrice, upVotes, dnVotes) {
-    if (!deltaAutoTradeState?.enabled) return;
+  window.evaluateDeltaAutoTradeExecution = async function (currentPrice, compassSide, anchorPrice, upVotes, dnVotes, upPct, dnPct) {
     const side = String(compassSide || "UNKNOWN").toUpperCase();
+    // A neutral Compass state releases the dedupe key so a later fresh lock
+    // at the same rounded anchor can be delivered again.
+    if (side !== "UP" && side !== "DOWN") {
+      if (!pendingLock) lastSubmittedLock = "";
+      return;
+    }
+    if (!deltaAutoTradeState?.enabled) return;
     const anchor = Number(anchorPrice) || 0;
     const lockKey = side + "_" + anchor;
-    if (side !== "UP" && side !== "DOWN") return;
-    if (Math.max(Number(upVotes) || 0, Number(dnVotes) || 0) < 4) return;
-    if (lockKey === lastSubmittedLock) return;
-    lastSubmittedLock = lockKey;
+    const votes = side === "UP" ? Number(upVotes) || 0 : Number(dnVotes) || 0;
+    const score = side === "UP" ? Number(upPct) || 0 : Number(dnPct) || 0;
+    if (anchor <= 0 || votes < 4 || score < 57) return;
+    if (lockKey === lastSubmittedLock || lockKey === pendingLock) return;
+    pendingLock = lockKey;
     try {
       await api("/api/signals", {
         method: "POST",
@@ -152,16 +160,20 @@
           currentPrice: Number(currentPrice),
           anchorPrice: anchor,
           upVotes: Number(upVotes) || 0,
-          downVotes: Number(dnVotes) || 0
+          downVotes: Number(dnVotes) || 0,
+          directionScore: score,
+          signalPriceSource: "BINANCE_FUTURES_BTCUSDT"
         })
       });
+      lastSubmittedLock = lockKey;
       const status = $("at-conn-status-txt");
       if (status) status.textContent = "✅ Direction Lock sent to Cloud Backend: " + side + " • " + Math.round(Number(currentPrice));
     } catch (error) {
-      lastSubmittedLock = "";
       const status = $("at-conn-status-txt");
       if (status) status.textContent = "Signal delivery failed: " + error.message;
       console.error("IMR signal bridge:", error);
+    } finally {
+      pendingLock = "";
     }
   };
 
