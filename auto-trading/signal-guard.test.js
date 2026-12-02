@@ -21,3 +21,32 @@ test("rejects directional score below Compass threshold", () => {
 test("rejects invalid anchor", () => {
   assert.match(validateCompassExecutionSignal({ signal: { ...base, anchor_price: 0 }, deltaPrice: 90000, nowMs: now }).reason, /invalid/);
 });
+
+
+test("rejects neutral and unknown Compass states", () => {
+  for (const side of ["NEUTRAL", "SIDEWAYS", "UNKNOWN", ""]) {
+    assert.equal(validateCompassExecutionSignal({ signal: { ...base, compass_side: side }, deltaPrice: 90000, nowMs: now }).ok, false);
+  }
+});
+test("rejects vote count when opposing side has equal or greater votes", () => {
+  assert.match(
+    validateCompassExecutionSignal({ signal: { ...base, up_votes: 4, down_votes: 4 }, deltaPrice: 90000, nowMs: now }).reason,
+    /4\/6/
+  );
+});
+test("rejects a signal timestamp too far in the future", () => {
+  assert.match(
+    validateCompassExecutionSignal({ signal: { ...base, received_at: new Date(now + 6000).toISOString() }, deltaPrice: 90000, nowMs: now }).reason,
+    /timestamp/
+  );
+});
+test("rejects implausible score above the Compass score ceiling", () => {
+  assert.match(
+    validateCompassExecutionSignal({ signal: { ...base, direction_score: 86 }, deltaPrice: 90000, nowMs: now }).reason,
+    /57%/
+  );
+});
+test("accepts a fresh confirmed DOWN lock when its vote and score are aligned", () => {
+  const down = { ...base, compass_side: "DOWN", up_votes: 1, down_votes: 5, direction_score: 64 };
+  assert.equal(validateCompassExecutionSignal({ signal: down, deltaPrice: 90001, nowMs: now }).ok, true);
+});
