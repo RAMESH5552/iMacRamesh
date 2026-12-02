@@ -343,7 +343,7 @@ async function processSignal(signal) {
   }
   if (decision.action === "DIRECTION_FLIP_CLOSE") {
     await closePosition("DIRECTION_FLIP", price, false);
-    if (!config.enabled || !config.allowReverseEntry) return { action: "CLOSED_ON_FLIP" };
+    if (state.halted || !config.enabled || !config.allowReverseEntry || !decision.reverseSide) return { action: "CLOSED_ON_FLIP" };
     await openPosition(decision.reverseSide, price, config, `${side}_${signal.anchor_price || "NO_ANCHOR"}`);
     return { action: "REVERSED_AFTER_CLOSE" };
   }
