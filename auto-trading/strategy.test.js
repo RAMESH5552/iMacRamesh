@@ -44,3 +44,16 @@ test("Auto OFF ignores signals even when an Auto-created position is open", () =
 test("invalid price is rejected", () => {
   assert.equal(evaluatePosition({ signalSide: "UP", price: 0 }).action, "INVALID_PRICE");
 });
+
+test("halted worker may close a flipped position but must not authorize a reverse entry", () => {
+  assert.deepEqual(
+    evaluatePosition({ activePosition: { side: "LONG", entryPrice: 1000 }, signalSide: "DOWN", price: 990, halted: true }),
+    { action: "DIRECTION_FLIP_CLOSE" }
+  );
+});
+test("non-halted direction flip carries the reverse side", () => {
+  assert.deepEqual(
+    evaluatePosition({ activePosition: { side: "LONG", entryPrice: 1000 }, signalSide: "DOWN", price: 990, halted: false }),
+    { action: "DIRECTION_FLIP_CLOSE", reverseSide: "SHORT" }
+  );
+});
