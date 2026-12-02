@@ -129,7 +129,7 @@
       const txt = $("at-master-toggle-txt");
       if (pill) pill.textContent = deltaAutoTradeState.enabled ? "🟢 AUTO-TRADE: ON (BACKEND)" : "⛔ AUTO-TRADE: OFF";
       if (txt) txt.textContent = deltaAutoTradeState.enabled ? "Disable Auto-Trade" : "Enable Auto-Trade";
-      if (status) status.textContent = "✅ Backend connected • " + health.mode + " • worker " + (stateData.state?.halted ? "HALTED" : "READY") + " • exchange orders disarmed";
+      if (status) status.textContent = "✅ Backend connected • " + health.mode + " • worker " + (stateData.state?.worker_healthy ? "ONLINE" : "OFFLINE / STALE HEARTBEAT") + (stateData.state?.halted ? " • HALTED" : " • READY") + " • exchange orders disarmed";
     } catch (error) {
       if (status) status.textContent = "Backend connection: " + error.message;
     }
@@ -238,7 +238,7 @@
     try {
       const data = await api("/api/status");
       const status = $("at-conn-status-txt");
-      if (status) status.textContent = "Cloud worker status received • " + (data.state?.halted ? "HALTED" : "READY") + " • pending signals: " + data.pendingSignals;
+      if (status) status.textContent = "Cloud worker " + (data.state?.worker_healthy ? "ONLINE" : "OFFLINE / STALE HEARTBEAT") + (data.state?.halted ? " • HALTED" : " • READY") + " • pending signals: " + data.pendingSignals;
     } catch {}
   };
 
