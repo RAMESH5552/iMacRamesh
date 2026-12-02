@@ -9,7 +9,7 @@
   "scripts": {
     "start:api": "node server.js",
     "start:worker": "node worker.js",
-    "test": "node --check server.js && node --check worker.js && node --check delta-client.js && node --check dashboard-bridge.js && node --test"
+    "test": "node --check server.js && node --check worker.js && node --check signal-guard.js && node --check delta-client.js && node --check dashboard-bridge.js && node --test"
   },
   "dependencies": {
     "pg": "^8.13.1"
