@@ -130,7 +130,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && url.pathname === "/api/status") {
       const [state, trades, pending] = await Promise.all([
-        pool.query("SELECT active_position, blocked_lock_key, last_signal, last_error, halted, updated_at FROM imr_at_state WHERE id=1"),
+        pool.query("SELECT active_position, blocked_lock_key, last_signal, last_error, halted, worker_heartbeat_at, (worker_heartbeat_at > NOW() - INTERVAL '15 seconds') AS worker_healthy, updated_at FROM imr_at_state WHERE id=1"),
         pool.query("SELECT id, symbol, side, action, size, price, reason, status, created_at FROM imr_at_trades ORDER BY id DESC LIMIT 25"),
         pool.query("SELECT count(*)::int AS count FROM imr_at_signals WHERE processed_at IS NULL")
       ]);
