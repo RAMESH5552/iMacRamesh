@@ -1378,11 +1378,19 @@
                         <p id="mdc-p2-sub" class="text-[10px] font-bold text-gray-300 leading-snug">உறுதி செய்த விலையிலிருந்து மீதமுள்ள தூரம்</p>
                     </div>
 
-                    <!-- Pillar 3: Path Obstacle & Turn vs Continuation -->
-                    <div class="bg-gray-900/90 border border-purple-500/35 rounded-xl p-3 space-y-1">
-                        <span class="text-[9px] font-black uppercase text-purple-300 block">3. பாதைத் தடை & திருப்புமுனை</span>
+                    <!-- Pillar 3: Live Wall Break vs Bounce Scanner (தடையை உடைக்குமா அல்லது முட்டித் திரும்புமா) -->
+                    <div class="bg-gray-900/90 border border-purple-500/45 rounded-xl p-3 space-y-1.5">
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="text-[9px] font-black uppercase text-purple-300">3. பாதைத் தடை & திருப்புமுனை</span>
+                            <span id="mdc-p3-verdict-badge" class="text-[9px] font-mono font-black bg-purple-500/20 text-purple-200 px-1.5 py-0.5 rounded border border-purple-400/40">Scanning...</span>
+                        </div>
                         <h4 id="mdc-p3-val" class="text-xs font-mono font-black text-white">Wall: $--</h4>
-                        <p id="mdc-p3-sub" class="text-[10px] font-bold text-gray-300 leading-snug">தொட்டால் திரும்புமா அல்லது உடைத்து தொடருமா</p>
+                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
+                            <div id="mdc-p3-brk-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="mdc-p3-bnc-bar" class="bg-amber-400 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                        <p id="mdc-p3-prob-line" class="text-[9px] font-mono font-black text-cyan-300">உடைக்க: --% | முட்டித் திரும்ப: --%</p>
+                        <p id="mdc-p3-sub" class="text-[10px] font-bold text-gray-200 leading-snug">புதிய ஆர்டர் vs க்ளோசிங் + பண ஓட்ட ஆய்வு...</p>
                     </div>
 
                     <!-- Pillar 4: Multi-Engine Confluence Votes -->
@@ -1390,6 +1398,35 @@
                         <span class="text-[9px] font-black uppercase text-amber-300 block">4. அனைத்து இன்ஜின்கள் வாக்கு</span>
                         <h4 id="mdc-p4-val" class="text-xs font-mono font-black text-amber-300">UP --/6 | DN --/6</h4>
                         <p id="mdc-p4-sub" class="text-[10px] font-bold text-gray-300 leading-snug">Options + MM + Flow + Primary + Wick + Whale</p>
+                    </div>
+                </div>
+
+                <!-- TRUE MOVE & PATH CLEARANCE SCANNER (உண்மையான தொடர் நகர்வு vs சுவர் முட்டும்/குறுகிய எல்லை ஸ்கேனர்) -->
+                <div id="mdc-regime-deep-scanner" class="bg-gray-950/95 border-2 border-cyan-500/55 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2">
+                        <span id="mdc-regime-badge" class="text-[10px] font-mono font-black bg-cyan-500/20 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-400/50">
+                            True Move Scan: Evaluating +OI + Liquidity Path...
+                        </span>
+                        <span id="mdc-narrow-edge-pill" class="text-[10px] font-mono font-black bg-indigo-950 text-amber-300 px-2.5 py-0.5 rounded border border-indigo-400/40">
+                            Path & Fuel: --%
+                        </span>
+                    </div>
+                    <h4 id="mdc-regime-verdict" class="text-xs sm:text-sm font-black text-white">
+                        உண்மையான தொடர் நகர்வா அல்லது சுவரில் முட்டித் திரும்பும் தற்காலிக நகர்வா எனக் கணக்கிடப்படுகிறது...
+                    </h4>
+                    <p id="mdc-regime-desc" class="text-[10px] sm:text-xs font-bold text-gray-300 leading-snug">
+                        30m/1h கேண்டில் தொடர்ச்சி + நடப்பு +OI புதிய ஆர்டர் எரிபொருள் + மேல்/கீழ் லிக்விடிட்டிப் பாதை சுத்தம் ஆராயப்படுகிறது...
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[10px] font-mono font-bold">
+                        <div class="bg-gray-900/90 border border-gray-800 rounded-lg px-2.5 py-1.5 text-cyan-200" id="mdc-tm-fuel">
+                            1. +OI Fuel: Checking...
+                        </div>
+                        <div class="bg-gray-900/90 border border-gray-800 rounded-lg px-2.5 py-1.5 text-emerald-200" id="mdc-tm-path">
+                            2. Liquidity Path: Checking...
+                        </div>
+                        <div class="bg-gray-900/90 border border-gray-800 rounded-lg px-2.5 py-1.5 text-amber-200" id="mdc-tm-wall">
+                            3. Nearest Wall: Checking...
+                        </div>
                     </div>
                 </div>
             </div>
@@ -5675,6 +5712,75 @@
                 const dnPct = 100 - upPct;
 
                 // Step 3: Manage Locked Anchor & Invalid/SL (Auto-releases if 1,000 Pt target reached or SL breached)
+                // Step 4B: Pillar 3 Live Wall Break vs Bounce Evaluation (New Buyers/Sellers vs Closing + Flow + Book)
+                let p3DriverReason = 'கலப்பு ஓட்டம் (Mixed Flow)';
+                let upBreakScore = 46;
+                let dnBreakScore = 46;
+
+                if (stOi > 15 && stPx >= 15 && netUsd >= 0) {
+                    p3DriverReason = `புதிய Buyers (+${stOi.toFixed(0)} BTC OI + Inflow)`;
+                    upBreakScore += 18;
+                    dnBreakScore -= 14;
+                } else if (stOi > 15 && stPx <= -15 && netUsd <= 0) {
+                    p3DriverReason = `புதிய Sellers (+${stOi.toFixed(0)} BTC OI + Outflow)`;
+                    dnBreakScore += 18;
+                    upBreakScore -= 14;
+                } else if (stOi < -15 && stPx >= 0) {
+                    p3DriverReason = `பழைய Sellers வெளியேற்றம் (Short Cover -OI)`;
+                    upBreakScore += 8; // Short cover pushes up, but weaker against heavy wall than fresh buyers
+                    dnBreakScore -= 10;
+                } else if (stOi < -15 && stPx < 0) {
+                    p3DriverReason = `பழைய Buyers வெளியேற்றம் (Long Exit -OI)`;
+                    dnBreakScore += 8; // Long exit pushes down, but weaker against heavy support than fresh sellers
+                    upBreakScore -= 10;
+                } else {
+                    p3DriverReason = netUsd >= 0
+                        ? `Net Inflow ${fmtUsdCompact(netUsd)} (${buyP}% Buy)`
+                        : `Net Outflow ${fmtUsdCompact(netUsd)} (${sellP}% Sell)`;
+                    if (netUsd >= 200000) upBreakScore += 8;
+                    if (netUsd <= -200000) dnBreakScore += 8;
+                }
+
+                // Adjust by Order Book Bid/Ask wall thickness
+                const upWallStrengthBook = 100 - bookUpShare; // Ask % above
+                const dnWallStrengthBook = bookUpShare;       // Bid % below
+                upBreakScore += Math.round((bookUpShare - 50) * 0.35);
+                dnBreakScore += Math.round((upWallStrengthBook - 50) * 0.35);
+
+                const upWallBreakPct = Math.max(18, Math.min(84, Math.round(upBreakScore)));
+                const upWallBouncePct = 100 - upWallBreakPct;
+                const dnWallBreakPct = Math.max(18, Math.min(84, Math.round(dnBreakScore)));
+                const dnWallBouncePct = 100 - dnWallBreakPct;
+
+                const p3BadgeEl = document.getElementById('mdc-p3-verdict-badge');
+                if (mdcState.lockedSide === 'UP') {
+                    setW('mdc-p3-brk-bar', upWallBreakPct);
+                    setW('mdc-p3-bnc-bar', upWallBouncePct);
+                    if (p3BadgeEl) {
+                        p3BadgeEl.innerText = upWallBreakPct >= 52 ? `🚀 உடைக்கும் (${upWallBreakPct}%)` : `🛡️ திரும்பும் (${upWallBouncePct}%)`;
+                        p3BadgeEl.className = upWallBreakPct >= 52
+                            ? 'text-[9px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-400/50'
+                            : 'text-[9px] font-mono font-black bg-amber-500/25 text-amber-300 px-1.5 py-0.5 rounded border border-amber-400/50';
+                    }
+                } else if (mdcState.lockedSide === 'DOWN') {
+                    setW('mdc-p3-brk-bar', dnWallBreakPct);
+                    setW('mdc-p3-bnc-bar', dnWallBouncePct);
+                    if (p3BadgeEl) {
+                        p3BadgeEl.innerText = dnWallBreakPct >= 52 ? `📉 உடைக்கும் (${dnWallBreakPct}%)` : `⚡ திரும்பும் (${dnWallBouncePct}%)`;
+                        p3BadgeEl.className = dnWallBreakPct >= 52
+                            ? 'text-[9px] font-mono font-black bg-rose-500/25 text-rose-300 px-1.5 py-0.5 rounded border border-rose-400/50'
+                            : 'text-[9px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-400/50';
+                    }
+                } else {
+                    const activeBrk = upPct >= dnPct ? upWallBreakPct : dnWallBreakPct;
+                    const activeBnc = 100 - activeBrk;
+                    setW('mdc-p3-brk-bar', activeBrk);
+                    setW('mdc-p3-bnc-bar', activeBnc);
+                    if (p3BadgeEl) {
+                        p3BadgeEl.innerText = activeBrk >= 52 ? `உடைப்பு ${activeBrk}%` : `திரும்பல் ${activeBnc}%`;
+                    }
+                }
+
                 if (mdcState.lockedSide === 'UP') {
                     if (currentPrice >= mdcState.anchorPrice + 1000 || currentPrice <= mdcState.slPrice) {
                         mdcState.lockedSide = null;
@@ -5749,8 +5855,11 @@
                     }
                     setT('mdc-p2-val', `500: $${t500.toLocaleString()} | 1K: $${t1000.toLocaleString()}`);
                     setT('mdc-p2-sub', `மீதமுள்ள தூரம்: ${rem500} Pts / ${rem1000} Pts`);
-                    setT('mdc-p3-val', `மேல் தடை: $${upWall.toLocaleString()}`);
-                    setT('mdc-p3-sub', `உடைத்தால் +1,000 Pts ($${t1000.toLocaleString()}) தொடர்ச்சி`);
+                    setT('mdc-p3-val', `மேல் தடை: $${upWall.toLocaleString()} (+${Math.max(10, Math.round(upWall - currentPrice))} Pts)`);
+                    setT('mdc-p3-prob-line', `உடைத்து மேல்: ${upWallBreakPct}% | முட்டி கீழே திரும்ப: ${upWallBouncePct}%`);
+                    setT('mdc-p3-sub', upWallBreakPct >= 52
+                        ? `🚀 உடைத்து மேல் செல்ல வாய்ப்பு அதிகம் (${upWallBreakPct}%): ${p3DriverReason} → $${t1000.toLocaleString()}`
+                        : `🛡️ $${upWall.toLocaleString()}-இல் முட்டி கீழே திரும்ப வாய்ப்பு அதிகம் (${upWallBouncePct}%): ${p3DriverReason}`);
                 } else if (mdcState.lockedSide === 'DOWN') {
                     const anc = mdcState.anchorPrice;
                     const t500 = anc - 500;
@@ -5777,8 +5886,11 @@
                     }
                     setT('mdc-p2-val', `500: $${t500.toLocaleString()} | 1K: $${t1000.toLocaleString()}`);
                     setT('mdc-p2-sub', `மீதமுள்ள தூரம்: ${rem500} Pts / ${rem1000} Pts`);
-                    setT('mdc-p3-val', `கீழ் ஆதரவு: $${dnWall.toLocaleString()}`);
-                    setT('mdc-p3-sub', `உடைத்தால் -1,000 Pts ($${t1000.toLocaleString()}) தொடர்ச்சி`);
+                    setT('mdc-p3-val', `கீழ் ஆதரவு: $${dnWall.toLocaleString()} (-${Math.max(10, Math.round(currentPrice - dnWall))} Pts)`);
+                    setT('mdc-p3-prob-line', `உடைத்து கீழ்: ${dnWallBreakPct}% | முட்டி மேலே திரும்ப: ${dnWallBouncePct}%`);
+                    setT('mdc-p3-sub', dnWallBreakPct >= 52
+                        ? `📉 உடைத்து கீழ் செல்ல வாய்ப்பு அதிகம் (${dnWallBreakPct}%): ${p3DriverReason} → $${t1000.toLocaleString()}`
+                        : `⚡ $${dnWall.toLocaleString()}-இல் முட்டி மேலே திரும்ப வாய்ப்பு அதிகம் (${dnWallBouncePct}%): ${p3DriverReason}`);
                 } else {
                     // Conflict / Chop Zone: Do NOT give a false 500-1,000 Pt lock when engines oppose each other
                     const leanDir = upPct >= dnPct ? `மேல் சாய்வு (${upPct}%)` : `கீழ் சாய்வு (${dnPct}%)`;
@@ -5805,7 +5917,115 @@
                     setT('mdc-p2-val', `↑$${estUp500.toLocaleString()} | ↓$${estDn500.toLocaleString()}`);
                     setT('mdc-p2-sub', `4/6 உறுதி வந்தபின் இலக்கு பூட்டப்படும்`);
                     setT('mdc-p3-val', `↑$${upWall.toLocaleString()} ↔ ↓$${dnWall.toLocaleString()}`);
-                    setT('mdc-p3-sub', `எல்லையைத் தொட்டு திரும்புமா/உடையுமா எனக் கண்காணிப்பு`);
+                    setT('mdc-p3-prob-line', `↑உடைக்க ${upWallBreakPct}%/திரும்ப ${upWallBouncePct}% | ↓உடைக்க ${dnWallBreakPct}%/திரும்ப ${dnWallBouncePct}%`);
+                    setT('mdc-p3-sub', `${p3DriverReason} — எல்லையைத் தொட்டவுடன் உடைக்குமா அல்லது திரும்புமா என நேரடி ஸ்கேன்`);
+                }
+
+                // True Move & Path Clearance Scanner (உண்மையான தொடர் நகர்வு vs சுவர் முட்டும் / குறுகிய எல்லை ஸ்கேன்)
+                const px30 = (tfSummary && tfSummary['30m'] && typeof tfSummary['30m'].priceDelta === 'number') ? tfSummary['30m'].priceDelta : 0;
+                const px1h = (tfSummary && tfSummary['1h'] && typeof tfSummary['1h'].priceDelta === 'number') ? tfSummary['1h'].priceDelta : 0;
+                const px4h = (tfSummary && tfSummary['4h'] && typeof tfSummary['4h'].priceDelta === 'number') ? tfSummary['4h'].priceDelta : 0;
+                const oi30 = (tfSummary && tfSummary['30m'] && typeof tfSummary['30m'].diff === 'number') ? tfSummary['30m'].diff : 0;
+                const oi1h = (tfSummary && tfSummary['1h'] && typeof tfSummary['1h'].diff === 'number') ? tfSummary['1h'].diff : 0;
+
+                const candleDownStreak = (px30 <= -120 && px1h <= -250) || (px1h <= -350 && px4h <= -400);
+                const candleUpStreak = (px30 >= 120 && px1h >= 250) || (px1h >= 350 && px4h >= 400);
+
+                // 1. Live +OI Fresh Order Fuel Check (புதிய ஆர்டர் எரிபொருள் உள்ளதா அல்லது வெறும் Closing-ஆ?)
+                const combinedOiFuel = (stOi * 0.5) + (oi30 * 0.3) + (oi1h * 0.2);
+                const hasFreshUpFuel = combinedOiFuel > 15 && netUsd >= 0;
+                const hasFreshDownFuel = combinedOiFuel > 15 && netUsd < 0;
+
+                // 2. Liquidity Path Clearance Check (செல்லும் பாதையில் தடை தூரம் & பண அழுத்தம்)
+                const upWallDist = Math.max(50, Math.round(upWall - currentPrice));
+                const dnWallDist = Math.max(50, Math.round(currentPrice - dnWall));
+                const upPathClear = upWallDist >= 300 && (bid25 >= ask25 * 0.92 || buyP >= 53);
+                const dnPathClear = dnWallDist >= 300 && (ask25 >= bid25 * 0.92 || sellP >= 53);
+
+                // Deep directional score combining Real Money ($), ±2.5k Order Book, and OI Shift
+                const oiShiftNorm = Math.max(-100, Math.min(100, (stOi / 60) * 100));
+                const oiShiftUpPct = Math.round((oiShiftNorm + 100) / 2);
+                const deepUpPct = Math.max(10, Math.min(90, Math.round(
+                    (buyP * 0.36) + (bookUpShare * 0.34) + (oiShiftUpPct * 0.30)
+                )));
+                const deepDnPct = 100 - deepUpPct;
+                const deepStrongerSide = deepUpPct >= deepDnPct ? 'UP (மேல் திசை)' : 'DOWN (கீழ் திசை)';
+                const deepStrongerPct = Math.max(deepUpPct, deepDnPct);
+
+                const regBadgeEl = document.getElementById('mdc-regime-badge');
+                const regEdgeEl = document.getElementById('mdc-narrow-edge-pill');
+                const regVerdictEl = document.getElementById('mdc-regime-verdict');
+                const regDescEl = document.getElementById('mdc-regime-desc');
+
+                setT('mdc-tm-fuel', `1. OI Fuel: ${combinedOiFuel >= 0 ? '+' : ''}${combinedOiFuel.toFixed(0)} BTC (${combinedOiFuel > 15 ? 'Fresh +OI' : 'Closing/Flat'})`);
+                setT('mdc-tm-path', `2. Book Balance: Bid ${bookUpShare}% vs Ask ${100 - bookUpShare}%`);
+                setT('mdc-tm-wall', `3. Walls: ↑$${upWall.toLocaleString()} (+${upWallDist}) | ↓$${dnWall.toLocaleString()} (-${dnWallDist})`);
+
+                if (candleDownStreak && hasFreshDownFuel && dnPathClear) {
+                    if (regBadgeEl) {
+                        regBadgeEl.innerText = '🔥 உண்மையான தொடர் இறக்கம் (TRUE SUSTAINED DOWNTREND)';
+                        regBadgeEl.className = 'text-[10px] font-mono font-black bg-rose-500/25 text-rose-300 px-2.5 py-0.5 rounded border border-rose-400/60';
+                    }
+                    if (regEdgeEl) regEdgeEl.innerText = `True Down Fuel: +${Math.round(combinedOiFuel)} BTC OI • Clear ${dnWallDist} Pts`;
+                    if (regVerdictEl) {
+                        regVerdictEl.innerText = `உண்மையான தொடர் இறக்கம் உறுதி — புதிய Sellers (+OI) + கீழே $${dnWall.toLocaleString()} (-${dnWallDist} Pts) வரை சுத்தமான பாதை`;
+                        regVerdictEl.className = 'text-xs sm:text-sm font-black text-rose-400';
+                    }
+                    if (regDescEl) {
+                        regDescEl.innerText = `கேண்டில் சரிவுடன் (30m ${Math.round(px30)}, 1h ${Math.round(px1h)}) புதிய விற்பனை ஆர்டர்களும் (+OI) பண வெளியேற்றமும் (${fmtUsdCompact(netUsd)}) இணைந்துள்ளதால் இது உண்மையான தொடர் இறக்கமாகும்.`;
+                    }
+                } else if (candleDownStreak && (!hasFreshDownFuel || !dnPathClear)) {
+                    if (regBadgeEl) {
+                        regBadgeEl.innerText = '🛡️ சுவர் முட்டும் / தற்காலிக இறக்கம் (WALL-TEST / EXHAUSTION)';
+                        regBadgeEl.className = 'text-[10px] font-mono font-black bg-amber-500/25 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/60';
+                    }
+                    if (regEdgeEl) regEdgeEl.innerText = `Support Wall Near: $${dnWall.toLocaleString()} (-${dnWallDist} Pts)`;
+                    if (regVerdictEl) {
+                        regVerdictEl.innerText = `எச்சரிக்கை: கீழே $${dnWall.toLocaleString()} (-${dnWallDist} Pts) லிக்விடிட்டி ஆதரவு அருகில் உள்ளது அல்லது +OI எரிபொருள் குறைகிறது`;
+                        regVerdictEl.className = 'text-xs sm:text-sm font-black text-amber-300';
+                    }
+                    if (regDescEl) {
+                        regDescEl.innerText = `முந்தைய கேண்டில்கள் இறங்கியிருந்தாலும், இப்போது புதிய +OI விற்பனை வேகம் குறைந்துள்ளதாலோ $${dnWall.toLocaleString()} ஆதரவு சுவர் அருகில் இருப்பதாலோ இங்கிருந்து திரும்பும் (` + "`Bounce`" + `) வாய்ப்பு அதிகம்.`;
+                    }
+                } else if (candleUpStreak && hasFreshUpFuel && upPathClear) {
+                    if (regBadgeEl) {
+                        regBadgeEl.innerText = '🚀 உண்மையான தொடர் ஏற்றம் (TRUE SUSTAINED UPTREND)';
+                        regBadgeEl.className = 'text-[10px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-400/60';
+                    }
+                    if (regEdgeEl) regEdgeEl.innerText = `True Up Fuel: +${Math.round(combinedOiFuel)} BTC OI • Clear ${upWallDist} Pts`;
+                    if (regVerdictEl) {
+                        regVerdictEl.innerText = `உண்மையான தொடர் ஏற்றம் உறுதி — புதிய Buyers (+OI) + மேலே $${upWall.toLocaleString()} (+${upWallDist} Pts) வரை சுத்தமான பாதை`;
+                        regVerdictEl.className = 'text-xs sm:text-sm font-black text-emerald-400';
+                    }
+                    if (regDescEl) {
+                        regDescEl.innerText = `கேண்டில் ஏற்றத்துடன் (30m +${Math.round(px30)}, 1h +${Math.round(px1h)}) புதிய வாங்கும் ஆர்டர்களும் (+OI) பண வரவும் (${fmtUsdCompact(netUsd)}) இணைந்துள்ளதால் இது உண்மையான தொடர் ஏற்றமாகும்.`;
+                    }
+                } else if (candleUpStreak && (!hasFreshUpFuel || !upPathClear)) {
+                    if (regBadgeEl) {
+                        regBadgeEl.innerText = '🛡️ சுவர் முட்டும் / தற்காலிக ஏற்றம் (WALL-TEST / SQUEEZE)';
+                        regBadgeEl.className = 'text-[10px] font-mono font-black bg-amber-500/25 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/60';
+                    }
+                    if (regEdgeEl) regEdgeEl.innerText = `Resistance Wall Near: $${upWall.toLocaleString()} (+${upWallDist} Pts)`;
+                    if (regVerdictEl) {
+                        regVerdictEl.innerText = `எச்சரிக்கை: மேலே $${upWall.toLocaleString()} (+${upWallDist} Pts) லிக்விடிட்டி தடை அருகில் உள்ளது அல்லது +OI எரிபொருள் குறைகிறது`;
+                        regVerdictEl.className = 'text-xs sm:text-sm font-black text-amber-300';
+                    }
+                    if (regDescEl) {
+                        regDescEl.innerText = `முந்தைய கேண்டில்கள் ஏறியிருந்தாலும், இது வெறும் Short Closing (-OI) ஆகவோ அல்லது $${upWall.toLocaleString()} மேல் தடை சுவரை முட்டும் நிலையாகவோ இருப்பதால் தடையில் திரும்ப வாய்ப்புள்ளது.`;
+                    }
+                } else {
+                    if (regBadgeEl) {
+                        regBadgeEl.innerText = '⚖️ குறுகிய எல்லை ஆழமான ஸ்கேன் (NARROW RANGE DEEP SCAN)';
+                        regBadgeEl.className = 'text-[10px] font-mono font-black bg-cyan-500/20 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-400/50';
+                    }
+                    if (regEdgeEl) regEdgeEl.innerText = `Deep Edge: ${deepStrongerSide} ${deepStrongerPct}% (vs ${100 - deepStrongerPct}%)`;
+                    if (regVerdictEl) {
+                        regVerdictEl.innerText = `குறுகிய எல்லைக்குள் ஆழமான பலம்: ${deepStrongerSide} (${deepStrongerPct}%) — Real Money (${buyP}% Buy), ±2.5k Book (${bookUpShare}% Bid) & OI ஓட்டம்`;
+                        regVerdictEl.className = 'text-xs sm:text-sm font-black text-cyan-200';
+                    }
+                    if (regDescEl) {
+                        regDescEl.innerText = `மார்க்கெட் குறுகிய எல்லைக்குள் அலைபாயும்போது, உண்மையான பண ஓட்டம் (${fmtUsdCompact(netUsd)}), ±2,500 புள்ளி ஆர்டர் புத்தகம் மற்றும் OI மாற்றம் ஆகியவற்றின் அடிப்படையில் ${deepStrongerSide} (${deepStrongerPct}%) பலமாக உள்ளது.`;
+                    }
                 }
             } catch (err) {
                 console.warn("Master Direction Compass warning:", err);
