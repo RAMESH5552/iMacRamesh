@@ -1401,6 +1401,35 @@
                     </div>
                 </div>
 
+                                <!-- MID-PATH OBSTACLE & STRONG TARGET BLOCKER MONITOR (பாதைத் தடை & இலக்குத் தடுப்பு ஸ்கேனர்) -->
+                <div id="mdc-path-blocker-card" class="bg-gray-950/95 border-2 border-indigo-400/50 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2">
+                        <span id="mdc-pb-badge" class="text-[10px] font-mono font-black bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded border border-indigo-400/40">
+                            Path & Target Blocker Scan: Standby
+                        </span>
+                        <span id="mdc-pb-severity-pill" class="text-[10px] font-mono font-black bg-gray-900 text-amber-300 px-2.5 py-0.5 rounded border border-gray-700">
+                            Obstacle Status: Clear
+                        </span>
+                    </div>
+                    <h4 id="mdc-pb-verdict" class="text-xs sm:text-sm font-black text-white">
+                        லாக் செய்யப்பட்ட விலையிலிருந்து இலக்கு வரை செல்லும் பாதையில் தடைகள் கண்காணிக்கப்படுகின்றன...
+                    </h4>
+                    <p id="mdc-pb-desc" class="text-[10px] sm:text-xs font-bold text-gray-300 leading-snug">
+                        இலக்கை அடைவதற்கு முன்பு எதிர் திசை ஆர்டர்கள், புதிய +OI அல்லது பலமான சுவர் உருவாகிறதா என ஸ்கேன் செய்கிறது...
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[10px] font-mono font-bold">
+                        <div class="bg-gray-900/90 border border-gray-800 rounded-lg px-2.5 py-1.5 text-cyan-200" id="mdc-pb-m1">
+                            Path Progress: --
+                        </div>
+                        <div class="bg-gray-900/90 border border-gray-800 rounded-lg px-2.5 py-1.5 text-amber-200" id="mdc-pb-m2">
+                            Obstacle Zone: --
+                        </div>
+                        <div class="bg-gray-900/90 border border-gray-800 rounded-lg px-2.5 py-1.5 text-rose-200" id="mdc-pb-m3">
+                            Target Blocker Risk: --
+                        </div>
+                    </div>
+                </div>
+
                 <!-- TRUE MOVE & PATH CLEARANCE SCANNER (உண்மையான தொடர் நகர்வு vs சுவர் முட்டும்/குறுகிய எல்லை ஸ்கேனர்) -->
                 <div id="mdc-regime-deep-scanner" class="bg-gray-950/95 border-2 border-cyan-500/55 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs">
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2">
@@ -5579,10 +5608,13 @@
         //  4. Locked Anchor + Exact 500 Pt & 1,000 Pt Targets + Path Obstacle Turn/Break Check
         // =========================================================================
         let mdcState = {
-            lockedSide: null,     // 'UP' | 'DOWN' | null
+            lockedSide: null,        // 'UP' | 'DOWN' | null
             anchorPrice: 0,
+            min500Target: 0,
+            max1000Target: 0,
             slPrice: 0,
             lockedAtMs: 0,
+            maxFavorablePts: 0,
             emaUpPct: null,
             forceRealign: false
         };
@@ -5590,8 +5622,11 @@
         function resetMasterDirectionCompassLock() {
             mdcState.lockedSide = null;
             mdcState.anchorPrice = 0;
+            mdcState.min500Target = 0;
+            mdcState.max1000Target = 0;
             mdcState.slPrice = 0;
             mdcState.lockedAtMs = 0;
+            mdcState.maxFavorablePts = 0;
             mdcState.emaUpPct = null;
             mdcState.forceRealign = true;
             if (window.lastGlobalPrice && window.lastGlobalOI) {
@@ -5623,6 +5658,7 @@
                 const tf10 = (tfSummary && tfSummary['10m']) ? tfSummary['10m'] : { diff: 0, priceDelta: 0 };
                 const tf30 = (tfSummary && tfSummary['30m']) ? tfSummary['30m'] : { diff: 0, priceDelta: 0 };
                 const tf1h = (tfSummary && tfSummary['1h']) ? tfSummary['1h'] : { diff: 0, priceDelta: 0 };
+                const tf4h = (tfSummary && tfSummary['4h']) ? tfSummary['4h'] : { diff: 0, priceDelta: 0 };
 
                 const stOi = (tf5.diff * 0.45) + (tf10.diff * 0.35) + (tf30.diff * 0.20);
                 const stPx = (tf5.priceDelta * 0.45) + (tf10.priceDelta * 0.35) + (tf30.priceDelta * 0.20);
@@ -5630,37 +5666,38 @@
                 const sellP = 100 - buyP;
                 const netUsd = typeof rm.netUsd === 'number' ? rm.netUsd : 0;
 
-                // Step 1: Classify Live Market Action (Fresh Order vs Closing)
+                // Step 1: Classify Live Market Action (Fresh Order vs Closing / Chop)
                 let liveActionTitle = '⚖️ Balanced / Mixed Flow';
                 let liveActionNote = 'புதிய ஆர்டர்களும் க்ளோசிங்கும் சமநிலையில் உள்ளன';
-                let isFreshOrder = false;
+                let isFreshBuyFuel = false;
+                let isFreshSellFuel = false;
                 let freshUpBoost = 0;
 
-                if (stOi > 15 && stPx >= 20 && netUsd >= 0) {
+                if (stOi > 18 && stPx >= 25 && netUsd >= 50000) {
                     liveActionTitle = '🟢 New Buyers (+OI & Inflow ↑)';
                     liveActionNote = `புதிய வாங்கும் ஆர்டர்கள் (+${stOi.toFixed(0)} BTC OI • Inflow ${fmtUsdCompact(netUsd)})`;
-                    isFreshOrder = true;
-                    freshUpBoost = 14;
-                } else if (stOi > 15 && stPx <= -20 && netUsd <= 0) {
+                    isFreshBuyFuel = true;
+                    freshUpBoost = 16;
+                } else if (stOi > 18 && stPx <= -25 && netUsd <= -50000) {
                     liveActionTitle = '🔴 New Sellers (+OI & Outflow ↓)';
                     liveActionNote = `புதிய விற்கும் ஆர்டர்கள் (+${stOi.toFixed(0)} BTC OI • Outflow ${fmtUsdCompact(netUsd)})`;
-                    isFreshOrder = true;
-                    freshUpBoost = -14;
+                    isFreshSellFuel = true;
+                    freshUpBoost = -16;
                 } else if (stOi < -15 && stPx >= 0) {
                     liveActionTitle = '⚡ Short Closing (-OI ↑)';
-                    liveActionNote = `பழைய Short க்ளோசிங் (${stOi.toFixed(0)} BTC OI) — தற்காலிக மேல் எழுச்சி`;
-                    freshUpBoost = 5; // Lower weight than fresh buyers
+                    liveActionNote = `பழைய Short க்ளோசிங் (${stOi.toFixed(0)} BTC OI) — தற்காலிக எழுச்சி (500+ Pt Lock தடுக்கப்படும்)`;
+                    freshUpBoost = 4;
                 } else if (stOi < -15 && stPx < 0) {
                     liveActionTitle = '⚠️ Long Closing (-OI ↓)';
-                    liveActionNote = `பழைய Long க்ளோசிங் (${stOi.toFixed(0)} BTC OI) — கீழ் வெளியேற்றம்`;
-                    freshUpBoost = -6;
+                    liveActionNote = `பழைய Long க்ளோசிங் (${stOi.toFixed(0)} BTC OI) — தற்காலிக சரிவு (500+ Pt Lock தடுக்கப்படும்)`;
+                    freshUpBoost = -4;
                 } else {
                     liveActionNote = netUsd >= 0
                         ? `Net Inflow ${fmtUsdCompact(netUsd)} • OI ${stOi >= 0 ? '+' : ''}${stOi.toFixed(0)} BTC`
                         : `Net Outflow ${fmtUsdCompact(netUsd)} • OI ${stOi >= 0 ? '+' : ''}${stOi.toFixed(0)} BTC`;
                 }
 
-                // Step 2: Gather All 6 Engine Signals (Options/MM/Flow, OI Delta, 24h/7D, Book Imbalance, 1h Trend, Liquidity Magnet)
+                // Step 2: Gather All 6 Engine Signals
                 const oiBull = typeof window._oiDeltaBullPct === 'number' ? window._oiDeltaBullPct : 50;
                 const stBull = typeof window._m247BullPct === 'number' ? window._m247BullPct : 50;
                 const bid25 = Math.max(1, rm.bid2500Usd || 0);
@@ -5670,31 +5707,25 @@
                 let upVotes = 0;
                 let dnVotes = 0;
 
-                // Vote 1: Executed Real Money Flow
-                if (buyP >= 53 && netUsd >= 0) upVotes++;
-                else if (sellP >= 53 && netUsd <= 0) dnVotes++;
+                if (buyP >= 54 && netUsd >= 50000) upVotes++;
+                else if (sellP >= 54 && netUsd <= -50000) dnVotes++;
 
-                // Vote 2: Short-Term Price + OI Momentum
-                if (stPx >= 35 && stOi >= -10) upVotes++;
-                else if (stPx <= -35 && stOi >= -10) dnVotes++;
+                if (stPx >= 45 && stOi > 5) upVotes++;
+                else if (stPx <= -45 && stOi > 5) dnVotes++;
 
-                // Vote 3: Multi-Timeframe OI Delta Engine
-                if (oiBull >= 54) upVotes++;
-                else if (oiBull <= 46) dnVotes++;
+                if (oiBull >= 56) upVotes++;
+                else if (oiBull <= 44) dnVotes++;
 
-                // Vote 4: 24h & 7D Structural Engine
-                if (stBull >= 54) upVotes++;
-                else if (stBull <= 46) dnVotes++;
+                if (stBull >= 55) upVotes++;
+                else if (stBull <= 45) dnVotes++;
 
-                // Vote 5: Order Book Liquidity Balance (+-2,500 Pts)
-                if (bookUpShare >= 53) upVotes++;
-                else if (bookUpShare <= 47) dnVotes++;
+                if (bookUpShare >= 54) upVotes++;
+                else if (bookUpShare <= 46) dnVotes++;
 
-                // Vote 6: 1-Hour Macro Candle & OI Direction
-                if ((tf1h.priceDelta || 0) >= 50) upVotes++;
-                else if ((tf1h.priceDelta || 0) <= -50) dnVotes++;
+                if ((tf1h.priceDelta || 0) >= 80 && (tf4h.priceDelta || 0) >= -50) upVotes++;
+                else if ((tf1h.priceDelta || 0) <= -80 && (tf4h.priceDelta || 0) <= 50) dnVotes++;
 
-                const rawUpPct = Math.max(15, Math.min(85, Math.round(
+                const rawUpPct = Math.max(12, Math.min(88, Math.round(
                     (buyP * 0.24) +
                     (bookUpShare * 0.22) +
                     (oiBull * 0.22) +
@@ -5711,217 +5742,385 @@
                 const upPct = Math.round(mdcState.emaUpPct);
                 const dnPct = 100 - upPct;
 
-                // Step 3: Manage Locked Anchor & Invalid/SL (Auto-releases if 1,000 Pt target reached or SL breached)
-                // Step 4B: Pillar 3 Live Wall Break vs Bounce Evaluation (New Buyers/Sellers vs Closing + Flow + Book)
+                // Step 3: Path Obstacle & Wall Break vs Bounce Check (Must have >= 500 Pts clear path to lock!)
+                const upWall = rm.peakAskPrice || (Math.round((currentPrice + 500) / 250) * 250);
+                const dnWall = rm.peakBidPrice || (Math.round((currentPrice - 500) / 250) * 250);
+                const upWallDist = Math.max(50, Math.round(upWall - currentPrice));
+                const dnWallDist = Math.max(50, Math.round(currentPrice - dnWall));
+
                 let p3DriverReason = 'கலப்பு ஓட்டம் (Mixed Flow)';
                 let upBreakScore = 46;
                 let dnBreakScore = 46;
 
-                if (stOi > 15 && stPx >= 15 && netUsd >= 0) {
+                if (isFreshBuyFuel) {
                     p3DriverReason = `புதிய Buyers (+${stOi.toFixed(0)} BTC OI + Inflow)`;
                     upBreakScore += 18;
                     dnBreakScore -= 14;
-                } else if (stOi > 15 && stPx <= -15 && netUsd <= 0) {
+                } else if (isFreshSellFuel) {
                     p3DriverReason = `புதிய Sellers (+${stOi.toFixed(0)} BTC OI + Outflow)`;
                     dnBreakScore += 18;
                     upBreakScore -= 14;
                 } else if (stOi < -15 && stPx >= 0) {
                     p3DriverReason = `பழைய Sellers வெளியேற்றம் (Short Cover -OI)`;
-                    upBreakScore += 8; // Short cover pushes up, but weaker against heavy wall than fresh buyers
-                    dnBreakScore -= 10;
+                    upBreakScore += 6;
+                    dnBreakScore -= 8;
                 } else if (stOi < -15 && stPx < 0) {
                     p3DriverReason = `பழைய Buyers வெளியேற்றம் (Long Exit -OI)`;
-                    dnBreakScore += 8; // Long exit pushes down, but weaker against heavy support than fresh sellers
-                    upBreakScore -= 10;
+                    dnBreakScore += 6;
+                    upBreakScore -= 8;
                 } else {
                     p3DriverReason = netUsd >= 0
                         ? `Net Inflow ${fmtUsdCompact(netUsd)} (${buyP}% Buy)`
                         : `Net Outflow ${fmtUsdCompact(netUsd)} (${sellP}% Sell)`;
-                    if (netUsd >= 200000) upBreakScore += 8;
-                    if (netUsd <= -200000) dnBreakScore += 8;
                 }
 
-                // Adjust by Order Book Bid/Ask wall thickness
-                const upWallStrengthBook = 100 - bookUpShare; // Ask % above
-                const dnWallStrengthBook = bookUpShare;       // Bid % below
                 upBreakScore += Math.round((bookUpShare - 50) * 0.35);
-                dnBreakScore += Math.round((upWallStrengthBook - 50) * 0.35);
+                dnBreakScore += Math.round(((100 - bookUpShare) - 50) * 0.35);
 
                 const upWallBreakPct = Math.max(18, Math.min(84, Math.round(upBreakScore)));
                 const upWallBouncePct = 100 - upWallBreakPct;
                 const dnWallBreakPct = Math.max(18, Math.min(84, Math.round(dnBreakScore)));
                 const dnWallBouncePct = 100 - dnWallBreakPct;
 
-                const p3BadgeEl = document.getElementById('mdc-p3-verdict-badge');
+                // 500-Point Clear Path Clearance Check:
+                // Either nearest wall is >= 500 Pts away OR breakthrough probability is >= 58%
+                const has500PtUpPath = (upWallDist >= 500) || (upWallBreakPct >= 58);
+                const has500PtDnPath = (dnWallDist >= 500) || (dnWallBreakPct >= 58);
+
+                // Step 4: Strict Lock Lifecycle Management (Minimum 500-Pt Run Guarantee & Anti-Trap Reversal Abort)
                 if (mdcState.lockedSide === 'UP') {
-                    setW('mdc-p3-brk-bar', upWallBreakPct);
-                    setW('mdc-p3-bnc-bar', upWallBouncePct);
-                    if (p3BadgeEl) {
-                        p3BadgeEl.innerText = upWallBreakPct >= 52 ? `🚀 உடைக்கும் (${upWallBreakPct}%)` : `🛡️ திரும்பும் (${upWallBouncePct}%)`;
-                        p3BadgeEl.className = upWallBreakPct >= 52
-                            ? 'text-[9px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-400/50'
-                            : 'text-[9px] font-mono font-black bg-amber-500/25 text-amber-300 px-1.5 py-0.5 rounded border border-amber-400/50';
+                    const favPts = currentPrice - mdcState.anchorPrice;
+                    const advPts = mdcState.anchorPrice - currentPrice;
+                    if (favPts > mdcState.maxFavorablePts) mdcState.maxFavorablePts = favPts;
+
+                    // Abort lock immediately if price moves >= 140 pts against locked UP direction or hits SL
+                    // or once it has completed >= 500 pts and momentum reverses
+                    if (advPts >= 140 || currentPrice <= mdcState.slPrice || currentPrice >= mdcState.max1000Target || (favPts >= 500 && dnVotes >= 4)) {
+                        mdcState.lockedSide = null;
+                        mdcState.anchorPrice = 0;
+                        mdcState.maxFavorablePts = 0;
                     }
                 } else if (mdcState.lockedSide === 'DOWN') {
-                    setW('mdc-p3-brk-bar', dnWallBreakPct);
-                    setW('mdc-p3-bnc-bar', dnWallBouncePct);
-                    if (p3BadgeEl) {
-                        p3BadgeEl.innerText = dnWallBreakPct >= 52 ? `📉 உடைக்கும் (${dnWallBreakPct}%)` : `⚡ திரும்பும் (${dnWallBouncePct}%)`;
-                        p3BadgeEl.className = dnWallBreakPct >= 52
-                            ? 'text-[9px] font-mono font-black bg-rose-500/25 text-rose-300 px-1.5 py-0.5 rounded border border-rose-400/50'
-                            : 'text-[9px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-400/50';
-                    }
-                } else {
-                    const activeBrk = upPct >= dnPct ? upWallBreakPct : dnWallBreakPct;
-                    const activeBnc = 100 - activeBrk;
-                    setW('mdc-p3-brk-bar', activeBrk);
-                    setW('mdc-p3-bnc-bar', activeBnc);
-                    if (p3BadgeEl) {
-                        p3BadgeEl.innerText = activeBrk >= 52 ? `உடைப்பு ${activeBrk}%` : `திரும்பல் ${activeBnc}%`;
+                    const favPts = mdcState.anchorPrice - currentPrice;
+                    const advPts = currentPrice - mdcState.anchorPrice;
+                    if (favPts > mdcState.maxFavorablePts) mdcState.maxFavorablePts = favPts;
+
+                    // Abort lock immediately if price moves >= 140 pts against locked DOWN direction or hits SL
+                    // or once it has completed >= 500 pts and momentum reverses
+                    if (advPts >= 140 || currentPrice >= mdcState.slPrice || currentPrice <= mdcState.max1000Target || (favPts >= 500 && upVotes >= 4)) {
+                        mdcState.lockedSide = null;
+                        mdcState.anchorPrice = 0;
+                        mdcState.maxFavorablePts = 0;
                     }
                 }
 
-                if (mdcState.lockedSide === 'UP') {
-                    if (currentPrice >= mdcState.anchorPrice + 1000 || currentPrice <= mdcState.slPrice) {
-                        mdcState.lockedSide = null;
-                        mdcState.anchorPrice = 0;
-                    }
-                } else if (mdcState.lockedSide === 'DOWN') {
-                    if (currentPrice <= mdcState.anchorPrice - 1000 || currentPrice >= mdcState.slPrice) {
-                        mdcState.lockedSide = null;
-                        mdcState.anchorPrice = 0;
-                    }
-                }
-
-                // Require strong confluence (>= 4/6 engines aligned & >= 57% directional score) to lock a 500-1,000 Pt move
+                // Only create a NEW lock when ALL 4 Strict 500+ Pt Criteria are met:
+                // 1. >= 5/6 engines aligned (0 opposing votes)
+                // 2. >= 66% directional conviction
+                // 3. Genuine fresh +OI & money flow (not mere short-cover/long-unwind trap)
+                // 4. Clear 500+ Pt path without an unbeaten wall blocking within 500 pts
                 if (!mdcState.lockedSide) {
-                    if (upVotes >= 4 && dnVotes <= 1 && upPct >= 57) {
+                    if (upVotes >= 5 && dnVotes === 0 && upPct >= 66 && isFreshBuyFuel && has500PtUpPath) {
                         const anc = Math.round(currentPrice);
                         mdcState.lockedSide = 'UP';
                         mdcState.anchorPrice = anc;
-                        mdcState.slPrice = anc - 350;
+                        mdcState.min500Target = anc + 500;
+                        mdcState.max1000Target = anc + 1000;
+                        mdcState.slPrice = anc - 140;
                         mdcState.lockedAtMs = Date.now();
-                    } else if (dnVotes >= 4 && upVotes <= 1 && dnPct >= 57) {
+                        mdcState.maxFavorablePts = 0;
+                    } else if (dnVotes >= 5 && upVotes === 0 && dnPct >= 66 && isFreshSellFuel && has500PtDnPath) {
                         const anc = Math.round(currentPrice);
                         mdcState.lockedSide = 'DOWN';
                         mdcState.anchorPrice = anc;
-                        mdcState.slPrice = anc + 350;
+                        mdcState.min500Target = anc - 500;
+                        mdcState.max1000Target = anc - 1000;
+                        mdcState.slPrice = anc + 140;
                         mdcState.lockedAtMs = Date.now();
+                        mdcState.maxFavorablePts = 0;
                     }
                 }
-
-                // Step 4: Forward Path Obstacle & Turn vs Continuation Analysis
-                const upWall = rm.peakAskPrice || (Math.round((currentPrice + 500) / 250) * 250);
-                const dnWall = rm.peakBidPrice || (Math.round((currentPrice - 500) / 250) * 250);
 
                 const cardEl = document.getElementById('master-direction-compass-card');
                 const badgeEl = document.getElementById('mdc-lock-badge');
                 const stateTagEl = document.getElementById('mdc-state-tag');
                 const verdictEl = document.getElementById('mdc-main-verdict');
                 const descEl = document.getElementById('mdc-detail-desc');
+                const p3BadgeEl = document.getElementById('mdc-p3-verdict-badge');
 
-                setT('mdc-up-pct-txt', `🟢 மேல்நோக்கி (+500–1,000 Pts) பலம்: ${upPct}%`);
-                setT('mdc-dn-pct-txt', `🔴 கீழ்நோக்கி (-500–1,000 Pts) பலம்: ${dnPct}%`);
+                setT('mdc-up-pct-txt', `🟢 மேல்நோக்கி (≥+500–1,000 Pts) பலம்: ${upPct}%`);
+                setT('mdc-dn-pct-txt', `🔴 கீழ்நோக்கி (≤-500–1,000 Pts) பலம்: ${dnPct}%`);
                 setW('mdc-up-bar', upPct);
                 setW('mdc-dn-bar', dnPct);
                 setT('mdc-p1-val', liveActionTitle);
                 setT('mdc-p1-sub', liveActionNote);
-                setT('mdc-p4-val', `UP ${upVotes}/6 | DOWN ${dnVotes}/6`);
-                setT('mdc-p4-sub', isFreshOrder ? 'புதிய ஆர்டர் வேகம் உறுதி' : 'க்ளோசிங் / கலப்பு ஓட்டம்');
+                setT('mdc-p4-val', `UP ${upVotes}/6 | DOWN ${dnVotes}/6 (Req ≥5/6)`);
+                setT('mdc-p4-sub', (isFreshBuyFuel || isFreshSellFuel) ? 'புதிய +OI வேகம் உறுதி (500+ Pt Ready)' : 'தற்காலிக அலைவு — Lock தடுக்கப்பட்டுள்ளது');
 
                 if (mdcState.lockedSide === 'UP') {
                     const anc = mdcState.anchorPrice;
-                    const t500 = anc + 500;
-                    const t1000 = anc + 1000;
+                    const t500 = mdcState.min500Target;
+                    const t1000 = mdcState.max1000Target;
+                    const movedPts = Math.round(currentPrice - anc);
                     const rem500 = Math.max(0, Math.round(t500 - currentPrice));
-                    const rem1000 = Math.max(0, Math.round(t1000 - currentPrice));
+
+                    setW('mdc-p3-brk-bar', upWallBreakPct);
+                    setW('mdc-p3-bnc-bar', upWallBouncePct);
+                    if (p3BadgeEl) {
+                        p3BadgeEl.innerText = upWallBreakPct >= 52 ? `🚀 உடைக்கும் (${upWallBreakPct}%)` : `🛡️ திரும்பும் (${upWallBouncePct}%)`;
+                    }
 
                     if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/25 to-gray-950 glow-green";
                     if (badgeEl) {
-                        badgeEl.innerText = `🧭 LOCKED UPWARD (${upPct}%) • +500–1,000 Pts`;
+                        badgeEl.innerText = `🔒 CONFIRMED UP LOCK (${upPct}%) • MIN +500 PTS`;
                         badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60";
                     }
-                    if (stateTagEl) stateTagEl.innerText = `State: ${liveActionTitle} | Confluence ${upVotes}/6`;
-                    setT('mdc-anchor-pill', `Anchor: $${anc.toLocaleString()}`);
+                    if (stateTagEl) stateTagEl.innerText = `State: ${liveActionTitle} | Strict 500+ Pt Lock Active (${upVotes}/6)`;
+                    setT('mdc-anchor-pill', `Locked Anchor: $${anc.toLocaleString()} (${movedPts >= 0 ? '+' : ''}${movedPts} Pts)`);
                     setT('mdc-conf-pill', `Conviction: ${upPct}%`);
-                    setT('mdc-sl-txt', `Invalid / SL: < $${mdcState.slPrice.toLocaleString()}`);
+                    setT('mdc-sl-txt', `Anti-Trap Abort: < $${mdcState.slPrice.toLocaleString()} (-140 Pts)`);
 
                     if (verdictEl) {
-                        verdictEl.innerText = `உறுதி திசை: மேல்நோக்கி (UP) — $${anc.toLocaleString()}-லிருந்து +500 ($${t500.toLocaleString()}) முதல் +1,000 ($${t1000.toLocaleString()}) Pts செல்ல வாய்ப்பு அதிகம் 🚀`;
+                        verdictEl.innerText = `🔒 உறுதி திசை: மேல்நோக்கி (UP) — $${anc.toLocaleString()}-லிருந்து குறைந்தபட்சம் +500 ($${t500.toLocaleString()}) → +1,000 ($${t1000.toLocaleString()}) Pts 🚀`;
                         verdictEl.className = "text-base sm:text-xl font-black text-emerald-400 tracking-wide";
                     }
                     if (descEl) {
-                        descEl.innerText = `திசை காட்டி ஆய்வு: ${upVotes}/6 இன்ஜின்கள் மேல்நோக்கிய பலத்தை (${upPct}%) உறுதி செய்துள்ளன. பாதையில் உள்ள $${upWall.toLocaleString()} தடையை வாங்கும் பணம் உடைத்தால் $${t1000.toLocaleString()} வரை தொடரும்; $${mdcState.slPrice.toLocaleString()}-க்கு கீழ் இறங்கினால் மட்டுமே திசை மாறும்.`;
+                        descEl.innerText = `கடுமையான 500+ Pt உறுதி: ${upVotes}/6 இன்ஜின்கள், புதிய +OI வாங்கும் வேகம் மற்றும் தடையற்ற 500-புள்ளி பாதை உறுதி செய்யப்பட்டுள்ளன. குறைந்தபட்ச இலக்கு $${t500.toLocaleString()} (மீதம் ${rem500} Pts); எதிர் திசையில் 140 புள்ளிகள் ($${mdcState.slPrice.toLocaleString()}) திரும்பினால் லாக் உடனே ரத்தாகும்.`;
                     }
-                    setT('mdc-p2-val', `500: $${t500.toLocaleString()} | 1K: $${t1000.toLocaleString()}`);
-                    setT('mdc-p2-sub', `மீதமுள்ள தூரம்: ${rem500} Pts / ${rem1000} Pts`);
-                    setT('mdc-p3-val', `மேல் தடை: $${upWall.toLocaleString()} (+${Math.max(10, Math.round(upWall - currentPrice))} Pts)`);
+                    setT('mdc-p2-val', `Min 500: $${t500.toLocaleString()} | 1K: $${t1000.toLocaleString()}`);
+                    setT('mdc-p2-sub', `நடப்பு நகர்வு: ${movedPts >= 0 ? '+' : ''}${movedPts} Pts | Min 500-க்கு மீதம்: ${rem500} Pts`);
+                    setT('mdc-p3-val', `மேல் தடை: $${upWall.toLocaleString()} (+${upWallDist} Pts)`);
                     setT('mdc-p3-prob-line', `உடைத்து மேல்: ${upWallBreakPct}% | முட்டி கீழே திரும்ப: ${upWallBouncePct}%`);
-                    setT('mdc-p3-sub', upWallBreakPct >= 52
-                        ? `🚀 உடைத்து மேல் செல்ல வாய்ப்பு அதிகம் (${upWallBreakPct}%): ${p3DriverReason} → $${t1000.toLocaleString()}`
-                        : `🛡️ $${upWall.toLocaleString()}-இல் முட்டி கீழே திரும்ப வாய்ப்பு அதிகம் (${upWallBouncePct}%): ${p3DriverReason}`);
+                    setT('mdc-p3-sub', `${p3DriverReason} — 500+ Pt மேல் பாதை திறந்துள்ளது`);
                 } else if (mdcState.lockedSide === 'DOWN') {
                     const anc = mdcState.anchorPrice;
-                    const t500 = anc - 500;
-                    const t1000 = anc - 1000;
+                    const t500 = mdcState.min500Target;
+                    const t1000 = mdcState.max1000Target;
+                    const movedPts = Math.round(anc - currentPrice);
                     const rem500 = Math.max(0, Math.round(currentPrice - t500));
-                    const rem1000 = Math.max(0, Math.round(currentPrice - t1000));
+
+                    setW('mdc-p3-brk-bar', dnWallBreakPct);
+                    setW('mdc-p3-bnc-bar', dnWallBouncePct);
+                    if (p3BadgeEl) {
+                        p3BadgeEl.innerText = dnWallBreakPct >= 52 ? `📉 உடைக்கும் (${dnWallBreakPct}%)` : `⚡ திரும்பும் (${dnWallBouncePct}%)`;
+                    }
 
                     if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-rose-950/25 to-gray-950 glow-red";
                     if (badgeEl) {
-                        badgeEl.innerText = `🧭 LOCKED DOWNWARD (${dnPct}%) • -500–1,000 Pts`;
+                        badgeEl.innerText = `🔒 CONFIRMED DOWN LOCK (${dnPct}%) • MIN -500 PTS`;
                         badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
                     }
-                    if (stateTagEl) stateTagEl.innerText = `State: ${liveActionTitle} | Confluence ${dnVotes}/6`;
-                    setT('mdc-anchor-pill', `Anchor: $${anc.toLocaleString()}`);
+                    if (stateTagEl) stateTagEl.innerText = `State: ${liveActionTitle} | Strict 500+ Pt Lock Active (${dnVotes}/6)`;
+                    setT('mdc-anchor-pill', `Locked Anchor: $${anc.toLocaleString()} (${movedPts >= 0 ? '-' : '+'}${Math.abs(movedPts)} Pts)`);
                     setT('mdc-conf-pill', `Conviction: ${dnPct}%`);
-                    setT('mdc-sl-txt', `Invalid / SL: > $${mdcState.slPrice.toLocaleString()}`);
+                    setT('mdc-sl-txt', `Anti-Trap Abort: > $${mdcState.slPrice.toLocaleString()} (+140 Pts)`);
 
                     if (verdictEl) {
-                        verdictEl.innerText = `உறுதி திசை: கீழ்நோக்கி (DOWN) — $${anc.toLocaleString()}-லிருந்து -500 ($${t500.toLocaleString()}) முதல் -1,000 ($${t1000.toLocaleString()}) Pts இறங்க வாய்ப்பு அதிகம் 📉`;
+                        verdictEl.innerText = `🔒 உறுதி திசை: கீழ்நோக்கி (DOWN) — $${anc.toLocaleString()}-லிருந்து குறைந்தபட்சம் -500 ($${t500.toLocaleString()}) → -1,000 ($${t1000.toLocaleString()}) Pts 📉`;
                         verdictEl.className = "text-base sm:text-xl font-black text-rose-400 tracking-wide";
                     }
                     if (descEl) {
-                        descEl.innerText = `திசை காட்டி ஆய்வு: ${dnVotes}/6 இன்ஜின்கள் கீழ்நோக்கிய அழுத்தத்தை (${dnPct}%) உறுதி செய்துள்ளன. பாதையில் உள்ள $${dnWall.toLocaleString()} ஆதரவை விற்பனை அழுத்தம் உடைத்தால் $${t1000.toLocaleString()} வரை இறங்கும்; $${mdcState.slPrice.toLocaleString()}-க்கு மேல் சென்றால் மட்டுமே திசை மாறும்.`;
+                        descEl.innerText = `கடுமையான 500+ Pt உறுதி: ${dnVotes}/6 இன்ஜின்கள், புதிய +OI விற்பனை வேகம் மற்றும் தடையற்ற 500-புள்ளி கீழ் பாதை உறுதி செய்யப்பட்டுள்ளன. குறைந்தபட்ச இலக்கு $${t500.toLocaleString()} (மீதம் ${rem500} Pts); எதிர் திசையில் 140 புள்ளிகள் ($${mdcState.slPrice.toLocaleString()}) திரும்பினால் லாக் உடனே ரத்தாகும்.`;
                     }
-                    setT('mdc-p2-val', `500: $${t500.toLocaleString()} | 1K: $${t1000.toLocaleString()}`);
-                    setT('mdc-p2-sub', `மீதமுள்ள தூரம்: ${rem500} Pts / ${rem1000} Pts`);
-                    setT('mdc-p3-val', `கீழ் ஆதரவு: $${dnWall.toLocaleString()} (-${Math.max(10, Math.round(currentPrice - dnWall))} Pts)`);
+                    setT('mdc-p2-val', `Min 500: $${t500.toLocaleString()} | 1K: $${t1000.toLocaleString()}`);
+                    setT('mdc-p2-sub', `நடப்பு நகர்வு: ${movedPts >= 0 ? '-' : '+'}${Math.abs(movedPts)} Pts | Min 500-க்கு மீதம்: ${rem500} Pts`);
+                    setT('mdc-p3-val', `கீழ் ஆதரவு: $${dnWall.toLocaleString()} (-${dnWallDist} Pts)`);
                     setT('mdc-p3-prob-line', `உடைத்து கீழ்: ${dnWallBreakPct}% | முட்டி மேலே திரும்ப: ${dnWallBouncePct}%`);
-                    setT('mdc-p3-sub', dnWallBreakPct >= 52
-                        ? `📉 உடைத்து கீழ் செல்ல வாய்ப்பு அதிகம் (${dnWallBreakPct}%): ${p3DriverReason} → $${t1000.toLocaleString()}`
-                        : `⚡ $${dnWall.toLocaleString()}-இல் முட்டி மேலே திரும்ப வாய்ப்பு அதிகம் (${dnWallBouncePct}%): ${p3DriverReason}`);
+                    setT('mdc-p3-sub', `${p3DriverReason} — 500+ Pt கீழ் பாதை திறந்துள்ளது`);
                 } else {
-                    // Conflict / Chop Zone: Do NOT give a false 500-1,000 Pt lock when engines oppose each other
-                    const leanDir = upPct >= dnPct ? `மேல் சாய்வு (${upPct}%)` : `கீழ் சாய்வு (${dnPct}%)`;
+                    const activeBrk = upPct >= dnPct ? upWallBreakPct : dnWallBreakPct;
+                    const activeBnc = 100 - activeBrk;
+                    setW('mdc-p3-brk-bar', activeBrk);
+                    setW('mdc-p3-bnc-bar', activeBnc);
+                    if (p3BadgeEl) p3BadgeEl.innerText = activeBrk >= 52 ? `உடைப்பு ${activeBrk}%` : `திரும்பல் ${activeBnc}%`;
+
+                    let blockReasons = [];
+                    if (Math.max(upVotes, dnVotes) < 5 || Math.min(upVotes, dnVotes) > 0) blockReasons.push(`Votes UP ${upVotes}/6 vs DN ${dnVotes}/6 (Req 5/6)`);
+                    if (Math.max(upPct, dnPct) < 66) blockReasons.push(`Conviction ${Math.max(upPct, dnPct)}% (Req ≥66%)`);
+                    if (!isFreshBuyFuel && !isFreshSellFuel) blockReasons.push('No fresh +OI buildup fuel');
+                    if ((upPct >= dnPct && !has500PtUpPath) || (dnPct > upPct && !has500PtDnPath)) blockReasons.push('Wall blocks within 500 Pts');
+
                     const estUp500 = Math.round(currentPrice + 500);
                     const estDn500 = Math.round(currentPrice - 500);
 
                     if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-amber-950/20 to-gray-950 glow-yellow";
                     if (badgeEl) {
-                        badgeEl.innerText = `⚠️ CHOP / CONFLICT ZONE — WAIT FOR 4/6 LOCK`;
+                        badgeEl.innerText = `⏳ NO LOCK — 100–200 PT TRAP / WALL GUARD`;
                         badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
                     }
-                    if (stateTagEl) stateTagEl.innerText = `State: ${liveActionTitle} | Mixed Signals (${leanDir})`;
-                    setT('mdc-anchor-pill', `Live: $${Math.round(currentPrice).toLocaleString()} (No Lock)`);
+                    if (stateTagEl) stateTagEl.innerText = `Lock Blocked: ${blockReasons.join(' • ')}`;
+                    setT('mdc-anchor-pill', `Live: $${Math.round(currentPrice).toLocaleString()} (Unlocked)`);
                     setT('mdc-conf-pill', `UP ${upVotes}/6 vs DN ${dnVotes}/6`);
-                    setT('mdc-sl-txt', `Breakout Watch: $${dnWall.toLocaleString()} ↔ $${upWall.toLocaleString()}`);
+                    setT('mdc-sl-txt', `Watch Walls: $${dnWall.toLocaleString()} ↔ $${upWall.toLocaleString()}`);
 
                     if (verdictEl) {
-                        verdictEl.innerText = `காத்திருக்கவும் (CHOP / DECISION ZONE) — இன்ஜின்கள் முரண்படுவதால் உறுதியான 500–1,000 Pt திசை இன்னும் பூட்டப்படவில்லை ⚖️`;
+                        verdictEl.innerText = `⏳ லாக் செய்யப்படவில்லை — குறைந்தபட்சம் 500 புள்ளிகள் உறுதியாக நகரும் சூழல் இன்னும் அமையவில்லை ⚖️`;
                         verdictEl.className = "text-base sm:text-xl font-black text-amber-300 tracking-wide";
                     }
                     if (descEl) {
-                        descEl.innerText = `தற்போது ${leanDir} இருந்தாலும், அனைத்து இன்ஜின்களும் ஒரே திசையில் (குறைந்தது 4/6 & 57%+) ஒருமிக்கவில்லை. மேல் எல்லை $${upWall.toLocaleString()} அல்லது கீழ் எல்லை $${dnWall.toLocaleString()} உடைந்து 4/6 உறுதி வரும்போது அடுத்த 500–1,000 புள்ளி திசை தானாகப் பூட்டப்படும்.`;
+                        descEl.innerText = `100–200 புள்ளி சென்று எதிர் திசையில் திரும்பும் பொறியைத் தவிர்க்க இப்போது லாக் செய்யப்படவில்லை (${blockReasons.join(' | ')}). 5/6 இன்ஜின்கள், ≥66% பலம், புதிய +OI வேகம் மற்றும் 500-புள்ளி தடையற்ற பாதை அமையும்போது மட்டுமே லாக் ஆகும்.`;
                     }
                     setT('mdc-p2-val', `↑$${estUp500.toLocaleString()} | ↓$${estDn500.toLocaleString()}`);
-                    setT('mdc-p2-sub', `4/6 உறுதி வந்தபின் இலக்கு பூட்டப்படும்`);
+                    setT('mdc-p2-sub', `குறைந்தபட்சம் 500-Pt உறுதி வந்தபின் லாக் ஆகும்`);
                     setT('mdc-p3-val', `↑$${upWall.toLocaleString()} ↔ ↓$${dnWall.toLocaleString()}`);
                     setT('mdc-p3-prob-line', `↑உடைக்க ${upWallBreakPct}%/திரும்ப ${upWallBouncePct}% | ↓உடைக்க ${dnWallBreakPct}%/திரும்ப ${dnWallBouncePct}%`);
-                    setT('mdc-p3-sub', `${p3DriverReason} — எல்லையைத் தொட்டவுடன் உடைக்குமா அல்லது திரும்புமா என நேரடி ஸ்கேன்`);
+                    setT('mdc-p3-sub', `${p3DriverReason} — 500-Pt பாதை & +OI உறுதி சரிபார்க்கப்படுகிறது`);
                 }
 
-                // True Move & Path Clearance Scanner (உண்மையான தொடர் நகர்வு vs சுவர் முட்டும் / குறுகிய எல்லை ஸ்கேன்)
+                // Mid-Path Obstacle & Strong Target Blocker Scanner (Anchor -> Target Corridor)
+                const pbCardEl = document.getElementById('mdc-path-blocker-card');
+                const pbBadgeEl = document.getElementById('mdc-pb-badge');
+                const pbSevEl = document.getElementById('mdc-pb-severity-pill');
+                const pbVerdictEl = document.getElementById('mdc-pb-verdict');
+                const pbDescEl = document.getElementById('mdc-pb-desc');
+
+                if (mdcState.lockedSide === 'UP') {
+                    const anc = mdcState.anchorPrice;
+                    const t500 = mdcState.min500Target;
+                    const t1000 = mdcState.max1000Target;
+                    const movedPts = Math.round(currentPrice - anc);
+                    const remTo500 = Math.max(0, Math.round(t500 - currentPrice));
+                    const remTo1000 = Math.max(0, Math.round(t1000 - currentPrice));
+
+                    // Check if a strong overhead wall sits before t500/t1000 + opposite flow/OI pressure
+                    const wallBeforeTarget = upWall > currentPrice && upWall <= t1000;
+                    const strongSellWall = ask25 > bid25 * 1.18 || upWallBreakPct < 45;
+                    const oppSellFlow = (sellP >= 55 && netUsd < -50000) || (stOi > 15 && stPx < -15);
+                    const isStrongBlocker = wallBeforeTarget && (strongSellWall || oppSellFlow);
+                    const isMinorObstacle = wallBeforeTarget && !isStrongBlocker;
+
+                    setT('mdc-pb-m1', `Path: ${movedPts >= 0 ? '+' : ''}${movedPts} Pts | Rem 500: ${remTo500} Pts`);
+                    setT('mdc-pb-m2', `Path Barrier: $${upWall.toLocaleString()} (Tgt $${t500.toLocaleString()})`);
+
+                    if (isStrongBlocker) {
+                        setT('mdc-pb-m3', `🚨 STRONG TARGET BLOCKER (${upWallBouncePct}% Turn)`);
+                        if (pbCardEl) pbCardEl.className = "bg-rose-950/35 border-2 border-rose-500 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                        if (pbBadgeEl) {
+                            pbBadgeEl.innerText = '🚨 STRONG TARGET BLOCKER DETECTED (இலக்குத் தடை பலம்)';
+                            pbBadgeEl.className = "text-[10px] font-mono font-black bg-rose-500/25 text-rose-300 px-2.5 py-0.5 rounded border border-rose-400/60";
+                        }
+                        if (pbSevEl) pbSevEl.innerText = 'Severity: HIGH (Blocks Target)';
+                        if (pbVerdictEl) {
+                            pbVerdictEl.innerText = `🚨 எச்சரிக்கை: $${t500.toLocaleString()} இலக்கை அடைய விடாமல் $${upWall.toLocaleString()} பகுதியில் பலமான தடை உருவாகியுள்ளது!`;
+                            pbVerdictEl.className = "text-xs sm:text-sm font-black text-rose-400";
+                        }
+                        if (pbDescEl) {
+                            pbDescEl.innerText = `மேல்நோக்கிய லாக் இருந்தபோதிலும், இலக்குக்கு முன்பே $${upWall.toLocaleString()} சுவரில் விற்பனை/எதிர் அழுத்தம் (Ask ${fmtUsdCompact(ask25)} vs Bid ${fmtUsdCompact(bid25)}, Flow ${fmtUsdCompact(netUsd)}) வலுப்பெற்றுள்ளது; இதை உடைக்காவிட்டால் இலக்கை எட்டுவதற்கு முன்பே திரும்ப வாய்ப்பு அதிகம்.`;
+                        }
+                    } else if (isMinorObstacle) {
+                        setT('mdc-pb-m3', `⚠️ Minor Friction (Break ${upWallBreakPct}%)`);
+                        if (pbCardEl) pbCardEl.className = "bg-amber-950/25 border-2 border-amber-400/70 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                        if (pbBadgeEl) {
+                            pbBadgeEl.innerText = '⚠️ MID-PATH OBSTACLE (இடைப்பட்ட தடை)';
+                            pbBadgeEl.className = "text-[10px] font-mono font-black bg-amber-500/25 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/50";
+                        }
+                        if (pbSevEl) pbSevEl.innerText = 'Severity: MODERATE';
+                        if (pbVerdictEl) {
+                            pbVerdictEl.innerText = `பாதையில் $${upWall.toLocaleString()} தடை உள்ளது — ஆனால் வாங்கும் வலிமை (${upWallBreakPct}%) அதைக் கடக்கும் நிலையில் உள்ளது`;
+                            pbVerdictEl.className = "text-xs sm:text-sm font-black text-amber-300";
+                        }
+                        if (pbDescEl) {
+                            pbDescEl.innerText = `$${anc.toLocaleString()}-லிருந்து $${t500.toLocaleString()} / $${t1000.toLocaleString()} செல்லும் வழியில் $${upWall.toLocaleString()} ஒரு இடைப்பட்ட தடையாக உள்ளது; புதிய பண வரவு தொடர்ந்தால் இதைத் தாண்டி முன்னேறும்.`;
+                        }
+                    } else {
+                        setT('mdc-pb-m3', '✅ Path Clear to 500+ Target');
+                        if (pbCardEl) pbCardEl.className = "bg-emerald-950/20 border-2 border-emerald-500/50 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                        if (pbBadgeEl) {
+                            pbBadgeEl.innerText = '✅ CLEAR PATH TO TARGET (தடையற்ற பாதை)';
+                            pbBadgeEl.className = "text-[10px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-400/50";
+                        }
+                        if (pbSevEl) pbSevEl.innerText = 'Severity: NONE (Open)';
+                        if (pbVerdictEl) {
+                            pbVerdictEl.innerText = `$${anc.toLocaleString()}-லிருந்து $${t500.toLocaleString()} (${remTo500} Pts) → $${t1000.toLocaleString()} (${remTo1000} Pts) வரை பலமான தடுப்புச் சுவர் இல்லை`;
+                            pbVerdictEl.className = "text-xs sm:text-sm font-black text-emerald-300";
+                        }
+                        if (pbDescEl) {
+                            pbDescEl.innerText = `இலக்கை அடைய விடாமல் தடுக்கும் பலமான சுவர் எதுவும் பாதையில் உருவாகவில்லை; வாங்கும் ஓட்டமும் +OI நிலையும் மேல்நோக்கிய இலக்கை ஆதரிக்கின்றன.`;
+                        }
+                    }
+                } else if (mdcState.lockedSide === 'DOWN') {
+                    const anc = mdcState.anchorPrice;
+                    const t500 = mdcState.min500Target;
+                    const t1000 = mdcState.max1000Target;
+                    const movedPts = Math.round(anc - currentPrice);
+                    const remTo500 = Math.max(0, Math.round(currentPrice - t500));
+                    const remTo1000 = Math.max(0, Math.round(currentPrice - t1000));
+
+                    const wallBeforeTarget = dnWall < currentPrice && dnWall >= t1000;
+                    const strongBuyWall = bid25 > ask25 * 1.18 || dnWallBreakPct < 45;
+                    const oppBuyFlow = (buyP >= 55 && netUsd > 50000) || (stOi > 15 && stPx > 15);
+                    const isStrongBlocker = wallBeforeTarget && (strongBuyWall || oppBuyFlow);
+                    const isMinorObstacle = wallBeforeTarget && !isStrongBlocker;
+
+                    setT('mdc-pb-m1', `Path: ${movedPts >= 0 ? '-' : '+'}${Math.abs(movedPts)} Pts | Rem 500: ${remTo500} Pts`);
+                    setT('mdc-pb-m2', `Path Floor: $${dnWall.toLocaleString()} (Tgt $${t500.toLocaleString()})`);
+
+                    if (isStrongBlocker) {
+                        setT('mdc-pb-m3', `🚨 STRONG TARGET BLOCKER (${dnWallBouncePct}% Bounce)`);
+                        if (pbCardEl) pbCardEl.className = "bg-rose-950/35 border-2 border-rose-500 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                        if (pbBadgeEl) {
+                            pbBadgeEl.innerText = '🚨 STRONG TARGET BLOCKER DETECTED (இலக்குத் தடை பலம்)';
+                            pbBadgeEl.className = "text-[10px] font-mono font-black bg-rose-500/25 text-rose-300 px-2.5 py-0.5 rounded border border-rose-400/60";
+                        }
+                        if (pbSevEl) pbSevEl.innerText = 'Severity: HIGH (Blocks Target)';
+                        if (pbVerdictEl) {
+                            pbVerdictEl.innerText = `🚨 எச்சரிக்கை: $${t500.toLocaleString()} இலக்கை அடைய விடாமல் $${dnWall.toLocaleString()} பகுதியில் பலமான ஆதரவுத் தடை உருவாகியுள்ளது!`;
+                            pbVerdictEl.className = "text-xs sm:text-sm font-black text-rose-400";
+                        }
+                        if (pbDescEl) {
+                            pbDescEl.innerText = `கீழ்நோக்கிய லாக் இருந்தபோதிலும், இலக்குக்கு முன்பே $${dnWall.toLocaleString()} சுவரில் வாங்கும்/எதிர் அழுத்தம் (Bid ${fmtUsdCompact(bid25)} vs Ask ${fmtUsdCompact(ask25)}, Flow +${fmtUsdCompact(netUsd)}) வலுப்பெற்றுள்ளது; இதை உடைக்காவிட்டால் இலக்கை எட்டுவதற்கு முன்பே மேலே திரும்ப வாய்ப்பு அதிகம்.`;
+                        }
+                    } else if (isMinorObstacle) {
+                        setT('mdc-pb-m3', `⚠️ Minor Friction (Break ${dnWallBreakPct}%)`);
+                        if (pbCardEl) pbCardEl.className = "bg-amber-950/25 border-2 border-amber-400/70 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                        if (pbBadgeEl) {
+                            pbBadgeEl.innerText = '⚠️ MID-PATH OBSTACLE (இடைப்பட்ட தடை)';
+                            pbBadgeEl.className = "text-[10px] font-mono font-black bg-amber-500/25 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/50";
+                        }
+                        if (pbSevEl) pbSevEl.innerText = 'Severity: MODERATE';
+                        if (pbVerdictEl) {
+                            pbVerdictEl.innerText = `பாதையில் $${dnWall.toLocaleString()} ஆதரவு உள்ளது — ஆனால் விற்பனை அழுத்தம் (${dnWallBreakPct}%) அதை உடைக்கும் நிலையில் உள்ளது`;
+                            pbVerdictEl.className = "text-xs sm:text-sm font-black text-amber-300";
+                        }
+                        if (pbDescEl) {
+                            pbDescEl.innerText = `$${anc.toLocaleString()}-லிருந்து $${t500.toLocaleString()} / $${t1000.toLocaleString()} இறங்கும் வழியில் $${dnWall.toLocaleString()} ஒரு இடைப்பட்ட தடையாக உள்ளது; விற்பனை வேகம் தொடர்ந்தால் இதைத் தாண்டி கீழே செல்லும்.`;
+                        }
+                    } else {
+                        setT('mdc-pb-m3', '✅ Path Clear to 500+ Target');
+                        if (pbCardEl) pbCardEl.className = "bg-emerald-950/20 border-2 border-emerald-500/50 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                        if (pbBadgeEl) {
+                            pbBadgeEl.innerText = '✅ CLEAR PATH TO TARGET (தடையற்ற பாதை)';
+                            pbBadgeEl.className = "text-[10px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-400/50";
+                        }
+                        if (pbSevEl) pbSevEl.innerText = 'Severity: NONE (Open)';
+                        if (pbVerdictEl) {
+                            pbVerdictEl.innerText = `$${anc.toLocaleString()}-லிருந்து $${t500.toLocaleString()} (${remTo500} Pts) → $${t1000.toLocaleString()} (${remTo1000} Pts) வரை பலமான தடுப்புச் சுவர் இல்லை`;
+                            pbVerdictEl.className = "text-xs sm:text-sm font-black text-emerald-300";
+                        }
+                        if (pbDescEl) {
+                            pbDescEl.innerText = `இலக்கை அடைய விடாமல் தடுக்கும் பலமான சுவர் எதுவும் பாதையில் உருவாகவில்லை; விற்பனை ஓட்டமும் +OI நிலையும் கீழ்நோக்கிய இலக்கை ஆதரிக்கின்றன.`;
+                        }
+                    }
+                } else {
+                    setT('mdc-pb-m1', 'Path: Unlocked (No Anchor)');
+                    setT('mdc-pb-m2', `Zones: ↓$${dnWall.toLocaleString()} ↔ ↑$${upWall.toLocaleString()}`);
+                    setT('mdc-pb-m3', 'Waiting for 500+ Pt Lock');
+                    if (pbCardEl) pbCardEl.className = "bg-gray-950/95 border-2 border-indigo-400/50 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                    if (pbBadgeEl) {
+                        pbBadgeEl.innerText = 'Path & Target Blocker Scan: Standby (Lock ஆகவில்லை)';
+                        pbBadgeEl.className = "text-[10px] font-mono font-black bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded border border-indigo-400/40";
+                    }
+                    if (pbSevEl) pbSevEl.innerText = 'Obstacle Status: Standby';
+                    if (pbVerdictEl) {
+                        pbVerdictEl.innerText = 'திசை லாக் செய்யப்பட்டவுடன், இலக்கு வரை செல்லும் பாதையில் உருவாகும் தடைகளும் பலமான தடுப்புச் சுவர்களும் இங்கே காட்டப்படும்';
+                        pbVerdictEl.className = "text-xs sm:text-sm font-black text-gray-200";
+                    }
+                    if (pbDescEl) {
+                        pbDescEl.innerText = 'லாக் செய்த பிறகு மார்க்கெட் இலக்கை நோக்கிச் செல்லும்போது எதிர் திசை ஆர்டர்கள் அல்லது பலமான தடை வந்தால் உடனடியாக இங்கு எச்சரிக்கை வரும்.';
+                    }
+                }
+
+                // True Move & Path Clearance Scanner
                 const px30 = (tfSummary && tfSummary['30m'] && typeof tfSummary['30m'].priceDelta === 'number') ? tfSummary['30m'].priceDelta : 0;
                 const px1h = (tfSummary && tfSummary['1h'] && typeof tfSummary['1h'].priceDelta === 'number') ? tfSummary['1h'].priceDelta : 0;
                 const px4h = (tfSummary && tfSummary['4h'] && typeof tfSummary['4h'].priceDelta === 'number') ? tfSummary['4h'].priceDelta : 0;
@@ -5931,18 +6130,13 @@
                 const candleDownStreak = (px30 <= -120 && px1h <= -250) || (px1h <= -350 && px4h <= -400);
                 const candleUpStreak = (px30 >= 120 && px1h >= 250) || (px1h >= 350 && px4h >= 400);
 
-                // 1. Live +OI Fresh Order Fuel Check (புதிய ஆர்டர் எரிபொருள் உள்ளதா அல்லது வெறும் Closing-ஆ?)
                 const combinedOiFuel = (stOi * 0.5) + (oi30 * 0.3) + (oi1h * 0.2);
                 const hasFreshUpFuel = combinedOiFuel > 15 && netUsd >= 0;
                 const hasFreshDownFuel = combinedOiFuel > 15 && netUsd < 0;
 
-                // 2. Liquidity Path Clearance Check (செல்லும் பாதையில் தடை தூரம் & பண அழுத்தம்)
-                const upWallDist = Math.max(50, Math.round(upWall - currentPrice));
-                const dnWallDist = Math.max(50, Math.round(currentPrice - dnWall));
-                const upPathClear = upWallDist >= 300 && (bid25 >= ask25 * 0.92 || buyP >= 53);
-                const dnPathClear = dnWallDist >= 300 && (ask25 >= bid25 * 0.92 || sellP >= 53);
+                const upPathClear = upWallDist >= 500 || upWallBreakPct >= 58;
+                const dnPathClear = dnWallDist >= 500 || dnWallBreakPct >= 58;
 
-                // Deep directional score combining Real Money ($), ±2.5k Order Book, and OI Shift
                 const oiShiftNorm = Math.max(-100, Math.min(100, (stOi / 60) * 100));
                 const oiShiftUpPct = Math.round((oiShiftNorm + 100) / 2);
                 const deepUpPct = Math.max(10, Math.min(90, Math.round(
