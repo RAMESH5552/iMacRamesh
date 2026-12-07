@@ -5999,7 +5999,7 @@
                     oiBull, stBull, pcrNum, maxPainPrice, optBullSignal,
                     posLong, mmBullSignal, bid25, ask25, bookUpShare,
                     peakUpLiqPrice, peakDnLiqPrice, peakUpLiqUsd, peakDnLiqUsd,
-                    tf1h
+                    tf1h, tf4h
                 } = t;
 
                 // Track Dwell / Stagnant / Choppy Range around current price level
@@ -6164,8 +6164,9 @@
                 const dnWallBreakPct = Math.max(18, Math.min(84, Math.round(dnBreakScore)));
                 const dnWallBouncePct = 100 - dnWallBreakPct;
 
-                const has500PtUpPath = (upWallDist >= 500) || (upWallBreakPct >= 56);
-                const has500PtDnPath = (dnWallDist >= 500) || (dnWallBreakPct >= 56);
+                // LAYER 1: >= 480-Pt Clear Runway Gate (prevents locking into a wall 150–350 pts away)
+                const has500PtUpRunway = (upWallDist >= 480) || (upWallBreakPct >= 64);
+                const has500PtDnRunway = (dnWallDist >= 480) || (dnWallBreakPct >= 64);
 
                 // Check Active Lock Lifecycle (Preserved intact: 140-Pt Anti-Trap + Momentum Collapse Auto-Unlock)
                 if (mdcState.lockedSide === 'UP') {
@@ -6196,23 +6197,31 @@
                     }
                 }
 
-                // Stricter Closing Cascade Threshold
+                // LAYER 2: Trapped Position Squeeze Fuel (Heavy -OI Closing Cascade >= 180 BTC & >= 62%)
                 const strongShortCascade = pcc.isShortClosingCascade && pcc.oiDropMag >= 180 && pcc.pccUpPct >= 62;
                 const strongLongCascade = pcc.isLongClosingCascade && pcc.oiDropMag >= 180 && pcc.pccDnPct >= 62;
 
-                const hasUpTeamFuel = isFreshBuyFuel || strongShortCascade;
-                const hasDnTeamFuel = isFreshSellFuel || strongLongCascade;
+                // LAYER 3: Capital Velocity & Sustained Money Flow Check
+                const hasSustainedUpCapital = (buyP >= 54 && netUsd >= 60000);
+                const hasSustainedDnCapital = (sellP >= 54 && netUsd <= -60000);
 
-                // Dual-Side Range / Stagnant Full-Factor Gate:
-                // When standing still or oscillating in a narrow band (isNarrowChoppyRange or inPostUnlockCooldown),
-                // require ALL factors (5/6 votes, >= 65% score, and range boundary breakout) before locking!
+                // LAYER 4: Post-Run Exhaustion / Re-Accumulation Filter
+                // If market already moved >= 850 pts in 4h, require fresh +OI buildup (not just profit-taking -OI) to lock
+                const px4hDelta = (tf4h && typeof tf4h.priceDelta === 'number') ? tf4h.priceDelta : 0;
+                const upRunExhausted = px4hDelta >= 850;
+                const dnRunExhausted = px4hDelta <= -850;
+
+                const hasUpTeamFuel = upRunExhausted ? isFreshBuyFuel : (isFreshBuyFuel || strongShortCascade);
+                const hasDnTeamFuel = dnRunExhausted ? isFreshSellFuel : (isFreshSellFuel || strongLongCascade);
+
+                // Dual-Side Range / Stagnant Full-Factor Gate
                 const reqVotes = (isNarrowChoppyRange || inPostUnlockCooldown) ? 5 : 4;
-                const reqScore = (isNarrowChoppyRange || inPostUnlockCooldown) ? 65 : 62;
+                const reqScore = (isNarrowChoppyRange || inPostUnlockCooldown) ? 65 : 63;
                 const brokeRangeUp = !isNarrowChoppyRange || (currentPrice >= rangeHigh + 20) || (stPx >= 45 && netUsd >= 120000);
                 const brokeRangeDn = !isNarrowChoppyRange || (currentPrice <= rangeLow - 20) || (stPx <= -45 && netUsd <= -120000);
 
                 if (!mdcState.lockedSide && !hasDirectionConflict) {
-                    if (upVotes >= reqVotes && dnVotes === 0 && upPct >= reqScore && hasUpTeamFuel && has500PtUpPath && stPx >= 15 && brokeRangeUp) {
+                    if (upVotes >= reqVotes && dnVotes === 0 && upPct >= reqScore && hasUpTeamFuel && hasSustainedUpCapital && has500PtUpRunway && stPx >= 18 && brokeRangeUp) {
                         const anc = Math.round(currentPrice);
                         mdcState.lockedSide = 'UP';
                         mdcState.lockDriverType = (isFreshBuyFuel && strongShortCascade) ? 'DUAL UP POWER (+OI & Short Close)' : (isFreshBuyFuel ? 'FRESH BUYERS (+OI)' : 'STRONG SHORT CASCADE (-OI)');
@@ -6222,7 +6231,7 @@
                         mdcState.slPrice = anc - 140;
                         mdcState.lockedAtMs = nowMs;
                         mdcState.maxFavorablePts = 0;
-                    } else if (dnVotes >= reqVotes && upVotes === 0 && dnPct >= reqScore && hasDnTeamFuel && has500PtDnPath && stPx <= -15 && brokeRangeDn) {
+                    } else if (dnVotes >= reqVotes && upVotes === 0 && dnPct >= reqScore && hasDnTeamFuel && hasSustainedDnCapital && has500PtDnRunway && stPx <= -18 && brokeRangeDn) {
                         const anc = Math.round(currentPrice);
                         mdcState.lockedSide = 'DOWN';
                         mdcState.lockDriverType = (isFreshSellFuel && strongLongCascade) ? 'DUAL DOWN POWER (+OI & Long Close)' : (isFreshSellFuel ? 'FRESH SELLERS (+OI)' : 'STRONG LONG CASCADE (-OI)');
@@ -6247,7 +6256,7 @@
                 setT('mdc-p2-val', `↑$${upWall.toLocaleString()} (${fmtUsdCompact(peakUpLiqUsd)}) | ↓$${dnWall.toLocaleString()} (${fmtUsdCompact(peakDnLiqUsd)})`);
                 setT('mdc-p2-sub', `மேல் லிக்விடிட்டி +${upWallDist} Pts | கீழ் லிக்விடிட்டி -${dnWallDist} Pts • PCR ${pcrNum.toFixed(2)}`);
                 setT('mdc-p4-val', `UP ${upVotes}/6 | DN ${dnVotes}/6 (Req ${reqVotes}/6)`);
-                setT('mdc-p4-sub', `Candle ${liveCandleUpPct}% | Flow ${liveFlowUpPct}% | OI ${liveOiUpPct}%`);
+                setT('mdc-p4-sub', `Runway ↑+${upWallDist}/↓-${dnWallDist} Pts • Flow ${fmtUsdCompact(netUsd)}`);
 
                 setT('mdc-up-pct-txt', `🟢 மேல்நோக்கி (+500–1,000+ Pts): ${upPct}%`);
                 setT('mdc-dn-pct-txt', `🔴 கீழ்நோக்கி (-500–1,000+ Pts): ${dnPct}%`);
@@ -6271,7 +6280,7 @@
                         badgeEl.innerText = `🔒 LOCKED UPWARD (${upPct}%) • ${mdcState.lockDriverType}`;
                         badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60";
                     }
-                    if (stateTagEl) stateTagEl.innerText = `Team UP Locked: ${mdcState.lockDriverType} | ${upVotes}/6 Aligned`;
+                    if (stateTagEl) stateTagEl.innerText = `500+ Runway Confirmed (${upWallDist} Pts): ${mdcState.lockDriverType} | ${upVotes}/6 Aligned`;
                     setT('mdc-anchor-pill', `Anchor: $${anc.toLocaleString()} (${movedPts >= 0 ? '+' : ''}${movedPts} Pts)`);
                     setT('mdc-conf-pill', `Conviction: ${upPct}%`);
                     setT('mdc-sl-txt', `500: $${t500.toLocaleString()} | 1K+: $${t1000.toLocaleString()}+ | SL < $${mdcState.slPrice.toLocaleString()}`);
@@ -6281,7 +6290,7 @@
                         verdictEl.className = "text-base sm:text-xl font-black text-emerald-400 tracking-wide";
                     }
                     if (descEl) {
-                        descEl.innerText = `மேல்நோக்கி அணி ஒருங்கிணைப்பு (${mdcState.lockDriverType}): ${upVotes}/6 இன்ஜின்கள் (${upPct}%) மேல்நோக்கிய நகர்வை உறுதி செய்கின்றன. கீழ் ஆதரவு $${dnWall.toLocaleString()} (${fmtUsdCompact(peakDnLiqUsd)}) பலமாக இருப்பதால் $${t500.toLocaleString()} (மீதம் ${rem500} Pts) → $${t1000.toLocaleString()}+ (மீதம் ${rem1000} Pts) நோக்கி செல்ல வாய்ப்பு அதிகம்.`;
+                        descEl.innerText = `500+ புள்ளிப் பாதை & எரிபொருள் உறுதி (${mdcState.lockDriverType}): ${upVotes}/6 இன்ஜின்கள் (${upPct}%) மேல்நோக்கிய நகர்வை உறுதி செய்கின்றன. கீழ் ஆதரவு $${dnWall.toLocaleString()} (${fmtUsdCompact(peakDnLiqUsd)}) பலமாக இருப்பதால் $${t500.toLocaleString()} (மீதம் ${rem500} Pts) → $${t1000.toLocaleString()}+ (மீதம் ${rem1000} Pts) நோக்கி செல்ல வாய்ப்பு அதிகம்.`;
                     }
                     setT('mdc-p3-val', `500: $${t500.toLocaleString()} | 1K+: $${t1000.toLocaleString()}+`);
                     setT('mdc-p3-prob-line', `உடைத்து மேல்: ${upWallBreakPct}% | முட்டித் திரும்ப: ${upWallBouncePct}%`);
@@ -6303,7 +6312,7 @@
                         badgeEl.innerText = `🔒 LOCKED DOWNWARD (${dnPct}%) • ${mdcState.lockDriverType}`;
                         badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
                     }
-                    if (stateTagEl) stateTagEl.innerText = `Team DOWN Locked: ${mdcState.lockDriverType} | ${dnVotes}/6 Aligned`;
+                    if (stateTagEl) stateTagEl.innerText = `500+ Runway Confirmed (${dnWallDist} Pts): ${mdcState.lockDriverType} | ${dnVotes}/6 Aligned`;
                     setT('mdc-anchor-pill', `Anchor: $${anc.toLocaleString()} (${movedPts >= 0 ? '-' : '+'}${Math.abs(movedPts)} Pts)`);
                     setT('mdc-conf-pill', `Conviction: ${dnPct}%`);
                     setT('mdc-sl-txt', `500: $${t500.toLocaleString()} | 1K+: $${t1000.toLocaleString()}- | SL > $${mdcState.slPrice.toLocaleString()}`);
@@ -6313,7 +6322,7 @@
                         verdictEl.className = "text-base sm:text-xl font-black text-rose-400 tracking-wide";
                     }
                     if (descEl) {
-                        descEl.innerText = `கீழ்நோக்கி அணி ஒருங்கிணைப்பு (${mdcState.lockDriverType}): ${dnVotes}/6 இன்ஜின்கள் (${dnPct}%) கீழ்நோக்கிய அழுத்தத்தை உறுதி செய்கின்றன. மேல் தடை $${upWall.toLocaleString()} (${fmtUsdCompact(peakUpLiqUsd)}) அழுத்தத்தால் $${t500.toLocaleString()} (மீதம் ${rem500} Pts) → $${t1000.toLocaleString()}- (மீதம் ${rem1000} Pts) நோக்கி இறங்க வாய்ப்பு அதிகம்.`;
+                        descEl.innerText = `500+ புள்ளிப் பாதை & எரிபொருள் உறுதி (${mdcState.lockDriverType}): ${dnVotes}/6 இன்ஜின்கள் (${dnPct}%) கீழ்நோக்கிய அழுத்தத்தை உறுதி செய்கின்றன. மேல் தடை $${upWall.toLocaleString()} (${fmtUsdCompact(peakUpLiqUsd)}) அழுத்தத்தால் $${t500.toLocaleString()} (மீதம் ${rem500} Pts) → $${t1000.toLocaleString()}- (மீதம் ${rem1000} Pts) நோக்கி இறங்க வாய்ப்பு அதிகம்.`;
                     }
                     setT('mdc-p3-val', `500: $${t500.toLocaleString()} | 1K+: $${t1000.toLocaleString()}-`);
                     setT('mdc-p3-prob-line', `உடைத்து கீழ்: ${dnWallBreakPct}% | முட்டித் திரும்ப: ${dnWallBouncePct}%`);
@@ -6323,12 +6332,16 @@
                     const activeBnc = 100 - activeBrk;
                     setW('mdc-p3-brk-bar', activeBrk);
                     setW('mdc-p3-bnc-bar', activeBnc);
-                    if (p3BadgeEl) p3BadgeEl.innerText = isNarrowChoppyRange ? `Range Box (${recentSpanPts} Pts)` : `500–1K+ Scan`;
+                    if (p3BadgeEl) p3BadgeEl.innerText = isNarrowChoppyRange ? `Range Box (${recentSpanPts} Pts)` : `500+ Runway Scan`;
 
                     let blockReasons = [];
-                    if (isNarrowChoppyRange) blockReasons.push(`⏸️ குறுகிய எல்லை (${recentSpanPts} Pts: $${Math.round(rangeLow).toLocaleString()}–$${Math.round(rangeHigh).toLocaleString()})`);
+                    if (isNarrowChoppyRange) blockReasons.push(`⏸️ குறுகிய எல்லை (${recentSpanPts} Pts)`);
                     if (inPostUnlockCooldown) blockReasons.push('⏳ Anti-Flip Cooldown');
-                    if (hasDirectionConflict) blockReasons.push('⚠️ Conflict: +OI vs -OI Closing opposing');
+                    if (hasDirectionConflict) blockReasons.push('⚠️ Conflict: +OI vs -OI Closing');
+                    if (upPct >= dnPct && !has500PtUpRunway) blockReasons.push(`🚧 மேல் சுவர் அருகில் (+${upWallDist} Pts < 480)`);
+                    if (dnPct > upPct && !has500PtDnRunway) blockReasons.push(`🚧 கீழ் சுவர் அருகில் (-${dnWallDist} Pts < 480)`);
+                    if (upPct >= dnPct && upRunExhausted && !isFreshBuyFuel) blockReasons.push('🛑 +850 Pt ஓட்டத்திற்குப் பின் புதிய +OI தேவை');
+                    if (dnPct > upPct && dnRunExhausted && !isFreshSellFuel) blockReasons.push('🛑 -850 Pt சரிவுக்குப் பின் புதிய +OI தேவை');
                     if (Math.max(upVotes, dnVotes) < reqVotes || Math.min(upVotes, dnVotes) > 0) blockReasons.push(`Votes UP ${upVotes}/6 vs DN ${dnVotes}/6 (Req ${reqVotes}/6)`);
                     if (Math.max(upPct, dnPct) < reqScore) blockReasons.push(`Score ${Math.max(upPct, dnPct)}% (Req ≥${reqScore}%)`);
                     if (!hasUpTeamFuel && !hasDnTeamFuel) blockReasons.push('Waiting +OI or Heavy -OI fuel');
@@ -6340,30 +6353,28 @@
                     if (badgeEl) {
                         badgeEl.innerText = isNarrowChoppyRange
                             ? `🔍 DUAL-SIDE RANGE SCAN (${upPct}% UP / ${dnPct}% DN)`
-                            : `⏳ SCANNING LIVE MARKET (${upPct}% UP / ${dnPct}% DN)`;
+                            : `⏳ WAITING FOR 500+ PT RUNWAY & FUEL (${upPct}% UP / ${dnPct}% DN)`;
                         badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
                     }
-                    if (stateTagEl) stateTagEl.innerText = `Dual-Side Scan: ${blockReasons.join(' • ') || 'Evaluating...'}`;
+                    if (stateTagEl) stateTagEl.innerText = `500+ Pt Filter: ${blockReasons.join(' • ') || 'Evaluating...'}`;
                     setT('mdc-anchor-pill', isNarrowChoppyRange
                         ? `Range: $${Math.round(rangeLow).toLocaleString()}–$${Math.round(rangeHigh).toLocaleString()}`
-                        : `Live: $${Math.round(currentPrice).toLocaleString()} (Scanning)`);
+                        : `Live: $${Math.round(currentPrice).toLocaleString()} (500+ Scan)`);
                     setT('mdc-conf-pill', `UP ${upVotes}/6 vs DN ${dnVotes}/6`);
                     setT('mdc-sl-txt', `↑500: $${estUp500.toLocaleString()} | ↓500: $${estDn500.toLocaleString()}`);
 
                     if (verdictEl) {
                         verdictEl.innerText = isNarrowChoppyRange
-                            ? `🔍 ஒரே இடத்தில் / குறுகிய எல்லையில் (${recentSpanPts} Pts) இருபுற ஸ்கேன்: மேல் (${upPct}%) vs கீழ் (${dnPct}%) — அனைத்துக் காரணிகளும் இணையும் வரை காத்திருப்பு ⚖️`
-                            : `⏳ நடப்பு மார்க்கெட் சூழல்: மேல்நோக்கி (${upPct}%) vs கீழ்நோக்கி (${dnPct}%) — (${upPct >= dnPct ? 'மேல் திசை சாய்வு' : 'கீழ் திசை சாய்வு'}) ⚖️`;
+                            ? `🔍 ஒரே இடத்தில் / குறுகிய எல்லையில் (${recentSpanPts} Pts) இருபுற ஸ்கேன்: மேல் (${upPct}%) vs கீழ் (${dnPct}%) — 500+ புள்ளி காரணிகள் இணையும் வரை காத்திருப்பு ⚖️`
+                            : `⏳ குறைந்தபட்சம் 500+ புள்ளிப் பாதை & எரிபொருள் சரிபார்ப்பு: மேல் (${upPct}%) vs கீழ் (${dnPct}%) ⚖️`;
                         verdictEl.className = "text-base sm:text-xl font-black text-amber-300 tracking-wide";
                     }
                     if (descEl) {
-                        descEl.innerText = isNarrowChoppyRange
-                            ? `மார்க்கெட் ஒரே இடத்தில் நின்று மேலேயும் கீழேயும் அலைபாய்வதால் அவசர லாக் தடுக்கப்பட்டுள்ளது (${blockReasons.join(' | ')}). $${Math.round(rangeHigh).toLocaleString()} மேல் அல்லது $${Math.round(rangeLow).toLocaleString()} கீழ் உடைத்து அனைத்துக் காரணிகளும் (≥${reqVotes}/6 & ≥${reqScore}%) உறுதியானால் மட்டுமே லாக் ஆகும்.`
-                            : `கரண்ட் மார்க்கெட் கேண்டில் (${stPx >= 0 ? '+' : ''}${Math.round(stPx)} Pts), பண ஓட்டம் (${fmtUsdCompact(netUsd)}) மற்றும் OI வேகம் ஒப்பிடப்படுகின்றன (${blockReasons.join(' | ')}). ஒரு அணியின் பலம் ≥${reqScore}% மற்றும் 500+ புள்ளி பாதை உறுதியானவுடன் திசை லாக் ஆகும்.`;
+                        descEl.innerText = `100–200 புள்ளி பொய் நகர்வுகளைத் தடுக்க 4-அடுக்கு வடிகட்டி இயங்குகிறது (${blockReasons.join(' | ')}). குறைந்தபட்சம் 480+ புள்ளி தடையற்ற பாதை, தொடர்ச்சியான பண வரவு மற்றும் ≥${reqScore}% பலம் உறுதியானவுடன் மட்டுமே லாக் ஆகும்.`;
                     }
                     setT('mdc-p3-val', `↑$${estUp500.toLocaleString()} | ↓$${estDn500.toLocaleString()}`);
                     setT('mdc-p3-prob-line', `↑உடைக்க ${upWallBreakPct}%/திரும்ப ${upWallBouncePct}% | ↓உடைக்க ${dnWallBreakPct}%/திரும்ப ${dnWallBouncePct}%`);
-                    setT('mdc-p3-sub', `${p3DriverReason} — 500–1,000+ Pt இருபுற ஸ்கேன்`);
+                    setT('mdc-p3-sub', `${p3DriverReason} — 500+ Pt Runway ஸ்கேன்`);
                 }
 
                 // Mid-Path Obstacle & Strong Target Blocker Scanner (3-Tier Accurate Target Comparison)
