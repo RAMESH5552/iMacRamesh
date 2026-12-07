@@ -1252,55 +1252,21 @@
                         <span id="chart-ist-clock" class="text-[11px] font-mono font-black bg-indigo-950/90 text-cyan-300 px-2.5 py-1 rounded-lg border border-cyan-500/40">IST --:--:-- AM/PM</span>
                     </div>
                 </div>
-                <div id="chart-wrapper" class="w-full h-[500px] sm:h-[650px] rounded-2xl overflow-hidden border border-gray-800 bg-gray-950 relative">
-                    <div class="tradingview-widget-container" style="height:100%;width:100%">
-                        <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-                        <script type="text/javascript">
-                        (function enforceTradingViewDefaults() {
-                            try {
-                                // Clear stale TradingView localStorage flags that disable countdown or show volume/indicators
-                                Object.keys(localStorage).forEach(function(k) {
-                                    if (k && (k.toLowerCase().indexOf('tradingview') !== -1 || k.toLowerCase().indexOf('tvwidget') !== -1)) {
-                                        var v = localStorage.getItem(k);
-                                        if (v && (v.indexOf('"showCountdown":false') !== -1 || v.indexOf('"hideVolume":false') !== -1)) {
-                                            localStorage.removeItem(k);
-                                        }
-                                    }
-                                });
-                            } catch (e) {}
-                        })();
-                        </script>
-                        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
-                        {
-                            "width": "100%",
-                            "height": "100%",
-                            "symbol": "BINANCE:BTCUSDT.P",
-                            "interval": "15",
-                            "timezone": "Asia/Kolkata",
-                            "theme": "dark",
-                            "style": "1",
-                            "locale": "en",
-                            "enable_publishing": false,
-                            "hide_top_toolbar": false,
-                            "hide_legend": false,
-                            "hide_volume": true,
-                            "save_image": false,
-                            "details": false,
-                            "withdateranges": true,
-                            "hide_side_toolbar": false,
-                            "allow_symbol_change": true,
-                            "calendar": false,
-                            "studies": [],
-                            "overrides": {
-                                "scalesProperties.showCountdown": true,
-                                "scalesProperties.showSeriesLastValue": true,
-                                "mainSeriesProperties.showCountdown": true,
-                                "volumePaneSize": "tiny"
-                            },
-                            "support_host": "https://www.tradingview.com"
-                        }
-                        </script>
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
+                    <div class="flex items-center gap-1.5" id="fast-chart-tf-bar">
+                        <button type="button" onclick="switchFastPlainChartTf('1m')" id="fctf-1m" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-gray-900 text-gray-300 hover:text-white border border-gray-700 transition">1m</button>
+                        <button type="button" onclick="switchFastPlainChartTf('5m')" id="fctf-5m" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-gray-900 text-gray-300 hover:text-white border border-gray-700 transition">5m</button>
+                        <button type="button" onclick="switchFastPlainChartTf('15m')" id="fctf-15m" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-cyan-500 text-black border border-cyan-300 transition">15m</button>
+                        <button type="button" onclick="switchFastPlainChartTf('1h')" id="fctf-1h" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-gray-900 text-gray-300 hover:text-white border border-gray-700 transition">1h</button>
+                        <button type="button" onclick="switchFastPlainChartTf('4h')" id="fctf-4h" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-gray-900 text-gray-300 hover:text-white border border-gray-700 transition">4h</button>
                     </div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono font-black">
+                        <span id="fc-ws-badge" class="bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-400/50">⚡ Real-Time Tick Stream</span>
+                        <span id="fc-ohlc-readout" class="text-gray-300">O: -- H: -- L: -- C: --</span>
+                    </div>
+                </div>
+                <div id="chart-wrapper" class="w-full h-[460px] sm:h-[580px] rounded-2xl overflow-hidden border border-gray-800 bg-[#080b12] relative select-none">
+                    <canvas id="fast-plain-btc-canvas" class="w-full h-full block"></canvas>
                 </div>
             </div>
 
@@ -5834,12 +5800,10 @@
             const px30 = typeof t.tf30?.priceDelta === 'number' ? t.tf30.priceDelta : 0;
             const px1h = typeof t.tf1h?.priceDelta === 'number' ? t.tf1h.priceDelta : 0;
 
-            // Weighted Closing OI Delta (negative means existing positions are closing)
             const closingOiDelta = Math.min(t.stOi, (t.stOi * 0.50) + (oi30 * 0.30) + (oi1h * 0.20));
             const closingPxDelta = (t.stPx * 0.50) + (px30 * 0.30) + (px1h * 0.20);
             const oiDropMag = closingOiDelta < 0 ? Math.abs(closingOiDelta) : 0;
 
-            // Classify OI Drop Strength: Light vs Heavy
             let oiStrengthLabel = 'No Major Closing (+OI / Flat)';
             let isHeavyClosing = false;
             if (oiDropMag >= 220) {
@@ -5857,97 +5821,109 @@
             const upDist = Math.max(50, Math.round(upWall - currentPrice));
             const dnDist = Math.max(50, Math.round(currentPrice - dnWall));
 
-            // Short Closing Lift UP vs Long Closing Drop DOWN probability
+            // Combine Closing OI + Live Price Momentum + Flow so it clearly forecasts next destination
             let pccUpPct = 50;
             if (closingOiDelta < -15 && closingPxDelta >= 0) {
-                pccUpPct = Math.min(86, 56 + Math.round(oiDropMag / 18) + (t.netUsd > 0 ? 7 : 0));
+                pccUpPct = Math.min(86, 58 + Math.round(oiDropMag / 18) + (t.netUsd > 0 ? 7 : 0));
             } else if (closingOiDelta < -15 && closingPxDelta < 0) {
-                pccUpPct = Math.max(14, 44 - Math.round(oiDropMag / 18) - (t.netUsd < 0 ? 7 : 0));
+                pccUpPct = Math.max(14, 42 - Math.round(oiDropMag / 18) - (t.netUsd < 0 ? 7 : 0));
             } else {
-                pccUpPct = Math.max(25, Math.min(75, Math.round((t.buyP * 0.5) + (t.bookUpShare * 0.5))));
+                const liveTilt = Math.max(-18, Math.min(18, Math.round(t.stPx / 6)));
+                pccUpPct = Math.max(20, Math.min(80, Math.round((t.buyP * 0.45) + (t.bookUpShare * 0.25) + ((50 + liveTilt) * 0.30))));
             }
             const pccDnPct = 100 - pccUpPct;
 
             const isShortClosingCascade = isHeavyClosing && closingPxDelta >= 20 && (t.buyP >= 52 || t.netUsd >= 0);
             const isLongClosingCascade = isHeavyClosing && closingPxDelta <= -20 && (t.sellP >= 52 || t.netUsd <= 0);
 
-            // Post-Touch Predictions for Upper & Lower Magnets
             const upNextTarget = Math.round(upWall + 600);
             const dnNextTarget = Math.round(dnWall - 600);
-            const upTouchSqueeze = (pccUpPct >= 56 && t.bookUpShare >= 50);
-            const dnTouchLiq = (pccDnPct >= 56 && t.bookUpShare <= 50);
+            const upTouchSqueeze = (pccUpPct >= 56 && (t.stPx >= 15 || t.buyP >= 54));
+            const dnTouchLiq = (pccDnPct >= 56 && (t.stPx <= -15 || t.sellP >= 54));
 
             setT('pcc-oi-strength-tag', oiStrengthLabel);
-            setT('pcc-up-txt', `🟢 Short Closing மேல் தள்ளல்: ${pccUpPct}%`);
+            setT('pcc-up-txt', `🟢 மேல் செல்லும் வேகம் (Short Close / Lift): ${pccUpPct}%`);
             setT('pcc-mid-txt', `-OI Shift: ${closingOiDelta >= 0 ? '+' : ''}${Math.round(closingOiDelta)} BTC`);
-            setT('pcc-dn-txt', `🔴 Long Closing கீழ் தள்ளல்: ${pccDnPct}%`);
+            setT('pcc-dn-txt', `🔴 கீழ் இறங்கும் வேகம் (Long Close / Drop): ${pccDnPct}%`);
             setW('pcc-up-bar', pccUpPct);
             setW('pcc-dn-bar', pccDnPct);
 
             setT('pcc-up-dist', `+${upDist} Pts`);
             setT('pcc-up-price', `$${upWall.toLocaleString()}`);
             setT('pcc-up-money', `Pool: ${fmtUsdCompact(t.peakUpLiqUsd)}`);
-            setT('pcc-up-touch-tag', upTouchSqueeze ? `🚀 Short Squeeze → $${upNextTarget.toLocaleString()}` : `🛡️ Wall Rejection → $${Math.round(upWall - 500).toLocaleString()}`);
+            setT('pcc-up-touch-tag', upTouchSqueeze ? `🚀 உடைத்து மேல் → $${upNextTarget.toLocaleString()}` : `🛡️ சுவரில் முட்டி கீழே → $${Math.round(upWall - 500).toLocaleString()}`);
             setT('pcc-up-touch-desc', upTouchSqueeze
-                ? `$${upWall.toLocaleString()} எல்லையைத் தொட்டால் பழைய Short ஆர்டர்கள் வேகமாக க்ளோஸ் ஆகி $${upNextTarget.toLocaleString()} (+600 Pts) வரை மேலே இழுக்க வாய்ப்பு அதிகம்.`
+                ? `$${upWall.toLocaleString()} எல்லையைத் தொட்டால் பழைய Short ஆர்டர்கள் க்ளோஸ் ஆகி $${upNextTarget.toLocaleString()} (+600 Pts) வரை மேலே செல்ல வாய்ப்பு அதிகம்.`
                 : `$${upWall.toLocaleString()} சுவரில் விற்பனைப் பணம் பலமாக உள்ளதால் தொட்டவுடன் $${Math.round(upWall - 500).toLocaleString()} நோக்கி கீழே திரும்ப வாய்ப்புள்ளது.`);
 
             setT('pcc-dn-dist', `-${dnDist} Pts`);
             setT('pcc-dn-price', `$${dnWall.toLocaleString()}`);
             setT('pcc-dn-money', `Pool: ${fmtUsdCompact(t.peakDnLiqUsd)}`);
-            setT('pcc-dn-touch-tag', dnTouchLiq ? `📉 Long Liquidation → $${dnNextTarget.toLocaleString()}` : `⚡ Support Bounce → $${Math.round(dnWall + 500).toLocaleString()}`);
+            setT('pcc-dn-touch-tag', dnTouchLiq ? `📉 உடைத்து கீழ் → $${dnNextTarget.toLocaleString()}` : `⚡ ஆதரவில் முட்டி மேலே → $${Math.round(dnWall + 500).toLocaleString()}`);
             setT('pcc-dn-touch-desc', dnTouchLiq
-                ? `$${dnWall.toLocaleString()} எல்லையைத் தொட்டால் பழைய Long ஆர்டர்கள் வேகமாக க்ளோஸ் ஆகி $${dnNextTarget.toLocaleString()} (-600 Pts) வரை கீழே இறங்க வாய்ப்பு அதிகம்.`
+                ? `$${dnWall.toLocaleString()} எல்லையைத் தொட்டால் பழைய Long ஆர்டர்கள் க்ளோஸ் ஆகி $${dnNextTarget.toLocaleString()} (-600 Pts) வரை கீழே இறங்க வாய்ப்பு அதிகம்.`
                 : `$${dnWall.toLocaleString()} ஆதரவில் வாங்கும் பணம் பலமாக உள்ளதால் தொட்டவுடன் $${Math.round(dnWall + 500).toLocaleString()} நோக்கி மேலே திரும்ப வாய்ப்புள்ளது.`);
 
             const badgeEl = document.getElementById('pcc-status-badge');
             const verdictEl = document.getElementById('pcc-main-verdict');
             const descEl = document.getElementById('pcc-detail-desc');
 
-            if (isShortClosingCascade) {
-                const projSpan = Math.min(1000, Math.max(500, upDist));
+            // Clear Next-Destination Forecast in ALL states (Heavy Closing OR Regular Magnet Pull)
+            if (isShortClosingCascade || pccUpPct >= 56) {
+                const projSpan = Math.min(1000, Math.max(450, upDist));
+                const nextDest = Math.round(currentPrice + projSpan);
                 if (badgeEl) {
-                    badgeEl.innerText = `⚡ HEAVY SHORT CLOSING CASCADE (${pccUpPct}% UP)`;
+                    badgeEl.innerText = isShortClosingCascade
+                        ? `⚡ HEAVY SHORT CLOSING (${pccUpPct}% UP)`
+                        : `🚀 NEXT MOVE UP (${pccUpPct}% UP)`;
                     badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60";
                 }
-                setT('pcc-span-pill', `Projected: +${projSpan} Pts (→ $${Math.round(currentPrice + projSpan).toLocaleString()})`);
+                setT('pcc-span-pill', `அடுத்து: $${nextDest.toLocaleString()} (+${projSpan} Pts)`);
                 if (verdictEl) {
-                    verdictEl.innerText = `⚡ பலமான Short Closing (-${Math.round(oiDropMag)} BTC OI): $${upWall.toLocaleString()} (+${upDist} Pts) நோக்கி மேலே தள்ளும் வேகம் அதிகம் 🚀`;
+                    verdictEl.innerText = `🚀 அடுத்து எங்கே செல்லும்: மேல்நோக்கி $${upWall.toLocaleString()} (+${upDist} Pts) நோக்கிச் செல்ல வாய்ப்பு அதிகம் (${pccUpPct}%)`;
                     verdictEl.className = "text-sm sm:text-lg font-black text-emerald-400 tracking-wide";
                 }
                 if (descEl) {
-                    descEl.innerText = `பழைய Short பொசிஷன்கள் பெரிய அளவில் க்ளோஸ் ஆவதால் மேல்நோக்கிய அழுத்தம் வலுப்பெற்றுள்ளது; $${upWall.toLocaleString()} தொட்டால் மேலும் $${upNextTarget.toLocaleString()} வரை நீளும்.`;
+                    descEl.innerText = isShortClosingCascade
+                        ? `பலமான Short Closing (-${Math.round(oiDropMag)} BTC OI) மேல்நோக்கித் தள்ளுகிறது; $${upWall.toLocaleString()} எல்லையைத் தொட்டு உடைத்தால் அடுத்து $${upNextTarget.toLocaleString()} வரை நீளும்.`
+                        : `தற்போதைய வாங்கும் வேகம் & மேல் லிக்விடிட்டி ஈர்ப்பால் $${upWall.toLocaleString()} (+${upDist} Pts) நோக்கி நகர்கிறது; அங்கே சுவர் தடுத்தால் திரும்பும், உடைத்தால் $${upNextTarget.toLocaleString()} செல்லும்.`;
                 }
                 setT('pcc-m3', '3. Master Sync: Boosts UP Team 🟢');
-            } else if (isLongClosingCascade) {
-                const projSpan = Math.min(1000, Math.max(500, dnDist));
+            } else if (isLongClosingCascade || pccDnPct >= 56) {
+                const projSpan = Math.min(1000, Math.max(450, dnDist));
+                const nextDest = Math.round(currentPrice - projSpan);
                 if (badgeEl) {
-                    badgeEl.innerText = `⚠️ HEAVY LONG CLOSING CASCADE (${pccDnPct}% DN)`;
+                    badgeEl.innerText = isLongClosingCascade
+                        ? `⚠️ HEAVY LONG CLOSING (${pccDnPct}% DN)`
+                        : `📉 NEXT MOVE DOWN (${pccDnPct}% DN)`;
                     badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
                 }
-                setT('pcc-span-pill', `Projected: -${projSpan} Pts (→ $${Math.round(currentPrice - projSpan).toLocaleString()})`);
+                setT('pcc-span-pill', `அடுத்து: $${nextDest.toLocaleString()} (-${projSpan} Pts)`);
                 if (verdictEl) {
-                    verdictEl.innerText = `⚠️ பலமான Long Closing (-${Math.round(oiDropMag)} BTC OI): $${dnWall.toLocaleString()} (-${dnDist} Pts) நோக்கி கீழே தள்ளும் அழுத்தம் அதிகம் 📉`;
+                    verdictEl.innerText = `📉 அடுத்து எங்கே செல்லும்: கீழ்நோக்கி $${dnWall.toLocaleString()} (-${dnDist} Pts) நோக்கி இறங்க வாய்ப்பு அதிகம் (${pccDnPct}%)`;
                     verdictEl.className = "text-sm sm:text-lg font-black text-rose-400 tracking-wide";
                 }
                 if (descEl) {
-                    descEl.innerText = `பழைய Long பொசிஷன்கள் பெரிய அளவில் க்ளோஸ் ஆவதால் கீழ்நோக்கிய அழுத்தம் வலுப்பெற்றுள்ளது; $${dnWall.toLocaleString()} தொட்டால் மேலும் $${dnNextTarget.toLocaleString()} வரை இறங்கும்.`;
+                    descEl.innerText = isLongClosingCascade
+                        ? `பலமான Long Closing (-${Math.round(oiDropMag)} BTC OI) கீழ்நோக்கித் தள்ளுகிறது; $${dnWall.toLocaleString()} எல்லையைத் தொட்டு உடைத்தால் அடுத்து $${dnNextTarget.toLocaleString()} வரை இறங்கும்.`
+                        : `தற்போதைய விற்பனை அழுத்தம் & கீழ் லிக்விடிட்டி ஈர்ப்பால் $${dnWall.toLocaleString()} (-${dnDist} Pts) நோக்கி இறங்குகிறது; அங்கே ஆதரவு தடுத்தால் திரும்பும், உடைத்தால் $${dnNextTarget.toLocaleString()} செல்லும்.`;
                 }
                 setT('pcc-m3', '3. Master Sync: Boosts DOWN Team 🔴');
             } else {
-                const domWallPrice = t.peakUpLiqUsd >= t.peakDnLiqUsd ? upWall : dnWall;
-                const domWallDist = t.peakUpLiqUsd >= t.peakDnLiqUsd ? `+${upDist}` : `-${dnDist}`;
+                const closerSideUp = upDist <= dnDist;
+                const nextTestPrice = closerSideUp ? upWall : dnWall;
+                const nextTestDist = closerSideUp ? `+${upDist}` : `-${dnDist}`;
                 if (badgeEl) {
-                    badgeEl.innerText = `⚖️ CLOSING MONITOR (${pccUpPct}% UP / ${pccDnPct}% DN)`;
+                    badgeEl.innerText = `⚖️ RANGE MAGNET (${pccUpPct}% UP / ${pccDnPct}% DN)`;
                     badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-purple-500/20 text-purple-200 px-3 py-1 rounded-lg border border-purple-400/50";
                 }
-                setT('pcc-span-pill', `Magnet: $${domWallPrice.toLocaleString()} (${domWallDist} Pts)`);
+                setT('pcc-span-pill', `Next Test: $${nextTestPrice.toLocaleString()} (${nextTestDist} Pts)`);
                 if (verdictEl) {
-                    verdictEl.innerText = `இருபுற குவியல்: மேல் $${upWall.toLocaleString()} (${fmtUsdCompact(t.peakUpLiqUsd)}) vs கீழ் $${dnWall.toLocaleString()} (${fmtUsdCompact(t.peakDnLiqUsd)})`;
-                    verdictEl.className = "text-sm sm:text-lg font-black text-purple-200 tracking-wide";
+                    verdictEl.innerText = `⚖️ அடுத்து முதலில் $${nextTestPrice.toLocaleString()} (${nextTestDist} Pts) எல்லையைத் தொட்டுப் பரிசோதிக்க வாய்ப்பு அதிகம்`;
+                    verdictEl.className = "text-sm sm:text-lg font-black text-amber-300 tracking-wide";
                 }
                 if (descEl) {
-                    descEl.innerText = `தற்போது -OI க்ளோசிங் வேகம் மிதமாக உள்ளது (${oiStrengthLabel}); எந்த எல்லையை முதலில் தொடுகிறதோ அங்கிருந்து அடுத்த 500–600 புள்ளி நகர்வு தொடங்கும்.`;
+                    descEl.innerText = `மேல் குவியல் $${upWall.toLocaleString()} (+${upDist} Pts) vs கீழ் குவியல் $${dnWall.toLocaleString()} (-${dnDist} Pts): அருகில் உள்ள $${nextTestPrice.toLocaleString()} எல்லையைத் தொட்டபின் அங்கிருந்து 500–600 புள்ளி அடுத்த நகர்வு தொடங்கும்.`;
                 }
                 setT('pcc-m3', '3. Master Sync: Neutral / Standby');
             }
@@ -5963,6 +5939,7 @@
                 pccDnPct
             };
         }
+
 
         function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMoney) {
             try {
@@ -6307,7 +6284,7 @@
                     setT('mdc-p3-sub', `${p3DriverReason} — 500–1,000+ Pt ஸ்கேன்`);
                 }
 
-                // Mid-Path Obstacle & Strong Target Blocker Scanner
+                // Mid-Path Obstacle & Strong Target Blocker Scanner (3-Tier Accurate Target Comparison)
                 const pbCardEl = document.getElementById('mdc-path-blocker-card');
                 const pbBadgeEl = document.getElementById('mdc-pb-badge');
                 const pbSevEl = document.getElementById('mdc-pb-severity-pill');
@@ -6322,31 +6299,32 @@
                     const remTo500 = Math.max(0, Math.round(t500 - currentPrice));
                     const remTo1000 = Math.max(0, Math.round(t1000 - currentPrice));
 
-                    const wallBeforeTarget = upWall > currentPrice && upWall <= t1000;
+                    const blocksBefore500 = upWall > currentPrice && upWall < t500;
+                    const blocksBetween500And1000 = upWall >= t500 && upWall < t1000;
                     const strongSellWall = ask25 > bid25 * 1.18 || upWallBreakPct < 45;
                     const oppSellFlow = (sellP >= 55 && netUsd < -50000) || (stOi > 15 && stPx < -15);
-                    const isStrongBlocker = wallBeforeTarget && (strongSellWall || oppSellFlow);
-                    const isMinorObstacle = wallBeforeTarget && !isStrongBlocker;
+                    const hasStrongResistance = strongSellWall || oppSellFlow;
 
                     setT('mdc-pb-m1', `Path: ${movedPts >= 0 ? '+' : ''}${movedPts} Pts | Rem 500: ${remTo500} Pts`);
-                    setT('mdc-pb-m2', `Path Barrier: $${upWall.toLocaleString()} (Tgt $${t500.toLocaleString()})`);
 
-                    if (isStrongBlocker) {
-                        setT('mdc-pb-m3', `🚨 STRONG TARGET BLOCKER (${upWallBouncePct}% Turn)`);
+                    if (blocksBefore500 && hasStrongResistance) {
+                        setT('mdc-pb-m2', `Barrier: $${upWall.toLocaleString()} (Before 500 Tgt $${t500.toLocaleString()})`);
+                        setT('mdc-pb-m3', `🚨 BLOCKS 500 TARGET (${upWallBouncePct}% Turn)`);
                         if (pbCardEl) pbCardEl.className = "bg-rose-950/35 border-2 border-rose-500 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
                         if (pbBadgeEl) {
-                            pbBadgeEl.innerText = '🚨 STRONG TARGET BLOCKER DETECTED (இலக்குத் தடை பலம்)';
+                            pbBadgeEl.innerText = '🚨 STRONG 500-TARGET BLOCKER (500 இலக்குத் தடை)';
                             pbBadgeEl.className = "text-[10px] font-mono font-black bg-rose-500/25 text-rose-300 px-2.5 py-0.5 rounded border border-rose-400/60";
                         }
-                        if (pbSevEl) pbSevEl.innerText = 'Severity: HIGH (Blocks Target)';
+                        if (pbSevEl) pbSevEl.innerText = 'Severity: HIGH (Before 500 Tgt)';
                         if (pbVerdictEl) {
-                            pbVerdictEl.innerText = `🚨 எச்சரிக்கை: $${t500.toLocaleString()} இலக்கை அடைய விடாமல் $${upWall.toLocaleString()} பகுதியில் பலமான தடை உருவாகியுள்ளது!`;
+                            pbVerdictEl.innerText = `🚨 எச்சரிக்கை: 500 இலக்கான $${t500.toLocaleString()}-ஐ அடைய விடாமல் முன்பே $${upWall.toLocaleString()} பகுதியில் பலமான தடை உருவாகியுள்ளது!`;
                             pbVerdictEl.className = "text-xs sm:text-sm font-black text-rose-400";
                         }
                         if (pbDescEl) {
-                            pbDescEl.innerText = `மேல்நோக்கிய லாக் இருந்தபோதிலும், இலக்குக்கு முன்பே $${upWall.toLocaleString()} சுவரில் விற்பனை/எதிர் அழுத்தம் (Ask ${fmtUsdCompact(ask25)} vs Bid ${fmtUsdCompact(bid25)}, Flow ${fmtUsdCompact(netUsd)}) வலுப்பெற்றுள்ளது; இதை உடைக்காவிட்டால் இலக்கை எட்டுவதற்கு முன்பே திரும்ப வாய்ப்பு அதிகம்.`;
+                            pbDescEl.innerText = `500 இலக்குக்கு ($${t500.toLocaleString()}) முன்பே $${upWall.toLocaleString()} சுவரில் விற்பனை அழுத்தம் (Ask ${fmtUsdCompact(ask25)} vs Bid ${fmtUsdCompact(bid25)}) வலுப்பெற்றுள்ளது; இதை உடைக்காவிட்டால் முன்பே திரும்ப வாய்ப்பு அதிகம்.`;
                         }
-                    } else if (isMinorObstacle) {
+                    } else if (blocksBefore500) {
+                        setT('mdc-pb-m2', `Mid-Barrier: $${upWall.toLocaleString()} (Before $${t500.toLocaleString()})`);
                         setT('mdc-pb-m3', `⚠️ Minor Friction (Break ${upWallBreakPct}%)`);
                         if (pbCardEl) pbCardEl.className = "bg-amber-950/25 border-2 border-amber-400/70 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
                         if (pbBadgeEl) {
@@ -6355,17 +6333,36 @@
                         }
                         if (pbSevEl) pbSevEl.innerText = 'Severity: MODERATE';
                         if (pbVerdictEl) {
-                            pbVerdictEl.innerText = `பாதையில் $${upWall.toLocaleString()} தடை உள்ளது — ஆனால் வாங்கும் வலிமை (${upWallBreakPct}%) அதைக் கடக்கும் நிலையில் உள்ளது`;
+                            pbVerdictEl.innerText = `500 இலக்குக்கு ($${t500.toLocaleString()}) முன்பே $${upWall.toLocaleString()} தடை உள்ளது — ஆனால் வாங்கும் பலம் (${upWallBreakPct}%) கடக்கும் நிலையில் உள்ளது`;
                             pbVerdictEl.className = "text-xs sm:text-sm font-black text-amber-300";
                         }
                         if (pbDescEl) {
-                            pbDescEl.innerText = `$${anc.toLocaleString()}-லிருந்து $${t500.toLocaleString()} / $${t1000.toLocaleString()} செல்லும் வழியில் $${upWall.toLocaleString()} ஒரு இடைப்பட்ட தடையாக உள்ளது; புதிய பண வரவு தொடர்ந்தால் இதைத் தாண்டி முன்னேறும்.`;
+                            pbDescEl.innerText = `$${anc.toLocaleString()}-லிருந்து $${t500.toLocaleString()} செல்லும் வழியில் $${upWall.toLocaleString()} ஒரு இடைப்பட்ட தடையாக உள்ளது; புதிய பண வரவு தொடர்ந்தால் இதைத் தாண்டி முன்னேறும்.`;
+                        }
+                    } else if (blocksBetween500And1000) {
+                        setT('mdc-pb-m2', `500 Tgt $${t500.toLocaleString()} Clear • 1K Barrier $${upWall.toLocaleString()}`);
+                        setT('mdc-pb-m3', hasStrongResistance ? `⚠️ 1K Target Barrier (${upWallBouncePct}% Turn)` : `✅ 500 Clear • 1K Check (${upWallBreakPct}%)`);
+                        if (pbCardEl) pbCardEl.className = hasStrongResistance
+                            ? "bg-amber-950/30 border-2 border-amber-400 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs"
+                            : "bg-emerald-950/20 border-2 border-emerald-500/50 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                        if (pbBadgeEl) {
+                            pbBadgeEl.innerText = '✅ 500 TARGET CLEAR • ⚠️ 1,000 TARGET BARRIER AHEAD';
+                            pbBadgeEl.className = "text-[10px] font-mono font-black bg-amber-500/25 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/60";
+                        }
+                        if (pbSevEl) pbSevEl.innerText = '500 Tgt: OPEN | 1K Tgt: Barrier';
+                        if (pbVerdictEl) {
+                            pbVerdictEl.innerText = `✅ 500 இலக்கு ($${t500.toLocaleString()}) வரை தடையில்லை — ஆனால் 1,000 இலக்கு ($${t1000.toLocaleString()}) செல்லும் வழியில் $${upWall.toLocaleString()} சுவர் உள்ளது!`;
+                            pbVerdictEl.className = "text-xs sm:text-sm font-black text-amber-300";
+                        }
+                        if (pbDescEl) {
+                            pbDescEl.innerText = `முதல் இலக்கான $${t500.toLocaleString()} (மீதம் ${remTo500} Pts) வரை பாதை சுத்தமாக உள்ளது; அதைத் தாண்டி $${t1000.toLocaleString()} நோக்கிச் செல்லும்போது $${upWall.toLocaleString()} சுவரை உடைக்க வேண்டும்.`;
                         }
                     } else {
-                        setT('mdc-pb-m3', '✅ Path Clear to 500+ Target');
+                        setT('mdc-pb-m2', `Next Barrier: $${upWall.toLocaleString()} (Beyond 1K $${t1000.toLocaleString()})`);
+                        setT('mdc-pb-m3', '✅ Full Path Clear to 1,000+ Target');
                         if (pbCardEl) pbCardEl.className = "bg-emerald-950/20 border-2 border-emerald-500/50 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
                         if (pbBadgeEl) {
-                            pbBadgeEl.innerText = '✅ CLEAR PATH TO TARGET (தடையற்ற பாதை)';
+                            pbBadgeEl.innerText = '✅ CLEAR PATH TO 500–1,000+ TARGET (தடையற்ற பாதை)';
                             pbBadgeEl.className = "text-[10px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-400/50";
                         }
                         if (pbSevEl) pbSevEl.innerText = 'Severity: NONE (Open)';
@@ -6385,31 +6382,32 @@
                     const remTo500 = Math.max(0, Math.round(currentPrice - t500));
                     const remTo1000 = Math.max(0, Math.round(currentPrice - t1000));
 
-                    const wallBeforeTarget = dnWall < currentPrice && dnWall >= t1000;
+                    const blocksBefore500 = dnWall < currentPrice && dnWall > t500;
+                    const blocksBetween500And1000 = dnWall <= t500 && dnWall > t1000;
                     const strongBuyWall = bid25 > ask25 * 1.18 || dnWallBreakPct < 45;
                     const oppBuyFlow = (buyP >= 55 && netUsd > 50000) || (stOi > 15 && stPx > 15);
-                    const isStrongBlocker = wallBeforeTarget && (strongBuyWall || oppBuyFlow);
-                    const isMinorObstacle = wallBeforeTarget && !isStrongBlocker;
+                    const hasStrongSupport = strongBuyWall || oppBuyFlow;
 
                     setT('mdc-pb-m1', `Path: ${movedPts >= 0 ? '-' : '+'}${Math.abs(movedPts)} Pts | Rem 500: ${remTo500} Pts`);
-                    setT('mdc-pb-m2', `Path Floor: $${dnWall.toLocaleString()} (Tgt $${t500.toLocaleString()})`);
 
-                    if (isStrongBlocker) {
-                        setT('mdc-pb-m3', `🚨 STRONG TARGET BLOCKER (${dnWallBouncePct}% Bounce)`);
+                    if (blocksBefore500 && hasStrongSupport) {
+                        setT('mdc-pb-m2', `Floor: $${dnWall.toLocaleString()} (Before 500 Tgt $${t500.toLocaleString()})`);
+                        setT('mdc-pb-m3', `🚨 BLOCKS 500 TARGET (${dnWallBouncePct}% Bounce)`);
                         if (pbCardEl) pbCardEl.className = "bg-rose-950/35 border-2 border-rose-500 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
                         if (pbBadgeEl) {
-                            pbBadgeEl.innerText = '🚨 STRONG TARGET BLOCKER DETECTED (இலக்குத் தடை பலம்)';
+                            pbBadgeEl.innerText = '🚨 STRONG 500-TARGET BLOCKER (500 இலக்குத் தடை)';
                             pbBadgeEl.className = "text-[10px] font-mono font-black bg-rose-500/25 text-rose-300 px-2.5 py-0.5 rounded border border-rose-400/60";
                         }
-                        if (pbSevEl) pbSevEl.innerText = 'Severity: HIGH (Blocks Target)';
+                        if (pbSevEl) pbSevEl.innerText = 'Severity: HIGH (Before 500 Tgt)';
                         if (pbVerdictEl) {
-                            pbVerdictEl.innerText = `🚨 எச்சரிக்கை: $${t500.toLocaleString()} இலக்கை அடைய விடாமல் $${dnWall.toLocaleString()} பகுதியில் பலமான ஆதரவுத் தடை உருவாகியுள்ளது!`;
+                            pbVerdictEl.innerText = `🚨 எச்சரிக்கை: 500 இலக்கான $${t500.toLocaleString()}-ஐ அடைய விடாமல் முன்பே $${dnWall.toLocaleString()} பகுதியில் பலமான ஆதரவுத் தடை உருவாகியுள்ளது!`;
                             pbVerdictEl.className = "text-xs sm:text-sm font-black text-rose-400";
                         }
                         if (pbDescEl) {
-                            pbDescEl.innerText = `கீழ்நோக்கிய லாக் இருந்தபோதிலும், இலக்குக்கு முன்பே $${dnWall.toLocaleString()} சுவரில் வாங்கும்/எதிர் அழுத்தம் (Bid ${fmtUsdCompact(bid25)} vs Ask ${fmtUsdCompact(ask25)}, Flow ${fmtUsdCompact(netUsd)}) வலுப்பெற்றுள்ளது; இதை உடைக்காவிட்டால் இலக்கை எட்டுவதற்கு முன்பே மேலே திரும்ப வாய்ப்பு அதிகம்.`;
+                            pbDescEl.innerText = `500 இலக்குக்கு ($${t500.toLocaleString()}) முன்பே $${dnWall.toLocaleString()} சுவரில் வாங்கும் அழுத்தம் (Bid ${fmtUsdCompact(bid25)} vs Ask ${fmtUsdCompact(ask25)}) வலுப்பெற்றுள்ளது; இதை உடைக்காவிட்டால் முன்பே மேலே திரும்ப வாய்ப்பு அதிகம்.`;
                         }
-                    } else if (isMinorObstacle) {
+                    } else if (blocksBefore500) {
+                        setT('mdc-pb-m2', `Mid-Floor: $${dnWall.toLocaleString()} (Before $${t500.toLocaleString()})`);
                         setT('mdc-pb-m3', `⚠️ Minor Friction (Break ${dnWallBreakPct}%)`);
                         if (pbCardEl) pbCardEl.className = "bg-amber-950/25 border-2 border-amber-400/70 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
                         if (pbBadgeEl) {
@@ -6418,17 +6416,36 @@
                         }
                         if (pbSevEl) pbSevEl.innerText = 'Severity: MODERATE';
                         if (pbVerdictEl) {
-                            pbVerdictEl.innerText = `பாதையில் $${dnWall.toLocaleString()} ஆதரவு உள்ளது — ஆனால் விற்பனை அழுத்தம் (${dnWallBreakPct}%) அதை உடைக்கும் நிலையில் உள்ளது`;
+                            pbVerdictEl.innerText = `500 இலக்குக்கு ($${t500.toLocaleString()}) முன்பே $${dnWall.toLocaleString()} ஆதரவு உள்ளது — ஆனால் விற்பனை பலம் (${dnWallBreakPct}%) உடைக்கும் நிலையில் உள்ளது`;
                             pbVerdictEl.className = "text-xs sm:text-sm font-black text-amber-300";
                         }
                         if (pbDescEl) {
-                            pbDescEl.innerText = `$${anc.toLocaleString()}-லிருந்து $${t500.toLocaleString()} / $${t1000.toLocaleString()} இறங்கும் வழியில் $${dnWall.toLocaleString()} ஒரு இடைப்பட்ட தடையாக உள்ளது; விற்பனை வேகம் தொடர்ந்தால் இதைத் தாண்டி கீழே செல்லும்.`;
+                            pbDescEl.innerText = `$${anc.toLocaleString()}-லிருந்து $${t500.toLocaleString()} இறங்கும் வழியில் $${dnWall.toLocaleString()} ஒரு இடைப்பட்ட தடையாக உள்ளது; விற்பனை வேகம் தொடர்ந்தால் இதைத் தாண்டி கீழே செல்லும்.`;
+                        }
+                    } else if (blocksBetween500And1000) {
+                        setT('mdc-pb-m2', `500 Tgt $${t500.toLocaleString()} Clear • 1K Floor $${dnWall.toLocaleString()}`);
+                        setT('mdc-pb-m3', hasStrongSupport ? `⚠️ 1K Target Floor (${dnWallBouncePct}% Bounce)` : `✅ 500 Clear • 1K Check (${dnWallBreakPct}%)`);
+                        if (pbCardEl) pbCardEl.className = hasStrongSupport
+                            ? "bg-amber-950/30 border-2 border-amber-400 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs"
+                            : "bg-emerald-950/20 border-2 border-emerald-500/50 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                        if (pbBadgeEl) {
+                            pbBadgeEl.innerText = '✅ 500 TARGET CLEAR • ⚠️ 1,000 TARGET FLOOR AHEAD';
+                            pbBadgeEl.className = "text-[10px] font-mono font-black bg-amber-500/25 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/60";
+                        }
+                        if (pbSevEl) pbSevEl.innerText = '500 Tgt: OPEN | 1K Tgt: Floor';
+                        if (pbVerdictEl) {
+                            pbVerdictEl.innerText = `✅ 500 இலக்கு ($${t500.toLocaleString()}) வரை தடையில்லை — ஆனால் 1,000 இலக்கு ($${t1000.toLocaleString()}) இறங்கும் வழியில் $${dnWall.toLocaleString()} ஆதரவுச் சுவர் உள்ளது!`;
+                            pbVerdictEl.className = "text-xs sm:text-sm font-black text-amber-300";
+                        }
+                        if (pbDescEl) {
+                            pbDescEl.innerText = `முதல் இலக்கான $${t500.toLocaleString()} (மீதம் ${remTo500} Pts) வரை பாதை சுத்தமாக உள்ளது; அதைத் தாண்டி $${t1000.toLocaleString()} நோக்கி இறங்கும்போது $${dnWall.toLocaleString()} சுவரை உடைக்க வேண்டும்.`;
                         }
                     } else {
-                        setT('mdc-pb-m3', '✅ Path Clear to 500+ Target');
+                        setT('mdc-pb-m2', `Next Floor: $${dnWall.toLocaleString()} (Beyond 1K $${t1000.toLocaleString()})`);
+                        setT('mdc-pb-m3', '✅ Full Path Clear to 1,000+ Target');
                         if (pbCardEl) pbCardEl.className = "bg-emerald-950/20 border-2 border-emerald-500/50 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
                         if (pbBadgeEl) {
-                            pbBadgeEl.innerText = '✅ CLEAR PATH TO TARGET (தடையற்ற பாதை)';
+                            pbBadgeEl.innerText = '✅ CLEAR PATH TO 500–1,000+ TARGET (தடையற்ற பாதை)';
                             pbBadgeEl.className = "text-[10px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-400/50";
                         }
                         if (pbSevEl) pbSevEl.innerText = 'Severity: NONE (Open)';
@@ -10892,5 +10909,318 @@ if ('serviceWorker' in navigator) {
     });
 }
 </script>
+
+    <script>
+    // =========================================================================
+    // ULTRA-FAST REAL-TIME PLAIN CANDLESTICK CHART (BINANCE WEBSOCKET TICK-BY-TICK)
+    // Zero 5-Second Delay • Plain Dark Chart • No Volume • Live Price Line
+    // =========================================================================
+    (function initFastPlainRealtimeChart() {
+        let fastChartTf = '15m';
+        let fastCandles = [];
+        let klineWs = null;
+        let tradeWs = null;
+        let liveTickPrice = 0;
+        let hoverIdx = -1;
+        let rafScheduled = false;
+
+        function scheduleChartDraw() {
+            if (rafScheduled) return;
+            rafScheduled = true;
+            requestAnimationFrame(() => {
+                rafScheduled = false;
+                drawFastPlainChart();
+            });
+        }
+
+        window.switchFastPlainChartTf = function(tf) {
+            fastChartTf = tf;
+            ['1m', '5m', '15m', '1h', '4h'].forEach(t => {
+                const b = document.getElementById('fctf-' + t);
+                if (b) {
+                    b.className = (t === tf)
+                        ? 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-cyan-500 text-black border border-cyan-300 transition'
+                        : 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-gray-900 text-gray-300 hover:text-white border border-gray-700 transition';
+                }
+            });
+            loadFastChartHistoryAndStream();
+        };
+
+        async function loadFastChartHistoryAndStream() {
+            try {
+                const res = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=${fastChartTf}&limit=110`, { cache: 'no-store' });
+                if (res.ok) {
+                    const raw = await res.json();
+                    if (Array.isArray(raw)) {
+                        fastCandles = raw.map(k => ({
+                            t: k[0],
+                            o: parseFloat(k[1]),
+                            h: parseFloat(k[2]),
+                            l: parseFloat(k[3]),
+                            c: parseFloat(k[4])
+                        }));
+                        if (fastCandles.length > 0) {
+                            liveTickPrice = fastCandles[fastCandles.length - 1].c;
+                        }
+                        scheduleChartDraw();
+                    }
+                }
+            } catch (e) {}
+
+            // Connect Direct Kline WebSocket for instant candle OHLC updates
+            if (klineWs) { try { klineWs.close(); } catch (e) {} }
+            try {
+                klineWs = new WebSocket(`wss://fstream.binance.com/ws/btcusdt@kline_${fastChartTf}`);
+                klineWs.onmessage = (ev) => {
+                    try {
+                        const msg = JSON.parse(ev.data);
+                        if (!msg || !msg.k) return;
+                        const k = msg.k;
+                        const bar = {
+                            t: k.t,
+                            o: parseFloat(k.o),
+                            h: parseFloat(k.h),
+                            l: parseFloat(k.l),
+                            c: parseFloat(k.c)
+                        };
+                        liveTickPrice = bar.c;
+                        if (fastCandles.length === 0) {
+                            fastCandles.push(bar);
+                        } else {
+                            const last = fastCandles[fastCandles.length - 1];
+                            if (last.t === bar.t) {
+                                fastCandles[fastCandles.length - 1] = bar;
+                            } else if (bar.t > last.t) {
+                                fastCandles.push(bar);
+                                if (fastCandles.length > 130) fastCandles.shift();
+                            }
+                        }
+                        scheduleChartDraw();
+                    } catch (e) {}
+                };
+            } catch (e) {}
+        }
+
+        function startDirectAggTradeStream() {
+            if (tradeWs) { try { tradeWs.close(); } catch (e) {} }
+            try {
+                tradeWs = new WebSocket('wss://fstream.binance.com/ws/btcusdt@aggTrade');
+                tradeWs.onopen = () => {
+                    const b = document.getElementById('fc-ws-badge');
+                    if (b) b.innerText = '⚡ Live Tick Stream (0ms Delay)';
+                };
+                tradeWs.onmessage = (ev) => {
+                    try {
+                        const d = JSON.parse(ev.data);
+                        const p = parseFloat(d.p);
+                        if (!isNaN(p) && p > 0) {
+                            liveTickPrice = p;
+                            window.lastGlobalPrice = p;
+
+                            // Update header giant live price & main live price immediately on every tick!
+                            const fmtP = '$' + p.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+                            const gp = document.getElementById('giant-live-price');
+                            if (gp) gp.innerText = fmtP;
+                            const bp = document.getElementById('btc-price');
+                            if (bp) bp.innerText = fmtP;
+
+                            if (fastCandles.length > 0) {
+                                const last = fastCandles[fastCandles.length - 1];
+                                last.c = p;
+                                if (p > last.h) last.h = p;
+                                if (p < last.l) last.l = p;
+                            }
+                            scheduleChartDraw();
+                        }
+                    } catch (e) {}
+                };
+                tradeWs.onclose = () => {
+                    setTimeout(startDirectAggTradeStream, 1500);
+                };
+            } catch (e) {}
+        }
+
+        function drawFastPlainChart() {
+            const canvas = document.getElementById('fast-plain-btc-canvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const w = Math.floor(rect.width * dpr);
+            const h = Math.floor(rect.height * dpr);
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const cw = rect.width;
+            const ch = rect.height;
+
+            // Plain clean dark background
+            ctx.fillStyle = '#080b12';
+            ctx.fillRect(0, 0, cw, ch);
+
+            if (fastCandles.length === 0) {
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = 'bold 13px monospace';
+                ctx.fillText('Connecting real-time BTCUSDT stream...', 20, 40);
+                ctx.restore();
+                return;
+            }
+
+            const rightPad = 76;
+            const bottomPad = 24;
+            const topPad = 14;
+            const plotW = Math.max(50, cw - rightPad);
+            const plotH = Math.max(50, ch - topPad - bottomPad);
+
+            const visibleCount = Math.min(fastCandles.length, Math.max(35, Math.floor(plotW / 9)));
+            const bars = fastCandles.slice(-visibleCount);
+
+            let minP = Infinity;
+            let maxP = -Infinity;
+            bars.forEach(b => {
+                if (b.l < minP) minP = b.l;
+                if (b.h > maxP) maxP = b.h;
+            });
+            if (liveTickPrice > 0) {
+                if (liveTickPrice < minP) minP = liveTickPrice;
+                if (liveTickPrice > maxP) maxP = liveTickPrice;
+            }
+            const span = Math.max(20, maxP - minP);
+            minP -= span * 0.06;
+            maxP += span * 0.06;
+            const fullSpan = maxP - minP;
+
+            const yOf = (price) => topPad + ((maxP - price) / fullSpan) * plotH;
+
+            // Subtle horizontal grid & right-axis price labels
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 10px monospace';
+            const gridRows = 6;
+            for (let i = 0; i <= gridRows; i++) {
+                const y = topPad + (plotH * i) / gridRows;
+                const val = maxP - (fullSpan * i) / gridRows;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(plotW, y);
+                ctx.stroke();
+                ctx.fillText(val.toFixed(1), plotW + 6, y + 3);
+            }
+
+            // Right axis divider
+            ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+            ctx.beginPath();
+            ctx.moveTo(plotW, 0);
+            ctx.lineTo(plotW, ch);
+            ctx.stroke();
+
+            // Draw Plain Candlesticks (NO Volume)
+            const stepX = plotW / bars.length;
+            const bodyW = Math.max(3, Math.min(11, stepX * 0.66));
+
+            bars.forEach((b, idx) => {
+                const cx = idx * stepX + stepX * 0.5;
+                const isUp = b.c >= b.o;
+                const color = isUp ? '#10b981' : '#f43f5e';
+
+                const yH = yOf(b.h);
+                const yL = yOf(b.l);
+                const yO = yOf(b.o);
+                const yC = yOf(b.c);
+
+                // Wick
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(cx, yH);
+                ctx.lineTo(cx, yL);
+                ctx.stroke();
+
+                // Body
+                const topY = Math.min(yO, yC);
+                const bodyH = Math.max(1.8, Math.abs(yC - yO));
+                ctx.fillStyle = color;
+                ctx.fillRect(cx - bodyW / 2, topY, bodyW, bodyH);
+            });
+
+            // Live Price Dotted Line & Highlighted Price Tag
+            const lastBar = bars[bars.length - 1];
+            const curP = liveTickPrice || lastBar.c;
+            const isCurUp = curP >= lastBar.o;
+            const lineCol = isCurUp ? '#10b981' : '#f43f5e';
+            const curY = yOf(curP);
+
+            ctx.save();
+            ctx.setLineDash([4, 3]);
+            ctx.strokeStyle = lineCol;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(0, curY);
+            ctx.lineTo(plotW, curY);
+            ctx.stroke();
+            ctx.restore();
+
+            // Right-axis live price pill
+            ctx.fillStyle = lineCol;
+            ctx.fillRect(plotW + 2, curY - 9, rightPad - 4, 18);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 10px monospace';
+            ctx.fillText(curP.toFixed(1), plotW + 6, curY + 3.5);
+
+            // Update OHLC top readout
+            const activeBar = (hoverIdx >= 0 && hoverIdx < bars.length) ? bars[hoverIdx] : lastBar;
+            const ohlcEl = document.getElementById('fc-ohlc-readout');
+            if (ohlcEl && activeBar) {
+                ohlcEl.innerText = `O:${activeBar.o.toFixed(1)} H:${activeBar.h.toFixed(1)} L:${activeBar.l.toFixed(1)} C:${activeBar.c.toFixed(1)}`;
+            }
+
+            // Time labels along bottom
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 10px monospace';
+            const labelEvery = Math.max(1, Math.floor(bars.length / 6));
+            bars.forEach((b, idx) => {
+                if (idx % labelEvery === 0) {
+                    const d = new Date(b.t);
+                    const hh = String(d.getHours()).padStart(2, '0');
+                    const mm = String(d.getMinutes()).padStart(2, '0');
+                    const cx = idx * stepX + stepX * 0.5;
+                    ctx.fillText(`${hh}:${mm}`, Math.max(2, cx - 14), ch - 7);
+                }
+            });
+
+            ctx.restore();
+        }
+
+        const cEl = document.getElementById('fast-plain-btc-canvas');
+        if (cEl) {
+            cEl.addEventListener('mousemove', (e) => {
+                const rect = cEl.getBoundingClientRect();
+                const plotW = Math.max(50, rect.width - 76);
+                const visibleCount = Math.min(fastCandles.length, Math.max(35, Math.floor(plotW / 9)));
+                if (visibleCount > 0 && e.offsetX <= plotW) {
+                    hoverIdx = Math.floor((e.offsetX / plotW) * visibleCount);
+                    scheduleChartDraw();
+                }
+            });
+            cEl.addEventListener('mouseleave', () => {
+                hoverIdx = -1;
+                scheduleChartDraw();
+            });
+        }
+
+        window.addEventListener('resize', scheduleChartDraw);
+        loadFastChartHistoryAndStream();
+        startDirectAggTradeStream();
+    })();
+    </script>
+
 </body>
 </html>
