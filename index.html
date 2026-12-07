@@ -1252,21 +1252,55 @@
                         <span id="chart-ist-clock" class="text-[11px] font-mono font-black bg-indigo-950/90 text-cyan-300 px-2.5 py-1 rounded-lg border border-cyan-500/40">IST --:--:-- AM/PM</span>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
-                    <div class="flex items-center gap-1.5" id="fast-chart-tf-bar">
-                        <button type="button" onclick="switchFastPlainChartTf('1m')" id="fctf-1m" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-gray-900 text-gray-300 hover:text-white border border-gray-700 transition">1m</button>
-                        <button type="button" onclick="switchFastPlainChartTf('5m')" id="fctf-5m" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-gray-900 text-gray-300 hover:text-white border border-gray-700 transition">5m</button>
-                        <button type="button" onclick="switchFastPlainChartTf('15m')" id="fctf-15m" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-cyan-500 text-black border border-cyan-300 transition">15m</button>
-                        <button type="button" onclick="switchFastPlainChartTf('1h')" id="fctf-1h" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-gray-900 text-gray-300 hover:text-white border border-gray-700 transition">1h</button>
-                        <button type="button" onclick="switchFastPlainChartTf('4h')" id="fctf-4h" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-gray-900 text-gray-300 hover:text-white border border-gray-700 transition">4h</button>
+                <div id="chart-wrapper" class="w-full h-[500px] sm:h-[650px] rounded-2xl overflow-hidden border border-gray-800 bg-gray-950 relative">
+                    <div class="tradingview-widget-container" style="height:100%;width:100%">
+                        <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+                        <script type="text/javascript">
+                        (function enforceTradingViewDefaults() {
+                            try {
+                                // Clear stale TradingView localStorage flags that disable countdown or show volume/indicators
+                                Object.keys(localStorage).forEach(function(k) {
+                                    if (k && (k.toLowerCase().indexOf('tradingview') !== -1 || k.toLowerCase().indexOf('tvwidget') !== -1)) {
+                                        var v = localStorage.getItem(k);
+                                        if (v && (v.indexOf('"showCountdown":false') !== -1 || v.indexOf('"hideVolume":false') !== -1)) {
+                                            localStorage.removeItem(k);
+                                        }
+                                    }
+                                });
+                            } catch (e) {}
+                        })();
+                        </script>
+                        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                        {
+                            "width": "100%",
+                            "height": "100%",
+                            "symbol": "BINANCE:BTCUSDT.P",
+                            "interval": "15",
+                            "timezone": "Asia/Kolkata",
+                            "theme": "dark",
+                            "style": "1",
+                            "locale": "en",
+                            "enable_publishing": false,
+                            "hide_top_toolbar": false,
+                            "hide_legend": false,
+                            "hide_volume": true,
+                            "save_image": false,
+                            "details": false,
+                            "withdateranges": true,
+                            "hide_side_toolbar": false,
+                            "allow_symbol_change": true,
+                            "calendar": false,
+                            "studies": [],
+                            "overrides": {
+                                "scalesProperties.showCountdown": true,
+                                "scalesProperties.showSeriesLastValue": true,
+                                "mainSeriesProperties.showCountdown": true,
+                                "volumePaneSize": "tiny"
+                            },
+                            "support_host": "https://www.tradingview.com"
+                        }
+                        </script>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono font-black">
-                        <span id="fc-ws-badge" class="bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-400/50">⚡ Real-Time Tick Stream</span>
-                        <span id="fc-ohlc-readout" class="text-gray-300">O: -- H: -- L: -- C: --</span>
-                    </div>
-                </div>
-                <div id="chart-wrapper" class="w-full h-[460px] sm:h-[580px] rounded-2xl overflow-hidden border border-gray-800 bg-[#080b12] relative select-none">
-                    <canvas id="fast-plain-btc-canvas" class="w-full h-full block"></canvas>
                 </div>
             </div>
 
@@ -10910,317 +10944,6 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-    <script>
-    // =========================================================================
-    // ULTRA-FAST REAL-TIME PLAIN CANDLESTICK CHART (BINANCE WEBSOCKET TICK-BY-TICK)
-    // Zero 5-Second Delay • Plain Dark Chart • No Volume • Live Price Line
-    // =========================================================================
-    (function initFastPlainRealtimeChart() {
-        let fastChartTf = '15m';
-        let fastCandles = [];
-        let klineWs = null;
-        let tradeWs = null;
-        let liveTickPrice = 0;
-        let hoverIdx = -1;
-        let rafScheduled = false;
-
-        function scheduleChartDraw() {
-            if (rafScheduled) return;
-            rafScheduled = true;
-            requestAnimationFrame(() => {
-                rafScheduled = false;
-                drawFastPlainChart();
-            });
-        }
-
-        window.switchFastPlainChartTf = function(tf) {
-            fastChartTf = tf;
-            ['1m', '5m', '15m', '1h', '4h'].forEach(t => {
-                const b = document.getElementById('fctf-' + t);
-                if (b) {
-                    b.className = (t === tf)
-                        ? 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-cyan-500 text-black border border-cyan-300 transition'
-                        : 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-black bg-gray-900 text-gray-300 hover:text-white border border-gray-700 transition';
-                }
-            });
-            loadFastChartHistoryAndStream();
-        };
-
-        async function loadFastChartHistoryAndStream() {
-            try {
-                const res = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=${fastChartTf}&limit=110`, { cache: 'no-store' });
-                if (res.ok) {
-                    const raw = await res.json();
-                    if (Array.isArray(raw)) {
-                        fastCandles = raw.map(k => ({
-                            t: k[0],
-                            o: parseFloat(k[1]),
-                            h: parseFloat(k[2]),
-                            l: parseFloat(k[3]),
-                            c: parseFloat(k[4])
-                        }));
-                        if (fastCandles.length > 0) {
-                            liveTickPrice = fastCandles[fastCandles.length - 1].c;
-                        }
-                        scheduleChartDraw();
-                    }
-                }
-            } catch (e) {}
-
-            // Connect Direct Kline WebSocket for instant candle OHLC updates
-            if (klineWs) { try { klineWs.close(); } catch (e) {} }
-            try {
-                klineWs = new WebSocket(`wss://fstream.binance.com/ws/btcusdt@kline_${fastChartTf}`);
-                klineWs.onmessage = (ev) => {
-                    try {
-                        const msg = JSON.parse(ev.data);
-                        if (!msg || !msg.k) return;
-                        const k = msg.k;
-                        const bar = {
-                            t: k.t,
-                            o: parseFloat(k.o),
-                            h: parseFloat(k.h),
-                            l: parseFloat(k.l),
-                            c: parseFloat(k.c)
-                        };
-                        liveTickPrice = bar.c;
-                        if (fastCandles.length === 0) {
-                            fastCandles.push(bar);
-                        } else {
-                            const last = fastCandles[fastCandles.length - 1];
-                            if (last.t === bar.t) {
-                                fastCandles[fastCandles.length - 1] = bar;
-                            } else if (bar.t > last.t) {
-                                fastCandles.push(bar);
-                                if (fastCandles.length > 130) fastCandles.shift();
-                            }
-                        }
-                        scheduleChartDraw();
-                    } catch (e) {}
-                };
-            } catch (e) {}
-        }
-
-        function startDirectAggTradeStream() {
-            if (tradeWs) { try { tradeWs.close(); } catch (e) {} }
-            try {
-                tradeWs = new WebSocket('wss://fstream.binance.com/ws/btcusdt@aggTrade');
-                tradeWs.onopen = () => {
-                    const b = document.getElementById('fc-ws-badge');
-                    if (b) b.innerText = '⚡ Live Tick Stream (0ms Delay)';
-                };
-                tradeWs.onmessage = (ev) => {
-                    try {
-                        const d = JSON.parse(ev.data);
-                        const p = parseFloat(d.p);
-                        if (!isNaN(p) && p > 0) {
-                            liveTickPrice = p;
-                            window.lastGlobalPrice = p;
-
-                            // Update header giant live price & main live price immediately on every tick!
-                            const fmtP = '$' + p.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-                            const gp = document.getElementById('giant-live-price');
-                            if (gp) gp.innerText = fmtP;
-                            const bp = document.getElementById('btc-price');
-                            if (bp) bp.innerText = fmtP;
-
-                            if (fastCandles.length > 0) {
-                                const last = fastCandles[fastCandles.length - 1];
-                                last.c = p;
-                                if (p > last.h) last.h = p;
-                                if (p < last.l) last.l = p;
-                            }
-                            scheduleChartDraw();
-                        }
-                    } catch (e) {}
-                };
-                tradeWs.onclose = () => {
-                    setTimeout(startDirectAggTradeStream, 1500);
-                };
-            } catch (e) {}
-        }
-
-        function drawFastPlainChart() {
-            const canvas = document.getElementById('fast-plain-btc-canvas');
-            if (!canvas) return;
-            const rect = canvas.getBoundingClientRect();
-            if (rect.width <= 0 || rect.height <= 0) return;
-
-            const dpr = window.devicePixelRatio || 1;
-            const w = Math.floor(rect.width * dpr);
-            const h = Math.floor(rect.height * dpr);
-            if (canvas.width !== w || canvas.height !== h) {
-                canvas.width = w;
-                canvas.height = h;
-            }
-
-            const ctx = canvas.getContext('2d');
-            ctx.save();
-            ctx.scale(dpr, dpr);
-
-            const cw = rect.width;
-            const ch = rect.height;
-
-            // Plain clean dark background
-            ctx.fillStyle = '#080b12';
-            ctx.fillRect(0, 0, cw, ch);
-
-            if (fastCandles.length === 0) {
-                ctx.fillStyle = '#9ca3af';
-                ctx.font = 'bold 13px monospace';
-                ctx.fillText('Connecting real-time BTCUSDT stream...', 20, 40);
-                ctx.restore();
-                return;
-            }
-
-            const rightPad = 76;
-            const bottomPad = 24;
-            const topPad = 14;
-            const plotW = Math.max(50, cw - rightPad);
-            const plotH = Math.max(50, ch - topPad - bottomPad);
-
-            const visibleCount = Math.min(fastCandles.length, Math.max(35, Math.floor(plotW / 9)));
-            const bars = fastCandles.slice(-visibleCount);
-
-            let minP = Infinity;
-            let maxP = -Infinity;
-            bars.forEach(b => {
-                if (b.l < minP) minP = b.l;
-                if (b.h > maxP) maxP = b.h;
-            });
-            if (liveTickPrice > 0) {
-                if (liveTickPrice < minP) minP = liveTickPrice;
-                if (liveTickPrice > maxP) maxP = liveTickPrice;
-            }
-            const span = Math.max(20, maxP - minP);
-            minP -= span * 0.06;
-            maxP += span * 0.06;
-            const fullSpan = maxP - minP;
-
-            const yOf = (price) => topPad + ((maxP - price) / fullSpan) * plotH;
-
-            // Subtle horizontal grid & right-axis price labels
-            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-            ctx.lineWidth = 1;
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = 'bold 10px monospace';
-            const gridRows = 6;
-            for (let i = 0; i <= gridRows; i++) {
-                const y = topPad + (plotH * i) / gridRows;
-                const val = maxP - (fullSpan * i) / gridRows;
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(plotW, y);
-                ctx.stroke();
-                ctx.fillText(val.toFixed(1), plotW + 6, y + 3);
-            }
-
-            // Right axis divider
-            ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-            ctx.beginPath();
-            ctx.moveTo(plotW, 0);
-            ctx.lineTo(plotW, ch);
-            ctx.stroke();
-
-            // Draw Plain Candlesticks (NO Volume)
-            const stepX = plotW / bars.length;
-            const bodyW = Math.max(3, Math.min(11, stepX * 0.66));
-
-            bars.forEach((b, idx) => {
-                const cx = idx * stepX + stepX * 0.5;
-                const isUp = b.c >= b.o;
-                const color = isUp ? '#10b981' : '#f43f5e';
-
-                const yH = yOf(b.h);
-                const yL = yOf(b.l);
-                const yO = yOf(b.o);
-                const yC = yOf(b.c);
-
-                // Wick
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 1.3;
-                ctx.beginPath();
-                ctx.moveTo(cx, yH);
-                ctx.lineTo(cx, yL);
-                ctx.stroke();
-
-                // Body
-                const topY = Math.min(yO, yC);
-                const bodyH = Math.max(1.8, Math.abs(yC - yO));
-                ctx.fillStyle = color;
-                ctx.fillRect(cx - bodyW / 2, topY, bodyW, bodyH);
-            });
-
-            // Live Price Dotted Line & Highlighted Price Tag
-            const lastBar = bars[bars.length - 1];
-            const curP = liveTickPrice || lastBar.c;
-            const isCurUp = curP >= lastBar.o;
-            const lineCol = isCurUp ? '#10b981' : '#f43f5e';
-            const curY = yOf(curP);
-
-            ctx.save();
-            ctx.setLineDash([4, 3]);
-            ctx.strokeStyle = lineCol;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(0, curY);
-            ctx.lineTo(plotW, curY);
-            ctx.stroke();
-            ctx.restore();
-
-            // Right-axis live price pill
-            ctx.fillStyle = lineCol;
-            ctx.fillRect(plotW + 2, curY - 9, rightPad - 4, 18);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '900 10px monospace';
-            ctx.fillText(curP.toFixed(1), plotW + 6, curY + 3.5);
-
-            // Update OHLC top readout
-            const activeBar = (hoverIdx >= 0 && hoverIdx < bars.length) ? bars[hoverIdx] : lastBar;
-            const ohlcEl = document.getElementById('fc-ohlc-readout');
-            if (ohlcEl && activeBar) {
-                ohlcEl.innerText = `O:${activeBar.o.toFixed(1)} H:${activeBar.h.toFixed(1)} L:${activeBar.l.toFixed(1)} C:${activeBar.c.toFixed(1)}`;
-            }
-
-            // Time labels along bottom
-            ctx.fillStyle = '#64748b';
-            ctx.font = 'bold 10px monospace';
-            const labelEvery = Math.max(1, Math.floor(bars.length / 6));
-            bars.forEach((b, idx) => {
-                if (idx % labelEvery === 0) {
-                    const d = new Date(b.t);
-                    const hh = String(d.getHours()).padStart(2, '0');
-                    const mm = String(d.getMinutes()).padStart(2, '0');
-                    const cx = idx * stepX + stepX * 0.5;
-                    ctx.fillText(`${hh}:${mm}`, Math.max(2, cx - 14), ch - 7);
-                }
-            });
-
-            ctx.restore();
-        }
-
-        const cEl = document.getElementById('fast-plain-btc-canvas');
-        if (cEl) {
-            cEl.addEventListener('mousemove', (e) => {
-                const rect = cEl.getBoundingClientRect();
-                const plotW = Math.max(50, rect.width - 76);
-                const visibleCount = Math.min(fastCandles.length, Math.max(35, Math.floor(plotW / 9)));
-                if (visibleCount > 0 && e.offsetX <= plotW) {
-                    hoverIdx = Math.floor((e.offsetX / plotW) * visibleCount);
-                    scheduleChartDraw();
-                }
-            });
-            cEl.addEventListener('mouseleave', () => {
-                hoverIdx = -1;
-                scheduleChartDraw();
-            });
-        }
-
-        window.addEventListener('resize', scheduleChartDraw);
-        loadFastChartHistoryAndStream();
-        startDirectAggTradeStream();
-    })();
-    </script>
 
 </body>
 </html>
