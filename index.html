@@ -1250,6 +1250,9 @@
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span id="chart-candle-countdown" class="text-[11px] font-mono font-black bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-lg border border-amber-400/50">Candle Close: --:--</span>
                         <span id="chart-ist-clock" class="text-[11px] font-mono font-black bg-indigo-950/90 text-cyan-300 px-2.5 py-1 rounded-lg border border-cyan-500/40">IST --:--:-- AM/PM</span>
+                        <button type="button" onclick="reloadTradingViewChartNow()" id="btn-reload-tv-chart" title="Reload Chart Immediately" class="bg-cyan-600 hover:bg-cyan-500 text-black px-2.5 py-1 rounded-lg text-[11px] font-black transition shadow-md flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-right"></i> <span>Reload Chart</span>
+                        </button>
                     </div>
                 </div>
                 <div id="chart-wrapper" class="w-full h-[500px] sm:h-[650px] rounded-2xl overflow-hidden border border-gray-800 bg-gray-950 relative">
@@ -11217,19 +11220,23 @@ if ('serviceWorker' in navigator) {
     };
 
     // =========================================================================
-    // PRECISION 500–1,000+ PT MASTER DIRECTION ENGINE v39
-    // (60% LIVE NOW ACTION + 40% HTF CONTEXT + CONFLICT BLOCK + LOCK QUALITY)
+    // PRECISION 500–1,000+ PT MASTER DIRECTION ENGINE v41
+    // Dual-Gate Lock (Range Trap Guard + Clean Confluence Instant Lock)
+    // + 4 Clear Market States + Unlock/Re-Evaluate State Machine
     // =========================================================================
     (function initPrecision500MasterEngine() {
         const p5kState = {
-            lockedSide: null,          // 'UP' | 'DOWN' | null
+            lockedSide: null,
+            stateCode: 'SCAN',
             anchorPrice: 0,
             invalidPrice: 0,
             target500: 0,
             target1000: 0,
             lockInitialCounterPct: 0,
             peakProgressPts: 0,
-            livePrice: 47000,
+            recentHighs: [],
+            recentLows: [],
+            livePrice: 47500,
             d5: 0,
             d15: 0,
             d30: 0,
@@ -11241,6 +11248,7 @@ if ('serviceWorker' in navigator) {
 
         window.resetPrecision500MasterLock = function() {
             p5kState.lockedSide = null;
+            p5kState.stateCode = 'SCAN';
             p5kState.anchorPrice = 0;
             p5kState.invalidPrice = 0;
             p5kState.target500 = 0;
@@ -11248,6 +11256,49 @@ if ('serviceWorker' in navigator) {
             p5kState.lockInitialCounterPct = 0;
             p5kState.peakProgressPts = 0;
             runPrecision500MasterUpdate();
+        };
+
+        window.reloadTradingViewChartNow = function() {
+            try {
+                const wrap = document.getElementById('chart-wrapper');
+                if (!wrap) return;
+                const cfg = {
+                    "width": "100%",
+                    "height": "100%",
+                    "symbol": "BINANCE:BTCUSDT.P",
+                    "interval": "15",
+                    "timezone": "Asia/Kolkata",
+                    "theme": "dark",
+                    "style": "1",
+                    "locale": "en",
+                    "enable_publishing": false,
+                    "hide_top_toolbar": false,
+                    "hide_legend": false,
+                    "hide_volume": true,
+                    "save_image": false,
+                    "details": false,
+                    "withdateranges": true,
+                    "hide_side_toolbar": false,
+                    "allow_symbol_change": true,
+                    "calendar": false,
+                    "studies": [],
+                    "overrides": {
+                        "scalesProperties.showCountdown": true,
+                        "scalesProperties.showSeriesLastValue": true,
+                        "mainSeriesProperties.showCountdown": true,
+                        "volumePaneSize": "tiny"
+                    },
+                    "support_host": "https://www.tradingview.com"
+                };
+                wrap.innerHTML = '<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
+                const cont = wrap.querySelector('.tradingview-widget-container');
+                const scr = document.createElement('script');
+                scr.type = 'text/javascript';
+                scr.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+                scr.async = true;
+                scr.text = JSON.stringify(cfg);
+                if (cont) cont.appendChild(scr);
+            } catch (e) {}
         };
 
         async function safeJsonFetch5k(url) {
@@ -11270,8 +11321,8 @@ if ('serviceWorker' in navigator) {
             try {
                 const [pxData, k15, k1h] = await Promise.all([
                     safeJsonFetch5k('https://fapi.binance.com/fapi/v1/ticker/price?symbol=BTCUSDT'),
-                    safeJsonFetch5k('https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=15m&limit=10'),
-                    safeJsonFetch5k('https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=10')
+                    safeJsonFetch5k('https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=15m&limit=12'),
+                    safeJsonFetch5k('https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=8')
                 ]);
 
                 let px = Number(window.lastGlobalPrice || 0);
@@ -11288,6 +11339,10 @@ if ('serviceWorker' in navigator) {
                     p5kState.d5 = p5kState.livePrice - parseFloat(lastK[1] || p5kState.livePrice);
                     p5kState.d15 = p5kState.livePrice - parseFloat(prevK[1] || p5kState.livePrice);
                     p5kState.d30 = p5kState.livePrice - parseFloat(k30[1] || p5kState.livePrice);
+
+                    const sliceBox = k15.slice(-9, -1);
+                    p5kState.recentHighs = sliceBox.map(c => parseFloat(c[2])).filter(v => !isNaN(v) && v > 0);
+                    p5kState.recentLows = sliceBox.map(c => parseFloat(c[3])).filter(v => !isNaN(v) && v > 0);
                 }
                 if (Array.isArray(k1h) && k1h.length >= 5) {
                     const k1 = k1h[k1h.length - 2];
@@ -11342,11 +11397,7 @@ if ('serviceWorker' in navigator) {
                 const rm = (typeof cachedRealMoney === 'object' && cachedRealMoney) ? cachedRealMoney : {};
                 const buyP = (typeof rm.buyPct === 'number' && !isNaN(rm.buyPct)) ? rm.buyPct : 50;
                 const sellP = 100 - buyP;
-                const netFlow = (typeof rm.netUsd === 'number' && !isNaN(rm.netUsd)) ? rm.netUsd : 0;
 
-                // =================================================================
-                // A. PAST / HTF STRUCTURAL CONTEXT (40% WEIGHT)
-                // =================================================================
                 const base250 = Math.round(currentPrice / 250) * 250;
                 let upPoolSum = 0, dnPoolSum = 0;
                 let upCandidates = [], dnCandidates = [];
@@ -11388,20 +11439,16 @@ if ('serviceWorker' in navigator) {
                 const m247Bull = typeof window._m247BullPct === 'number' ? window._m247BullPct : 50;
                 const oiDeltaBull = typeof window._oiDeltaBullPct === 'number' ? window._oiDeltaBullPct : 50;
                 const f3UpPct = Math.max(15, Math.min(85, Math.round((m247Bull * 0.50) + (oiDeltaBull * 0.50))));
-
                 const htfUpPct = Math.max(15, Math.min(85, Math.round((f1UpPct * 0.35) + (f2UpPct * 0.40) + (f3UpPct * 0.25))));
 
-                // =================================================================
-                // B. LIVE NOW ACTION (60% WEIGHT: 5m/10m CANDLE + +OI/-OI + TAKER FLOW + CROWD)
-                // =================================================================
                 const livePxSlope = (d5 * 0.55) + (d10 * 0.45);
                 const liveOiSlope = (oi5 * 0.55) + (oi10 * 0.45);
 
                 let liveCandleOiUp = 50 + Math.round(livePxSlope / 7);
-                if (liveOiSlope > 8 && livePxSlope > 12) liveCandleOiUp += 12;          // Live Long Buildup
-                else if (liveOiSlope > 8 && livePxSlope < -12) liveCandleOiUp -= 12;    // Live Short Buildup
-                else if (liveOiSlope < -8 && livePxSlope > 12) liveCandleOiUp += 14;    // Live Short Covering Squeeze!
-                else if (liveOiSlope < -8 && livePxSlope < -12) liveCandleOiUp -= 14;   // Live Long Liquidation Drop!
+                if (liveOiSlope > 8 && livePxSlope > 12) liveCandleOiUp += 12;
+                else if (liveOiSlope > 8 && livePxSlope < -12) liveCandleOiUp -= 12;
+                else if (liveOiSlope < -8 && livePxSlope > 12) liveCandleOiUp += 14;
+                else if (liveOiSlope < -8 && livePxSlope < -12) liveCandleOiUp -= 14;
                 liveCandleOiUp = Math.max(12, Math.min(88, liveCandleOiUp));
 
                 const posLong = typeof window.lastPosLongPct === 'number' ? window.lastPosLongPct : 50;
@@ -11409,19 +11456,27 @@ if ('serviceWorker' in navigator) {
                 if (posLong >= 64) crowdAdj = -8;
                 else if (posLong <= 38) crowdAdj = 8;
                 const f4UpPct = Math.max(15, Math.min(85, Math.round(buyP + crowdAdj)));
-
                 const liveNowUpPct = Math.max(12, Math.min(88, Math.round((liveCandleOiUp * 0.58) + (f4UpPct * 0.42))));
 
-                // Combined Hybrid Score: 60% Live Now Action + 40% HTF Structural Context
                 const upScore = Math.max(10, Math.min(90, Math.round((liveNowUpPct * 0.60) + (htfUpPct * 0.40))));
                 const dnScore = 100 - upScore;
 
-                // Conflict Detection between Live Now (60%) and HTF Context (40%)
+                let boxHigh = 0, boxLow = 0, boxSpan = 0, isTightRange = false;
+                if (p5kState.recentHighs.length >= 4 && p5kState.recentLows.length >= 4) {
+                    boxHigh = Math.max(...p5kState.recentHighs);
+                    boxLow = Math.min(...p5kState.recentLows);
+                    boxSpan = boxHigh - boxLow;
+                    isTightRange = (boxSpan > 0 && boxSpan <= 360 && currentPrice < (boxHigh + 45) && currentPrice > (boxLow - 45));
+                }
+
+                const brokeUpBox = boxHigh > 0 && currentPrice >= (boxHigh + 45);
+                const brokeDnBox = boxLow > 0 && currentPrice <= (boxLow - 45);
+                const rangeBlocksLock = isTightRange && !brokeUpBox && !brokeDnBox;
+
                 const hasDirectionConflict =
                     (liveNowUpPct >= 58 && htfUpPct <= 42) ||
                     (liveNowUpPct <= 42 && htfUpPct >= 58);
 
-                // Update 1s Both-Sides Live Scanner UI
                 const fmtK = (v) => v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1e3)}K`;
                 setT('p5k-1s-tick-pill', `Live @ $${Math.round(currentPrice).toLocaleString()} • Now ${liveNowUpPct}% / HTF ${htfUpPct}%`);
                 setT('p5k-1s-up-sw', `பலம்: ${upScore}% | பலவீனம்: ${dnScore}%`);
@@ -11429,39 +11484,44 @@ if ('serviceWorker' in navigator) {
                 setT('p5k-1s-dn-sw', `பலம்: ${dnScore}% | பலவீனம்: ${upScore}%`);
                 setT('p5k-1s-dn-desc', `கீழ்: $${peakDnObstacle.price.toLocaleString()} (${fmtK(peakDnObstacle.usd)}) • Live Now ${100 - liveNowUpPct}% | HTF ${100 - htfUpPct}%`);
 
-                // Stage 3: Unlock / Invalidation Check
                 if (p5kState.lockedSide === 'UP') {
                     const hitInvalid = currentPrice <= p5kState.invalidPrice;
-                    const reached1000 = currentPrice >= p5kState.target1000;
-                    const strongFlipDown = (dnScore >= 64 && liveNowUpPct <= 36);
-                    if (hitInvalid || reached1000 || strongFlipDown) {
+                    const reachedTarget = currentPrice >= p5kState.target1000;
+                    const severeCounterFlip = (dnScore >= 65 && liveNowUpPct <= 35);
+                    if (hitInvalid || reachedTarget || severeCounterFlip) {
                         p5kState.lockedSide = null;
+                        p5kState.stateCode = 'UNLOCKED_TRANSITION';
                         p5kState.anchorPrice = 0;
                     }
                 } else if (p5kState.lockedSide === 'DOWN') {
                     const hitInvalid = currentPrice >= p5kState.invalidPrice;
-                    const reached1000 = currentPrice <= p5kState.target1000;
-                    const strongFlipUp = (upScore >= 64 && liveNowUpPct >= 64);
-                    if (hitInvalid || reached1000 || strongFlipUp) {
+                    const reachedTarget = currentPrice <= p5kState.target1000;
+                    const severeCounterFlip = (upScore >= 65 && liveNowUpPct >= 65);
+                    if (hitInvalid || reachedTarget || severeCounterFlip) {
                         p5kState.lockedSide = null;
+                        p5kState.stateCode = 'UNLOCKED_TRANSITION';
                         p5kState.anchorPrice = 0;
                     }
                 }
 
-                // Stage 1 Gate: Lock ONLY when Combined >= 62%, Live Now agrees (>= 56%), and NO strong conflict
-                if (!p5kState.lockedSide && !hasDirectionConflict) {
-                    if (upScore >= 62 && liveNowUpPct >= 56) {
+                if (!p5kState.lockedSide && !rangeBlocksLock && !hasDirectionConflict) {
+                    const cleanUpReady = (upScore >= 62 && liveNowUpPct >= 56 && (!isTightRange || brokeUpBox));
+                    const cleanDnReady = (dnScore >= 62 && (100 - liveNowUpPct) >= 56 && (!isTightRange || brokeDnBox));
+
+                    if (cleanUpReady) {
                         const anc = Math.round(currentPrice);
                         p5kState.lockedSide = 'UP';
+                        p5kState.stateCode = 'LOCKED';
                         p5kState.anchorPrice = anc;
                         p5kState.invalidPrice = anc - 240;
                         p5kState.target500 = snapTargetToBand(anc, true, 500, 600, upCandidates);
                         p5kState.target1000 = snapTargetToBand(anc, true, 1000, 1200, upCandidates);
                         p5kState.lockInitialCounterPct = dnScore;
                         p5kState.peakProgressPts = 0;
-                    } else if (dnScore >= 62 && (100 - liveNowUpPct) >= 56) {
+                    } else if (cleanDnReady) {
                         const anc = Math.round(currentPrice);
                         p5kState.lockedSide = 'DOWN';
+                        p5kState.stateCode = 'LOCKED';
                         p5kState.anchorPrice = anc;
                         p5kState.invalidPrice = anc + 240;
                         p5kState.target500 = snapTargetToBand(anc, false, 500, 600, dnCandidates);
@@ -11471,7 +11531,6 @@ if ('serviceWorker' in navigator) {
                     }
                 }
 
-                // Update 4 Pillars
                 setT('p5k-f1-val', `UP ${f1UpPct}% | DN ${100 - f1UpPct}%`);
                 setT('p5k-f2-val', `UP ${f2UpPct}% | DN ${100 - f2UpPct}%`);
                 setT('p5k-f3-val', `UP ${f3UpPct}% | DN ${100 - f3UpPct}%`);
@@ -11508,23 +11567,21 @@ if ('serviceWorker' in navigator) {
                     const span1 = Math.abs(p5kState.target500 - p5kState.anchorPrice);
                     const span2 = Math.abs(p5kState.target1000 - p5kState.anchorPrice);
 
-                    // Lock Quality Assessment
                     const liveOpposesLock = isUp ? (liveNowUpPct <= 44) : (liveNowUpPct >= 56);
-                    let lockQualityTag = '✅ STRONG ALIGNED LOCK';
-                    if (liveOpposesLock || liveCounterPct >= 54) {
-                        lockQualityTag = '⚠️ TESTED BY LIVE COUNTER-FLOW';
-                    } else if (movedPts >= 140) {
-                        lockQualityTag = '🔥 CONFIRMED RUNNING MOVE';
-                    }
-                    setT('p5k-stage-pill', `${lockQualityTag} • Live Now ${isUp ? liveNowUpPct : (100 - liveNowUpPct)}% | HTF ${isUp ? htfUpPct : (100 - htfUpPct)}%`);
+                    const isCounterRising = liveOpposesLock || liveCounterPct >= 54 || counterDelta >= 6;
 
-                    // Counter-Pressure Analysis
+                    let stateLabel = isCounterRising
+                        ? '⚠️ LOCKED + COUNTER RISING'
+                        : (movedPts >= 140 ? '🔥 LOCKED • CONFIRMED RUNNING MOVE' : '🔒 LOCKED • STRONG CONFLUENCE');
+
+                    setT('p5k-stage-pill', `${stateLabel} • Now ${isUp ? liveNowUpPct : (100 - liveNowUpPct)}% | HTF ${isUp ? htfUpPct : (100 - htfUpPct)}%`);
+
                     const cBadgeEl = document.getElementById('p5k-counter-badge');
-                    if (counterDelta >= 5 || liveCounterPct >= 52) {
-                        setT('p5k-counter-val', `⚠️ எதிர் அழுத்தம் கூடுகிறது (${liveCounterPct}% | +${Math.max(0, counterDelta)}%)`);
-                        setT('p5k-counter-sub', `லாக் நேர எதிர் அழுத்தம் ${p5kState.lockInitialCounterPct}% → இப்போது ${liveCounterPct}%. நடப்பு எதிர் ஓட்டம் அதிகரிப்பதால் கவனமாகக் கண்காணிக்கவும்.`);
+                    if (isCounterRising) {
+                        setT('p5k-counter-val', `⚠️ எதிர் அழுத்தம் கூடுகிறது (${liveCounterPct}% | ${counterDelta >= 0 ? '+' + counterDelta : counterDelta}%)`);
+                        setT('p5k-counter-sub', `லாக் நேர எதிர் அழுத்தம் ${p5kState.lockInitialCounterPct}% → இப்போது ${liveCounterPct}%. எதிர் ஓட்டம் அதிகரிப்பதால் கவனமாகக் கண்காணிக்கவும்.`);
                         if (cBadgeEl) {
-                            cBadgeEl.textContent = `Rising +${Math.max(0, counterDelta)}% ⚠️`;
+                            cBadgeEl.textContent = `Counter Rising (${liveCounterPct}%) ⚠️`;
                             cBadgeEl.className = "text-[10px] font-mono font-black bg-rose-500/25 text-rose-300 px-2 py-0.5 rounded border border-rose-400/50";
                         }
                     } else if (counterDelta <= -4 || liveCounterPct <= 38) {
@@ -11544,7 +11601,6 @@ if ('serviceWorker' in navigator) {
                     }
                     setW('p5k-counter-bar', liveCounterPct);
 
-                    // Path Clearance vs Obstacle Scanner
                     const obsZone = isUp ? peakUpObstacle : peakDnObstacle;
                     const obsDist = Math.max(25, Math.abs(Math.round(obsZone.price - currentPrice)));
                     const blockPct = Math.max(20, Math.min(76, Math.round(liveCounterPct * 0.85 + 8)));
@@ -11562,25 +11618,17 @@ if ('serviceWorker' in navigator) {
                         setT('p5k-path-sub', `$${obsZone.price.toLocaleString()} (${isUp ? '+' : '-'}${obsDist} Pts) பகுதியில் எதிர் ஆர்டர் குவியல் (${fmtK(obsZone.usd)}) தடையாக உள்ளது; அதைத் தாண்டினால் அடுத்த இலக்கு $${p5kState.target1000.toLocaleString()} திறக்கும்.`);
                     }
 
-                    // Progress & Continuation Strip
                     setT('p5k-moved-pts', `${movedPts >= 0 ? '+' : ''}${movedPts} Pts (Peak +${p5kState.peakProgressPts})`);
                     setT('p5k-rem-pts', `T1: ${rem1} Pts | T2: ${rem2} Pts`);
                     setT('p5k-invalid-box', `${isUp ? '<' : '>'} $${p5kState.invalidPrice.toLocaleString()}`);
-
-                    let contTxt = '';
-                    if (activeDirPct >= 58 && !liveOpposesLock && movedPts > -110) {
-                        contTxt = `🚀 தொடர் நகர்வு வலுவாக உள்ளது (${activeDirPct}%)`;
-                    } else if (liveOpposesLock || movedPts <= -120) {
-                        contTxt = `⚠️ எதிர் அழுத்த சோதனை (${movedPts} Pts)`;
-                    } else {
-                        contTxt = `⚡ மிதமான தொடர்ச்சி (${activeDirPct}%)`;
-                    }
-                    setT('p5k-cont-status', contTxt);
+                    setT('p5k-cont-status', isCounterRising ? `⚠️ எதிர் அழுத்தம் கூடுகிறது` : (activeDirPct >= 58 ? `🚀 தொடர் நகர்வு வலுவாக உள்ளது` : `⚡ மிதமான தொடர்ச்சி`));
 
                     if (isUp) {
                         if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/25 to-gray-950 glow-green";
                         if (badgeEl) {
-                            badgeEl.textContent = `🔒 LOCKED UP (+500–1,200 Pts • ${upScore}%) 🚀`;
+                            badgeEl.textContent = isCounterRising
+                                ? `⚠️ LOCKED UP + COUNTER RISING (${upScore}%)`
+                                : `🔒 LOCKED UP (+500–1,200 Pts • ${upScore}%) 🚀`;
                             badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60";
                         }
                         setT('p5k-anchor-pill', `Anchor: $${p5kState.anchorPrice.toLocaleString()}`);
@@ -11597,7 +11645,9 @@ if ('serviceWorker' in navigator) {
                     } else {
                         if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-rose-950/25 to-gray-950 glow-red";
                         if (badgeEl) {
-                            badgeEl.textContent = `🔒 LOCKED DOWN (-500–1,200 Pts • ${dnScore}%) 📉`;
+                            badgeEl.textContent = isCounterRising
+                                ? `⚠️ LOCKED DOWN + COUNTER RISING (${dnScore}%)`
+                                : `🔒 LOCKED DOWN (-500–1,200 Pts • ${dnScore}%) 📉`;
                             badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
                         }
                         setT('p5k-anchor-pill', `Anchor: $${p5kState.anchorPrice.toLocaleString()}`);
@@ -11628,64 +11678,85 @@ if ('serviceWorker' in navigator) {
                     const est1000 = snapTargetToBand(ancEst, leanUp, 1000, 1200, leanUp ? upCandidates : dnCandidates);
 
                     if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-indigo-950/35 to-gray-950 glow-yellow";
-                    if (badgeEl) {
-                        badgeEl.textContent = hasDirectionConflict
-                            ? `⚠️ TRANSITION / CONFLICT GUARD (Now ${liveNowUpPct}% vs HTF ${htfUpPct}%)`
-                            : `⚖️ WAIT FOR ≥62% ALIGNMENT (${upScore}% UP / ${dnScore}% DN)`;
-                        badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
+
+                    if (rangeBlocksLock) {
+                        if (badgeEl) {
+                            badgeEl.textContent = `⏸️ RANGE HOLD ($${Math.round(boxLow).toLocaleString()}–$${Math.round(boxHigh).toLocaleString()} • ${Math.round(boxSpan)} Pts)`;
+                            badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
+                        }
+                        setT('p5k-stage-pill', `⏸️ RANGE HOLD (No Lock): குறுகிய வரம்பு $${Math.round(boxLow).toLocaleString()}–$${Math.round(boxHigh).toLocaleString()} உடைந்த பிறகே லாக்`);
+                        if (verdictEl) {
+                            verdictEl.textContent = `⏸️ குறுகிய வரம்பு நிலை (Range Hold): $${Math.round(boxLow).toLocaleString()} – $${Math.round(boxHigh).toLocaleString()} (${Math.round(boxSpan)} Pts) — எல்லை உடைந்த பின் லாக் ஆகும்`;
+                            verdictEl.className = "text-base sm:text-xl font-black text-amber-300 tracking-wide";
+                        }
+                        setT('p5k-detail-desc', `மார்க்கெட் $${Math.round(boxLow).toLocaleString()}–$${Math.round(boxHigh).toLocaleString()} குறுகிய வரம்புக்குள் நிற்பதால் மாறி மாறி லாக் ஆகும் குழப்பம் தடுக்கப்பட்டுள்ளது. $${Math.round(boxHigh + 45).toLocaleString()} மேல் அல்லது $${Math.round(boxLow - 45).toLocaleString()} கீழ் கடந்தால் உடனே லாக் ஆகும்.`);
+                        setT('p5k-cont-status', `⏸️ Range Breakout Watch`);
+                    } else if (p5kState.stateCode === 'UNLOCKED_TRANSITION' || hasDirectionConflict) {
+                        if (badgeEl) {
+                            badgeEl.textContent = `🔄 UNLOCKED / TRANSITION (Now ${liveNowUpPct}% vs HTF ${htfUpPct}%)`;
+                            badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-cyan-500/20 text-cyan-300 px-3 py-1 rounded-lg border border-cyan-400/50";
+                        }
+                        setT('p5k-stage-pill', `🔄 UNLOCKED / TRANSITION: முந்தைய நிலை விடுவிக்கப்பட்டு புதிய திசை மறு-ஆய்வு செய்யப்படுகிறது`);
+                        if (verdictEl) {
+                            verdictEl.textContent = `🔄 திசை மாற்ற / மறு-ஆய்வு நிலை (Unlocked Transition): நடப்பு ${liveNowUpPct}% UP vs HTF ${htfUpPct}% UP — தெளிவான உறுதிக்குப் பின் லாக்`;
+                            verdictEl.className = "text-base sm:text-xl font-black text-cyan-300 tracking-wide";
+                        }
+                        setT('p5k-detail-desc', `தவறான உடனடி Flip தவிர்க்கப்பட்டு, முதலில் நிலை விடுவிக்கப்பட்டுள்ளது; நடப்பு வேகம் மற்றும் உயர்கால கட்டமைப்பு மீண்டும் இணையும்போது புதிய திசை லாக் ஆகும்.`);
+                        setT('p5k-cont-status', `🔄 Re-Evaluating Direction`);
+                    } else {
+                        if (badgeEl) {
+                            badgeEl.textContent = `⚖️ SCANNING FOR CLEAN CONFLUENCE (${upScore}% UP / ${dnScore}% DN)`;
+                            badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
+                        }
+                        setT('p5k-stage-pill', `1s Live Radar • Dual-Gate Ready (Breakout OR ≥62% Clean Confluence)`);
+                        if (verdictEl) {
+                            verdictEl.textContent = `⚖️ திசை ஆய்வு (Scanning): ${upScore}% UP vs ${dnScore}% DN — அனைத்துக் காரணங்களும் இணையும்போது உடனே லாக் ஆகும்`;
+                            verdictEl.className = "text-base sm:text-xl font-black text-amber-300 tracking-wide";
+                        }
+                        setT('p5k-detail-desc', `500–850 புள்ளிகள் கடந்து தாமதமாக லாக் ஆவதைத் தவிர்க்கவும், குறுகிய வரம்பில் சிக்காமல் இருக்கவும் Dual-Gate அமைப்பு இயங்குகிறது.`);
+                        setT('p5k-cont-status', `⏳ Scanning Confluence`);
                     }
-                    setT('p5k-stage-pill', hasDirectionConflict
-                        ? `⚠️ Conflict Block Active: Live Now (${liveNowUpPct}% UP) & HTF (${htfUpPct}% UP) Oppose`
-                        : `1s Live Radar • Needs ≥62% Hybrid Score & ≥56% Live Now Agreement`);
+
                     setT('p5k-anchor-pill', `Live: $${ancEst.toLocaleString()}`);
                     if (targetPillEl) {
                         targetPillEl.textContent = `Watch: $${est500.toLocaleString()} ↔ $${est1000.toLocaleString()}`;
                         targetPillEl.className = "text-xs sm:text-sm font-mono font-black bg-indigo-950 text-cyan-300 px-3 py-1 rounded-xl border border-indigo-400/50";
                     }
-                    setT('p5k-invalid-txt', `Lock Gate: Needs ≥62% Combined + Live Sync`);
+                    setT('p5k-invalid-txt', `Lock Gate: Dual-Gate Active`);
                     setT('p5k-moved-pts', `Not Locked Yet`);
                     setT('p5k-rem-pts', `Watch ±550 / ±1,100 Pts`);
-                    setT('p5k-cont-status', hasDirectionConflict ? `⚠️ Squeeze / Reversal Watch` : `⏳ Waiting ≥62% Gate`);
                     setT('p5k-invalid-box', `±240 Pts on Lock`);
 
                     setT('p5k-counter-badge', `Standby`);
-                    setT('p5k-counter-val', hasDirectionConflict
-                        ? `⚠️ முரண்பாடு: நடப்பு வேகம் (${liveNowUpPct}% UP) vs பழைய HTF (${htfUpPct}% UP) எதிர்எதிராக உள்ளன`
-                        : `இருபுற அழுத்தமும் சமநிலையில் உள்ளது (${upScore}% vs ${dnScore}%)`);
-                    setT('p5k-counter-sub', `நடப்பு வேகமும் முந்தைய கட்டமைப்பும் ஒரே திசையில் இணையும்போது மட்டுமே தவறான லாக் இன்றி உறுதி செய்யப்படும்.`);
+                    setT('p5k-counter-val', `இருபுற பலம்: UP ${upScore}% vs DN ${dnScore}%`);
+                    setT('p5k-counter-sub', `திசை லாக் ஆனவுடன் எதிர் திசை அழுத்தம் கூடுகிறதா அல்லது குறைகிறதா என நேரடியாகக் காட்டும்.`);
                     setW('p5k-counter-bar', Math.min(upScore, dnScore));
 
                     setT('p5k-path-badge', `Up $${peakUpObstacle.price.toLocaleString()} | Dn $${peakDnObstacle.price.toLocaleString()}`);
                     setT('p5k-path-val', `மேல் தடை: $${peakUpObstacle.price.toLocaleString()} | கீழ் தடை: $${peakDnObstacle.price.toLocaleString()}`);
-                    setT('p5k-path-sub', `62% ஒருங்கிணைந்த உறுதி கிடைத்தவுடன் அந்தத் திசையின் பாதை தெளிவு சதவீதம் உடனே காட்டப்படும்.`);
-
-                    if (verdictEl) {
-                        verdictEl.textContent = hasDirectionConflict
-                            ? `⚠️ திசை மாற்றம் / திருப்ப முனை எச்சரிக்கை: நடப்பு வேகம் (${liveNowUpPct}% UP) vs பழைய போக்கு (${htfUpPct}% UP) — இணைந்த பின் லாக் ஆகும்`
-                            : `⚖️ Sideways / No Clear 500+ Lock (${upScore}% UP vs ${dnScore}% DN) — 62% உறுதிக்கு காத்திருக்கிறது`;
-                        verdictEl.className = "text-base sm:text-xl font-black text-amber-300 tracking-wide";
-                    }
-                    setT('p5k-detail-desc', `முந்தைய தரவு மட்டும் ஆதிக்கம் செலுத்தி எதிர் திசையில் லாக் ஆகாமல் தடுக்க, நடப்பு 5m/10m வேகம் + Taker Flow + Closing (60%) மற்றும் முந்தைய HTF கட்டமைப்பு (40%) இரண்டும் ஒரே திசையில் இணையும்போது மட்டுமே லாக் ஆகும்.`);
+                    setT('p5k-path-sub', `திசை லாக் ஆனவுடன் இலக்குப் பாதை தெளிவு மற்றும் தடை சதவீதம் காட்டப்படும்.`);
 
                     setT('p5k-t500-badge', `Standby`);
                     setT('p5k-t500-val', `Tgt 1 Watch (500–600 Pts): $${est500.toLocaleString()}`);
-                    setT('p5k-t500-sub', `62% ஒருங்கிணைந்த உறுதி கிடைத்தவுடன் முதல் இலக்கு செயல்படும்.`);
+                    setT('p5k-t500-sub', `திசை லாக் ஆனவுடன் முதல் பகுதி லாப இலக்கு செயல்படும்.`);
 
                     setT('p5k-t1000-badge', `Standby`);
                     setT('p5k-t1000-val', `Tgt 2 Watch (1,000–1,200 Pts): $${est1000.toLocaleString()}`);
-                    setT('p5k-t1000-sub', `62% உறுதி & பாதை தெளிவு கிடைத்தவுடன் இரண்டாவது இலக்கு செயல்படும்.`);
+                    setT('p5k-t1000-sub', `திசை லாக் & பாதை தெளிவு கிடைத்தவுடன் இரண்டாவது இலக்கு செயல்படும்.`);
                 }
             } catch (e) {}
         }
 
         runPrecision500MasterUpdate();
-        refresh5kFeed().then(runPrecision500MasterUpdate);
+        setTimeout(() => {
+            refresh5kFeed().then(runPrecision500MasterUpdate);
+        }, 1200);
         setInterval(() => {
             refresh5kFeed();
             runPrecision500MasterUpdate();
-        }, 1000);
+        }, 2000);
     })();
-    </script>
+</script>
 
 
 </body>
