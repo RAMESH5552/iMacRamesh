@@ -11292,7 +11292,7 @@ if ('serviceWorker' in navigator) {
     };
 
     // =========================================================================
-    // PRECISION 500–1,000+ PT MASTER DIRECTION ENGINE v42
+    // PRECISION 500–1,000+ PT MASTER DIRECTION ENGINE v43
     // Dual-Gate Lock (Range Trap Guard + Clean Confluence Instant Lock)
     // + 4 Clear Market States + Unlock/Re-Evaluate State Machine
     // =========================================================================
@@ -11576,9 +11576,51 @@ if ('serviceWorker' in navigator) {
                     }
                 }
 
+                // PRE-LOCK IRON GATE CALCULATIONS (Verified BEFORE locking any direction)
+                const preNewBuyActive = (oi5 > 4 && d5 > 8) || (oi10 > 8 && d10 > 12);
+                const preNewBuyScore = preNewBuyActive ? Math.min(95, 68 + Math.round(Math.max(oi5, oi10) * 0.4)) : (oi5 > 0 && d5 >= 0 ? 55 : 28);
+                const preShortCloseActive = (oi5 < -4 && d5 > 8) || (oi10 < -8 && d10 > 12);
+                const preShortCloseScore = preShortCloseActive ? Math.min(95, 70 + Math.round(Math.abs(Math.min(oi5, oi10)) * 0.4)) : (oi5 < 0 && d5 >= 0 ? 56 : 26);
+                const preUpFuelPct = Math.max(18, Math.min(94, Math.round((Math.max(preNewBuyScore, preShortCloseScore) * 0.55) + (Math.max(15, Math.min(95, Math.round(buyP))) * 0.45))));
+
+                const preNewSellActive = (oi5 > 4 && d5 < -8) || (oi10 > 8 && d10 < -12);
+                const preNewSellScore = preNewSellActive ? Math.min(95, 68 + Math.round(Math.max(oi5, oi10) * 0.4)) : (oi5 > 0 && d5 <= 0 ? 55 : 28);
+                const preLongCloseActive = (oi5 < -4 && d5 < -8) || (oi10 < -8 && d10 < -12);
+                const preLongCloseScore = preLongCloseActive ? Math.min(95, 70 + Math.round(Math.abs(Math.min(oi5, oi10)) * 0.4)) : (oi5 < 0 && d5 <= 0 ? 56 : 26);
+                const preDnFuelPct = Math.max(18, Math.min(94, Math.round((Math.max(preNewSellScore, preLongCloseScore) * 0.55) + (Math.max(15, Math.min(95, Math.round(sellP))) * 0.45))));
+
+                const preUpBlockPct = Math.max(20, Math.min(76, Math.round(dnScore * 0.85 + 8)));
+                const preDnBlockPct = Math.max(20, Math.min(76, Math.round(upScore * 0.85 + 8)));
+
+                const mdcBadgeTxt = (document.getElementById('mdc-lock-badge')?.textContent || '').toUpperCase();
+                const mdcLockedDown = mdcBadgeTxt.includes('LOCKED DOWN');
+                const mdcLockedUp = mdcBadgeTxt.includes('LOCKED UP');
+
+                const upIronGateOk = (
+                    upScore >= 62 &&
+                    liveNowUpPct >= 58 &&
+                    d5 > 12 &&
+                    buyP >= 54 &&
+                    preUpFuelPct >= 60 &&
+                    preUpBlockPct < 55 &&
+                    !mdcLockedDown &&
+                    (!isTightRange || brokeUpBox)
+                );
+
+                const dnIronGateOk = (
+                    dnScore >= 62 &&
+                    (100 - liveNowUpPct) >= 58 &&
+                    d5 < -12 &&
+                    sellP >= 54 &&
+                    preDnFuelPct >= 60 &&
+                    preDnBlockPct < 55 &&
+                    !mdcLockedUp &&
+                    (!isTightRange || brokeDnBox)
+                );
+
                 if (!p5kState.lockedSide && !rangeBlocksLock && !hasDirectionConflict) {
-                    const cleanUpReady = (upScore >= 62 && liveNowUpPct >= 56 && (!isTightRange || brokeUpBox));
-                    const cleanDnReady = (dnScore >= 62 && (100 - liveNowUpPct) >= 56 && (!isTightRange || brokeDnBox));
+                    const cleanUpReady = upIronGateOk;
+                    const cleanDnReady = dnIronGateOk;
 
                     if (cleanUpReady) {
                         const anc = Math.round(currentPrice);
@@ -11903,17 +11945,28 @@ if ('serviceWorker' in navigator) {
                         setT('p5k-detail-desc', `தவறான உடனடி Flip தவிர்க்கப்பட்டு, முதலில் நிலை விடுவிக்கப்பட்டுள்ளது; நடப்பு வேகம் மற்றும் உயர்கால கட்டமைப்பு மீண்டும் இணையும்போது புதிய திசை லாக் ஆகும்.`);
                         setT('p5k-cont-status', `🔄 Re-Evaluating Direction`);
                     } else {
+                        const leanBull = upScore >= dnScore;
+                        const activePreFuel = leanBull ? preUpFuelPct : preDnFuelPct;
+                        const activePreFlow = leanBull ? buyP : sellP;
+                        const activePreBlock = leanBull ? preUpBlockPct : preDnBlockPct;
+                        const compassOpposes = leanBull ? mdcLockedDown : mdcLockedUp;
+                        const candleOpposes = leanBull ? (d5 <= 12) : (d5 >= -12);
+
+                        let holdReason = `Fuel ${activePreFuel}% (Req ≥60%) | Flow ${activePreFlow}% (Req ≥54%) | Block ${activePreBlock}% (Req <55%)`;
+                        if (compassOpposes) holdReason = `Master Compass எதிர் திசையில் உள்ளதால் தடுக்கப்பட்டது | ` + holdReason;
+                        else if (candleOpposes) holdReason = `நடப்பு 5m கேண்டில் (${d5 >= 0 ? '+' : ''}${Math.round(d5)} pts) இன்னும் உறுதிப்படுத்தவில்லை | ` + holdReason;
+
                         if (badgeEl) {
-                            badgeEl.textContent = `⚖️ SCANNING FOR CLEAN CONFLUENCE (${upScore}% UP / ${dnScore}% DN)`;
+                            badgeEl.textContent = `🛡️ PRE-LOCK IRON GATE (${upScore}% UP / ${dnScore}% DN • Fuel ${activePreFuel}%)`;
                             badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
                         }
-                        setT('p5k-stage-pill', `1s Live Radar • Dual-Gate Ready (Breakout OR ≥62% Clean Confluence)`);
+                        setT('p5k-stage-pill', `🛡️ PRE-LOCK IRON GATE: Fuel ≥60% + 5m Candle + Flow ≥54% + Compass Sync இருந்தால் மட்டுமே லாக்`);
                         if (verdictEl) {
-                            verdictEl.textContent = `⚖️ திசை ஆய்வு (Scanning): ${upScore}% UP vs ${dnScore}% DN — அனைத்துக் காரணங்களும் இணையும்போது உடனே லாக் ஆகும்`;
+                            verdictEl.textContent = `🛡️ லாக் முன்-சரிபார்ப்பு (Pre-Lock Guard): ${upScore}% UP vs ${dnScore}% DN — அனைத்துக் காரணிகளும் இணையும் வரை காத்திருக்கிறது`;
                             verdictEl.className = "text-base sm:text-xl font-black text-amber-300 tracking-wide";
                         }
-                        setT('p5k-detail-desc', `500–850 புள்ளிகள் கடந்து தாமதமாக லாக் ஆவதைத் தவிர்க்கவும், குறுகிய வரம்பில் சிக்காமல் இருக்கவும் Dual-Gate அமைப்பு இயங்குகிறது.`);
-                        setT('p5k-cont-status', `⏳ Scanning Confluence`);
+                        setT('p5k-detail-desc', holdReason);
+                        setT('p5k-cont-status', `🛡️ Pre-Lock Guard Active`);
                     }
 
                     setT('p5k-anchor-pill', `Live: $${ancEst.toLocaleString()}`);
