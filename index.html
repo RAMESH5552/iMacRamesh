@@ -22,6 +22,33 @@
         .glow-yellow { box-shadow: 0 0 25px rgba(234, 179, 8, 0.3); }
         .tab-view { display: none !important; }
         .tab-view.active { display: block !important; }
+        #precision-500-1000-master-card,
+        #precision-500-1000-master-card h2,
+        #precision-500-1000-master-card h3,
+        #precision-500-1000-master-card h4,
+        #precision-500-1000-master-card span,
+        #precision-500-1000-master-card div,
+        #precision-500-1000-master-card button {
+            font-weight: 900 !important;
+            letter-spacing: 0.01em;
+        }
+        #precision-500-1000-master-card p {
+            font-weight: 800 !important;
+            color: #f3f4f6 !important;
+            line-height: 1.45;
+        }
+        #precision-500-1000-master-card .text-\[9px\] {
+            font-size: 10.5px !important;
+        }
+        #precision-500-1000-master-card .text-\[10px\] {
+            font-size: 11.5px !important;
+        }
+        #precision-500-1000-master-card .text-\[11px\] {
+            font-size: 12.5px !important;
+        }
+        #precision-500-1000-master-card .text-xs {
+            font-size: 13.5px !important;
+        }
     </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -1382,6 +1409,51 @@
                             <div id="p5k-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-300" style="width: 50%"></div>
                         </div>
                     </div>
+                </div>
+
+                <!-- 1B. TARGET-REACH FUEL & DRIVER CONTINUATION MONITOR (இலக்கை அடையத் தேவையான காரணிகள் & எரிபொருள்) -->
+                <div id="p5k-fuel-card" class="bg-gray-900/95 border-2 border-emerald-400/65 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-1.5">
+                        <span class="text-xs font-black text-emerald-300 uppercase tracking-wider">⛽ இலக்கு எரிபொருள் & காரணத் தொடர்ச்சி (TARGET-REACH FUEL & DRIVER MONITOR)</span>
+                        <span id="p5k-fuel-badge" class="text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400/50">Fuel: Standby</span>
+                    </div>
+
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <h4 id="p5k-fuel-verdict" class="text-sm sm:text-base font-black text-white">
+                            இலக்கை அடையத் தேவையான புதிய ஆர்டர்கள் & பழைய பொசிஷன் க்ளோசிங் கண்காணிக்கப்படுகிறது...
+                        </h4>
+                        <span id="p5k-fuel-pct-pill" class="text-xs font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-1 rounded-lg border border-cyan-500/40">
+                            Target Fuel: --%
+                        </span>
+                    </div>
+
+                    <!-- Fuel Strength Progress Bar -->
+                    <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                        <div id="p5k-fuel-bar" class="bg-gradient-to-r from-emerald-600 to-cyan-400 h-full rounded-full transition-all duration-300" style="width: 50%"></div>
+                    </div>
+
+                    <!-- 3 Sub-Drivers Required to Reach Target -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5 text-xs font-mono font-black">
+                        <div class="bg-gray-950/95 border border-emerald-500/40 rounded-xl p-2.5 space-y-0.5">
+                            <span id="p5k-drv1-lbl" class="text-[10px] text-emerald-300 uppercase block">1. புதிய ஆர்டர் வரவு (+OI)</span>
+                            <div id="p5k-drv1-val" class="text-white">Evaluating...</div>
+                            <div id="p5k-drv1-sub" class="text-[10px] text-gray-300">Fresh New Positions</div>
+                        </div>
+                        <div class="bg-gray-950/95 border border-cyan-500/40 rounded-xl p-2.5 space-y-0.5">
+                            <span id="p5k-drv2-lbl" class="text-[10px] text-cyan-300 uppercase block">2. எதிர் பொசிஷன் க்ளோசிங் (-OI)</span>
+                            <div id="p5k-drv2-val" class="text-white">Evaluating...</div>
+                            <div id="p5k-drv2-sub" class="text-[10px] text-gray-300">Opposite Position Closing</div>
+                        </div>
+                        <div class="bg-gray-950/95 border border-amber-500/40 rounded-xl p-2.5 space-y-0.5">
+                            <span id="p5k-drv3-lbl" class="text-[10px] text-amber-300 uppercase block">3. நேரடி பண ஓட்டம் (Taker Flow)</span>
+                            <div id="p5k-drv3-val" class="text-white">Evaluating...</div>
+                            <div id="p5k-drv3-sub" class="text-[10px] text-gray-300">Live Executed Dominance</div>
+                        </div>
+                    </div>
+
+                    <p id="p5k-fuel-sub" class="text-xs font-extrabold text-gray-200 leading-snug">
+                        திசை லாக் ஆன பிறகு, அந்த இலக்கை அடையும் வரை புதிய பையர்ஸ்/செல்லர்ஸ் அல்லது எதிர் க்ளோசிங் தொடர்ந்து உள்ளதா எனக் காட்டும்.
+                    </p>
                 </div>
 
                 <!-- 2. POST-LOCK COUNTER-PRESSURE & PATH CLEARANCE / OBSTACLE MONITOR (2-COLUMN) -->
@@ -11220,7 +11292,7 @@ if ('serviceWorker' in navigator) {
     };
 
     // =========================================================================
-    // PRECISION 500–1,000+ PT MASTER DIRECTION ENGINE v41
+    // PRECISION 500–1,000+ PT MASTER DIRECTION ENGINE v42
     // Dual-Gate Lock (Range Trap Guard + Clean Confluence Instant Lock)
     // + 4 Clear Market States + Unlock/Re-Evaluate State Machine
     // =========================================================================
@@ -11601,6 +11673,133 @@ if ('serviceWorker' in navigator) {
                     }
                     setW('p5k-counter-bar', liveCounterPct);
 
+                    // =============================================================
+                    // TARGET-REACH FUEL & 3 REQUIRED DRIVERS (LOCKED STATE)
+                    // =============================================================
+                    const fBadgeEl = document.getElementById('p5k-fuel-badge');
+                    const fBarEl = document.getElementById('p5k-fuel-bar');
+                    const fCardEl = document.getElementById('p5k-fuel-card');
+
+                    if (isUp) {
+                        // Required for UP target:
+                        // Driver 1: New Buyers (+OI & Price Up)
+                        const newBuyActive = (oi5 > 4 && d5 > 8) || (oi10 > 8 && d10 > 12);
+                        const newBuyScore = newBuyActive ? Math.min(95, 68 + Math.round(Math.max(oi5, oi10) * 0.4)) : (oi5 > 0 && d5 >= 0 ? 55 : 28);
+
+                        // Driver 2: Short Closing (-OI & Price Up / Short Squeeze)
+                        const shortCloseActive = (oi5 < -4 && d5 > 8) || (oi10 < -8 && d10 > 12);
+                        const shortCloseScore = shortCloseActive ? Math.min(95, 70 + Math.round(Math.abs(Math.min(oi5, oi10)) * 0.4)) : (oi5 < 0 && d5 >= 0 ? 56 : 26);
+
+                        // Driver 3: Taker Buy Flow %
+                        const flowScore = Math.max(15, Math.min(95, Math.round(buyP)));
+
+                        const combinedDriver = Math.max(newBuyScore, shortCloseScore);
+                        const fuelPct = Math.max(18, Math.min(94, Math.round((combinedDriver * 0.55) + (flowScore * 0.45))));
+
+                        setT('p5k-drv1-lbl', '1. புதிய Buyers (+OI ↑)');
+                        setT('p5k-drv1-val', newBuyActive ? `✅ ACTIVE (+${Math.max(oi5, oi10).toFixed(1)} BTC)` : `⚠️ WEAK / NONE (${oi5 >= 0 ? '+' : ''}${oi5.toFixed(1)} BTC)`);
+                        setT('p5k-drv1-sub', newBuyActive ? 'புதிய வாங்கும் ஆர்டர்கள் உள்ளே வருகின்றன' : 'புதிய Buyers வேகம் குறைந்துள்ளது');
+
+                        setT('p5k-drv2-lbl', '2. Sellers க்ளோசிங் (-OI ↑)');
+                        setT('p5k-drv2-val', shortCloseActive ? `⚡ ACTIVE (${Math.min(oi5, oi10).toFixed(1)} BTC)` : `⏸️ LOW (${oi5.toFixed(1)} BTC)`);
+                        setT('p5k-drv2-sub', shortCloseActive ? 'ஷார்ட் ஆர்டர்கள் க்ளோஸ் ஆகி மேலே தள்ளுகிறது' : 'Short Closing அழுத்தம் குறைவு');
+
+                        setT('p5k-drv3-lbl', '3. நேரடி வாங்கும் பணம் (Buy $)');
+                        setT('p5k-drv3-val', `${buyP}% Buy vs ${sellP}% Sell`);
+                        setT('p5k-drv3-sub', buyP >= 54 ? 'வாங்கும் பண ஓட்டம் வலுவாக உள்ளது' : 'வாங்கும் பண ஓட்டம் பலவீனமாக உள்ளது');
+
+                        setT('p5k-fuel-pct-pill', `Target Fuel: ${fuelPct}%`);
+                        setW('p5k-fuel-bar', fuelPct);
+
+                        if (fuelPct >= 64) {
+                            if (fCardEl) fCardEl.className = "bg-gray-900/95 border-2 border-emerald-400/80 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                            if (fBadgeEl) {
+                                fBadgeEl.textContent = `🟢 STRONG FUEL (${fuelPct}%) • TARGET READY`;
+                                fBadgeEl.className = "text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-2.5 py-0.5 rounded-lg border border-emerald-400/60";
+                            }
+                            if (fBarEl) fBarEl.className = "bg-gradient-to-r from-emerald-500 to-cyan-400 h-full rounded-full transition-all duration-300";
+                            setT('p5k-fuel-verdict', `🟢 மேல் இலக்கு ($${p5kState.target500.toLocaleString()} / $${p5kState.target1000.toLocaleString()}) அடையத் தேவையான காரணிகள் வலுவாக உள்ளன (${fuelPct}%)`);
+                            setT('p5k-fuel-sub', `புதிய Buyers / Short Closing மற்றும் Buy Flow (${buyP}%) தொடர்ந்து கிடைப்பதால் இலக்கை நோக்கிய பயணம் வலுவாக உள்ளது.`);
+                        } else if (fuelPct >= 46) {
+                            if (fCardEl) fCardEl.className = "bg-gray-900/95 border-2 border-amber-400/75 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                            if (fBadgeEl) {
+                                fBadgeEl.textContent = `🟡 MODERATE FUEL (${fuelPct}%) • WATCH WALL`;
+                                fBadgeEl.className = "text-xs font-mono font-black bg-amber-500/25 text-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400/60";
+                            }
+                            if (fBarEl) fBarEl.className = "bg-gradient-to-r from-amber-500 to-yellow-300 h-full rounded-full transition-all duration-300";
+                            setT('p5k-fuel-verdict', `🟡 மிதமான எரிபொருள் (${fuelPct}%) — கூடுதல் Buyers அல்லது Short Closing தேவை`);
+                            setT('p5k-fuel-sub', `ஒரு பகுதி ஆதரவு மட்டுமே உள்ளது; புதிய Buyers (+OI) அல்லது Short க்ளோசிங் வேகமெடுத்தால் மட்டுமே முழு இலக்கு எட்டப்படும்.`);
+                        } else {
+                            if (fCardEl) fCardEl.className = "bg-gray-900/95 border-2 border-rose-500/85 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                            if (fBadgeEl) {
+                                fBadgeEl.textContent = `🔴 LOW FUEL (${fuelPct}%) • STALL / TURN RISK`;
+                                fBadgeEl.className = "text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-2.5 py-0.5 rounded-lg border border-rose-400/60";
+                            }
+                            if (fBarEl) fBarEl.className = "bg-gradient-to-r from-rose-600 to-amber-500 h-full rounded-full transition-all duration-300";
+                            setT('p5k-fuel-verdict', `🔴 எச்சரிக்கை: மேல் இலக்கு செல்லத் தேவையான எரிபொருள் குறைந்துவிட்டது (${fuelPct}%) — முன்பே திரும்பும் அபாயம்!`);
+                            setT('p5k-fuel-sub', `புதிய Buyers வரவும் இல்லை, Sellers க்ளோசிங்கும் நின்றுவிட்டது (Buy Flow ${buyP}%); இலக்கிற்கு முன்பே மார்க்கெட் திரும்ப வாய்ப்பு அதிகம்.`);
+                        }
+                    } else {
+                        // Required for DOWN target:
+                        // Driver 1: New Sellers (+OI & Price Down)
+                        const newSellActive = (oi5 > 4 && d5 < -8) || (oi10 > 8 && d10 < -12);
+                        const newSellScore = newSellActive ? Math.min(95, 68 + Math.round(Math.max(oi5, oi10) * 0.4)) : (oi5 > 0 && d5 <= 0 ? 55 : 28);
+
+                        // Driver 2: Long Closing (-OI & Price Down / Long Unwinding)
+                        const longCloseActive = (oi5 < -4 && d5 < -8) || (oi10 < -8 && d10 < -12);
+                        const longCloseScore = longCloseActive ? Math.min(95, 70 + Math.round(Math.abs(Math.min(oi5, oi10)) * 0.4)) : (oi5 < 0 && d5 <= 0 ? 56 : 26);
+
+                        // Driver 3: Taker Sell Flow %
+                        const flowScore = Math.max(15, Math.min(95, Math.round(sellP)));
+
+                        const combinedDriver = Math.max(newSellScore, longCloseScore);
+                        const fuelPct = Math.max(18, Math.min(94, Math.round((combinedDriver * 0.55) + (flowScore * 0.45))));
+
+                        setT('p5k-drv1-lbl', '1. புதிய Sellers (+OI ↓)');
+                        setT('p5k-drv1-val', newSellActive ? `✅ ACTIVE (+${Math.max(oi5, oi10).toFixed(1)} BTC)` : `⚠️ WEAK / NONE (${oi5 >= 0 ? '+' : ''}${oi5.toFixed(1)} BTC)`);
+                        setT('p5k-drv1-sub', newSellActive ? 'புதிய விற்கும் ஆர்டர்கள் உள்ளே வருகின்றன' : 'புதிய Sellers வேகம் குறைந்துள்ளது');
+
+                        setT('p5k-drv2-lbl', '2. Longs க்ளோசிங் (-OI ↓)');
+                        setT('p5k-drv2-val', longCloseActive ? `⚡ ACTIVE (${Math.min(oi5, oi10).toFixed(1)} BTC)` : `⏸️ LOW (${oi5.toFixed(1)} BTC)`);
+                        setT('p5k-drv2-sub', longCloseActive ? 'லாங் ஆர்டர்கள் க்ளோஸ் ஆகி கீழே தள்ளுகிறது' : 'Long Closing அழுத்தம் குறைவு');
+
+                        setT('p5k-drv3-lbl', '3. நேரடி விற்கும் பணம் (Sell $)');
+                        setT('p5k-drv3-val', `${sellP}% Sell vs ${buyP}% Buy`);
+                        setT('p5k-drv3-sub', sellP >= 54 ? 'விற்கும் பண ஓட்டம் வலுவாக உள்ளது' : 'விற்கும் பண ஓட்டம் பலவீனமாக உள்ளது');
+
+                        setT('p5k-fuel-pct-pill', `Target Fuel: ${fuelPct}%`);
+                        setW('p5k-fuel-bar', fuelPct);
+
+                        if (fuelPct >= 64) {
+                            if (fCardEl) fCardEl.className = "bg-gray-900/95 border-2 border-emerald-400/80 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                            if (fBadgeEl) {
+                                fBadgeEl.textContent = `🟢 STRONG FUEL (${fuelPct}%) • TARGET READY`;
+                                fBadgeEl.className = "text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-2.5 py-0.5 rounded-lg border border-emerald-400/60";
+                            }
+                            if (fBarEl) fBarEl.className = "bg-gradient-to-r from-rose-500 to-amber-400 h-full rounded-full transition-all duration-300";
+                            setT('p5k-fuel-verdict', `🟢 கீழ் இலக்கு ($${p5kState.target500.toLocaleString()} / $${p5kState.target1000.toLocaleString()}) அடையத் தேவையான காரணிகள் வலுவாக உள்ளன (${fuelPct}%)`);
+                            setT('p5k-fuel-sub', `புதிய Sellers / Long Closing மற்றும் Sell Flow (${sellP}%) தொடர்ந்து கிடைப்பதால் கீழ் இலக்கை நோக்கிய பயணம் வலுவாக உள்ளது.`);
+                        } else if (fuelPct >= 46) {
+                            if (fCardEl) fCardEl.className = "bg-gray-900/95 border-2 border-amber-400/75 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                            if (fBadgeEl) {
+                                fBadgeEl.textContent = `🟡 MODERATE FUEL (${fuelPct}%) • WATCH WALL`;
+                                fBadgeEl.className = "text-xs font-mono font-black bg-amber-500/25 text-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400/60";
+                            }
+                            if (fBarEl) fBarEl.className = "bg-gradient-to-r from-amber-500 to-yellow-300 h-full rounded-full transition-all duration-300";
+                            setT('p5k-fuel-verdict', `🟡 மிதமான எரிபொருள் (${fuelPct}%) — கூடுதல் Sellers அல்லது Long Closing தேவை`);
+                            setT('p5k-fuel-sub', `ஒரு பகுதி ஆதரவு மட்டுமே உள்ளது; புதிய Sellers (+OI) அல்லது Long க்ளோசிங் வேகமெடுத்தால் மட்டுமே முழு கீழ் இலக்கு எட்டப்படும்.`);
+                        } else {
+                            if (fCardEl) fCardEl.className = "bg-gray-900/95 border-2 border-rose-500/85 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs";
+                            if (fBadgeEl) {
+                                fBadgeEl.textContent = `🔴 LOW FUEL (${fuelPct}%) • STALL / TURN RISK`;
+                                fBadgeEl.className = "text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-2.5 py-0.5 rounded-lg border border-rose-400/60";
+                            }
+                            if (fBarEl) fBarEl.className = "bg-gradient-to-r from-rose-600 to-amber-500 h-full rounded-full transition-all duration-300";
+                            setT('p5k-fuel-verdict', `🔴 எச்சரிக்கை: கீழ் இலக்கு செல்லத் தேவையான எரிபொருள் குறைந்துவிட்டது (${fuelPct}%) — முன்பே திரும்பும் அபாயம்!`);
+                            setT('p5k-fuel-sub', `புதிய Sellers வரவும் இல்லை, Longs க்ளோசிங்கும் நின்றுவிட்டது (Sell Flow ${sellP}%); இலக்கிற்கு முன்பே மார்க்கெட் திரும்ப வாய்ப்பு அதிகம்.`);
+                        }
+                    }
+
                     const obsZone = isUp ? peakUpObstacle : peakDnObstacle;
                     const obsDist = Math.max(25, Math.abs(Math.round(obsZone.price - currentPrice)));
                     const blockPct = Math.max(20, Math.min(76, Math.round(liveCounterPct * 0.85 + 8)));
@@ -11726,6 +11925,18 @@ if ('serviceWorker' in navigator) {
                     setT('p5k-moved-pts', `Not Locked Yet`);
                     setT('p5k-rem-pts', `Watch ±550 / ±1,100 Pts`);
                     setT('p5k-invalid-box', `±240 Pts on Lock`);
+
+                    setT('p5k-fuel-badge', `Standby`);
+                    setT('p5k-fuel-pct-pill', `Target Fuel: --%`);
+                    setW('p5k-fuel-bar', 50);
+                    setT('p5k-drv1-lbl', '1. புதிய ஆர்டர் வரவு (+OI)');
+                    setT('p5k-drv1-val', `Buy/Sell +OI: ${oi5 >= 0 ? '+' : ''}${oi5.toFixed(1)} BTC`);
+                    setT('p5k-drv2-lbl', '2. எதிர் பொசிஷன் க்ளோசிங் (-OI)');
+                    setT('p5k-drv2-val', `Close -OI: ${oi5 < 0 ? oi5.toFixed(1) + ' BTC' : '0.0 BTC'}`);
+                    setT('p5k-drv3-lbl', '3. நேரடி பண ஓட்டம் (Flow)');
+                    setT('p5k-drv3-val', `Buy ${buyP}% | Sell ${sellP}%`);
+                    setT('p5k-fuel-verdict', `திசை லாக் ஆனவுடன் இலக்கை அடையத் தேவையான புதிய ஆர்டர்கள் & க்ளோசிங் எரிபொருள் (%) இங்கு காட்டப்படும்`);
+                    setT('p5k-fuel-sub', `புதிய Buyers/Sellers (+OI), எதிர் பொசிஷன் க்ளோசிங் (-OI) மற்றும் நேரடி பண ஓட்டம் ஆகிய மூன்றும் கண்காணிக்கப்படும்.`);
 
                     setT('p5k-counter-badge', `Standby`);
                     setT('p5k-counter-val', `இருபுற பலம்: UP ${upScore}% vs DN ${dnScore}%`);
