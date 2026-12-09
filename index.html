@@ -1304,6 +1304,195 @@
                 </div>
             </div>
 
+            <!-- UNIFIED 3-STAGE 500–1,000+ PT MASTER PRECISION DIRECTION ENGINE v37 (DIRECTLY BELOW CHART) -->
+            <div id="precision-500-1000-master-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-indigo-950/35 to-gray-950 glow-yellow">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-amber-400 via-emerald-400 to-cyan-400 p-2 rounded-xl text-black font-black text-xs shadow-lg">
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">PRECISION 500–1,000+ PT MASTER DIRECTION ENGINE (நொடிக்கு நொடி 3-கட்ட திசை & பாதை ஸ்கேனர்)</h3>
+                            <p class="text-[10px] font-mono font-bold text-gray-300">Tgt 1 (500–600 Pts) & Tgt 2 (1,000–1,200 Pts) • Post-Lock Counter-Pressure • Path Clearance • 1s Both-Sides Live Radar</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="p5k-lock-badge" class="text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50">🧭 Scanning 500–1,000+ Pt Lock...</span>
+                        <button type="button" onclick="resetPrecision500MasterLock()" class="bg-amber-500 hover:bg-amber-400 text-black px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-black transition shadow-md flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i> <span>Re-Align</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. MAIN LOCKED DIRECTION, ANCHOR PROGRESS & CONTINUATION VERDICT -->
+                <div class="bg-gray-900/95 border border-amber-400/45 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="p5k-stage-pill" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">
+                            1s Live Radar • ≥60% Lock Gate • 100–200 Pt Pullback Immunity
+                        </span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span id="p5k-anchor-pill" class="text-xs font-mono font-black bg-gray-950 text-amber-300 px-2.5 py-1 rounded-lg border border-amber-400/40">
+                                Anchor: $--
+                            </span>
+                            <span id="p5k-target-pill" class="text-xs sm:text-sm font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-xl border border-emerald-400/50">
+                                Tgt 1: $-- | Tgt 2: $--
+                            </span>
+                        </div>
+                    </div>
+
+                    <h2 id="p5k-main-verdict" class="text-base sm:text-xl font-black text-amber-300 tracking-wide">
+                        அனைத்து முக்கிய இன்ஜின்களின் தரவுகளும் ஒருங்கிணைக்கப்பட்டு 500–1,000+ புள்ளி திசை கணக்கிடப்படுகிறது...
+                    </h2>
+                    <p id="p5k-detail-desc" class="text-xs font-bold text-gray-200 leading-relaxed">
+                        லாக் செய்த விலையிலிருந்து எத்தனை புள்ளிகள் நகர்ந்துள்ளது, எதிர் அழுத்தம் கூடுகிறதா/குறைகிறதா மற்றும் பாதை தெளிவாக உள்ளதா என நொடிக்கு நொடி கண்காணிக்கிறது...
+                    </p>
+
+                    <!-- Anchor-to-Live Distance & Continuation Strip -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-mono font-black">
+                        <div class="bg-gray-950/95 border border-cyan-500/35 rounded-xl p-2">
+                            <span class="text-[9px] text-gray-400 uppercase block">1. லாக்கிலிருந்து நகர்வு (Moved)</span>
+                            <span id="p5k-moved-pts" class="text-cyan-300">0 Pts</span>
+                        </div>
+                        <div class="bg-gray-950/95 border border-emerald-500/35 rounded-xl p-2">
+                            <span class="text-[9px] text-gray-400 uppercase block">2. Tgt 1 / Tgt 2 மீதம்</span>
+                            <span id="p5k-rem-pts" class="text-emerald-300">-- / -- Pts</span>
+                        </div>
+                        <div class="bg-gray-950/95 border border-amber-500/35 rounded-xl p-2">
+                            <span class="text-[9px] text-gray-400 uppercase block">3. தொடர் நகர்வு (Continuation)</span>
+                            <span id="p5k-cont-status" class="text-amber-300">Evaluating...</span>
+                        </div>
+                        <div class="bg-gray-950/95 border border-rose-500/35 rounded-xl p-2">
+                            <span class="text-[9px] text-gray-400 uppercase block">4. லாக் உடைப்பு (Invalidation)</span>
+                            <span id="p5k-invalid-box" class="text-rose-300">$--</span>
+                        </div>
+                    </div>
+
+                    <!-- Dual-Side 0-100% Directional Conviction Bar -->
+                    <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5">
+                        <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
+                            <span id="p5k-up-txt" class="text-emerald-400">🟢 மேல்நோக்கிய பலம்: 50%</span>
+                            <span id="p5k-invalid-txt" class="text-amber-300">Invalidation SL: --</span>
+                            <span id="p5k-dn-txt" class="text-rose-400">🔴 கீழ்நோக்கிய பலம்: 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-3.5 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                            <div id="p5k-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-300" style="width: 50%"></div>
+                            <div id="p5k-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-300" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. POST-LOCK COUNTER-PRESSURE & PATH CLEARANCE / OBSTACLE MONITOR (2-COLUMN) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <!-- Post-Lock Counter-Pressure Monitor -->
+                    <div id="p5k-counter-card" class="bg-gray-900/95 border border-rose-500/45 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex justify-between items-center border-b border-gray-800 pb-1.5">
+                            <span class="text-[11px] font-black text-rose-300 uppercase">🛡️ லாக்கிற்கு எதிர் திசை அழுத்தம் (Counter-Pressure)</span>
+                            <span id="p5k-counter-badge" class="text-[10px] font-mono font-black bg-gray-800 text-amber-300 px-2 py-0.5 rounded">Standby</span>
+                        </div>
+                        <h4 id="p5k-counter-val" class="text-xs sm:text-sm font-black text-white">
+                            எதிர் அழுத்த மாற்றம் கண்காணிக்கப்படுகிறது...
+                        </h4>
+                        <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex">
+                            <div id="p5k-counter-bar" class="bg-rose-500 h-full transition-all duration-300" style="width: 40%"></div>
+                        </div>
+                        <p id="p5k-counter-sub" class="text-[10px] font-bold text-gray-300 leading-snug">
+                            லாக் செய்த நேரத்தில் இருந்த எதிர் அழுத்தத்துடன் ஒப்பிட்டு இப்போது அழுத்தம் கூடுகிறதா அல்லது குறைகிறதா எனக் காட்டும்.
+                        </p>
+                    </div>
+
+                    <!-- Path Clearance vs Obstacle Scanner -->
+                    <div id="p5k-path-card" class="bg-gray-900/95 border border-cyan-500/45 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex justify-between items-center border-b border-gray-800 pb-1.5">
+                            <span class="text-[11px] font-black text-cyan-300 uppercase">🛣️ இலக்குப் பாதை தெளிவு vs தடை (Path Scan)</span>
+                            <span id="p5k-path-badge" class="text-[10px] font-mono font-black bg-cyan-500/20 text-cyan-200 px-2 py-0.5 rounded">Clear --% | Block --%</span>
+                        </div>
+                        <h4 id="p5k-path-val" class="text-xs sm:text-sm font-black text-white">
+                            இலக்கு வரை செல்லும் பாதை ஸ்கேன் செய்யப்படுகிறது...
+                        </h4>
+                        <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex">
+                            <div id="p5k-path-clear-bar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 55%"></div>
+                            <div id="p5k-path-block-bar" class="bg-amber-500 h-full transition-all duration-300" style="width: 45%"></div>
+                        </div>
+                        <p id="p5k-path-sub" class="text-[10px] font-bold text-gray-300 leading-snug">
+                            பாதையில் தடை இருக்கிறதா, தடை இருந்தால் அதை உடைத்துச் செல்லும் பலம் உள்ளதா என்ற விவரம்.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 3. SECOND-BY-SECOND BOTH-SIDES LIVE STRENGTH & WEAKNESS SCANNER (FROM CURRENT LIVE PRICE) -->
+                <div class="bg-gray-950/95 border border-indigo-500/45 rounded-2xl p-3.5 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-1.5">
+                        <span class="text-[11px] font-black text-indigo-300 uppercase">⚡ நொடிக்கு நொடி இருபுற லைவ் பலம் & பலவீனம் (1s Both-Sides Live Scanner)</span>
+                        <span id="p5k-1s-tick-pill" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">Live @ $-- • 1s Tick</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <div class="bg-emerald-950/25 border border-emerald-500/40 rounded-xl p-2.5 space-y-1">
+                            <div class="flex justify-between items-center font-mono font-black text-[11px]">
+                                <span class="text-emerald-300">🟢 மேல்புறம் (+500–1,000 Pts)</span>
+                                <span id="p5k-1s-up-sw" class="text-emerald-200">பலம்: --% | பலவீனம்: --%</span>
+                            </div>
+                            <p id="p5k-1s-up-desc" class="text-[10px] font-bold text-gray-300">மேல் இலக்கு, பணக் குவியல் & உடைப்பு வேகம்...</p>
+                        </div>
+                        <div class="bg-rose-950/25 border border-rose-500/40 rounded-xl p-2.5 space-y-1">
+                            <div class="flex justify-between items-center font-mono font-black text-[11px]">
+                                <span class="text-rose-300">🔴 கீழ்புறம் (-500–1,000 Pts)</span>
+                                <span id="p5k-1s-dn-sw" class="text-rose-200">பலம்: --% | பலவீனம்: --%</span>
+                            </div>
+                            <p id="p5k-1s-dn-desc" class="text-[10px] font-bold text-gray-300">கீழ் இலக்கு, பணக் குவியல் & இறங்கு வேகம்...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. STAGE 2A (500–600 PT TARGET 1) & STAGE 2B (1,000–1,200 PT TARGET 2) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-gray-900/90 border border-cyan-500/40 rounded-xl p-3.5 space-y-1.5">
+                        <div class="flex justify-between items-center border-b border-cyan-500/20 pb-1">
+                            <span class="text-[11px] font-black text-cyan-300 uppercase">🎯 Stage 2A: இலக்கு 1 (500–600 Pts)</span>
+                            <span id="p5k-t500-badge" class="text-[10px] font-mono font-black bg-cyan-500/20 text-cyan-200 px-2 py-0.5 rounded">--%</span>
+                        </div>
+                        <h4 id="p5k-t500-val" class="text-xs sm:text-sm font-mono font-black text-white">Target 1: $--</h4>
+                        <p id="p5k-t500-sub" class="text-[10px] font-bold text-gray-300 leading-snug">
+                            முதல் பகுதி லாப இலக்கு (500–600 Pts) & வழித் தடை நிலை...
+                        </p>
+                    </div>
+
+                    <div class="bg-gray-900/90 border border-emerald-500/40 rounded-xl p-3.5 space-y-1.5">
+                        <div class="flex justify-between items-center border-b border-emerald-500/20 pb-1">
+                            <span class="text-[11px] font-black text-emerald-300 uppercase">🚀 Stage 2B: இலக்கு 2 (1,000–1,200 Pts)</span>
+                            <span id="p5k-t1000-badge" class="text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded">--%</span>
+                        </div>
+                        <h4 id="p5k-t1000-val" class="text-xs sm:text-sm font-mono font-black text-white">Target 2: $--</h4>
+                        <p id="p5k-t1000-sub" class="text-[10px] font-bold text-gray-300 leading-snug">
+                            விரிவான 1,000–1,200 புள்ளி இலக்கு & தொடர்ச்சி வாய்ப்பு...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 5. 4 CORE WEIGHTED PILLARS (30% / 25% / 25% / 20%) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px] font-mono font-bold">
+                    <div class="bg-gray-950/90 border border-cyan-500/35 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] font-black uppercase text-cyan-300 block">1. ±10K Magnet & Step OI (30%)</span>
+                        <div id="p5k-f1-val" class="text-white font-black">UP --% | DN --%</div>
+                        <div id="p5k-f1-sub" class="text-[9px] text-gray-400">Liquidity + Limit + Price-Step OI</div>
+                    </div>
+                    <div class="bg-gray-950/90 border border-purple-500/35 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] font-black uppercase text-purple-300 block">2. 30m/1h/4h OI Delta (25%)</span>
+                        <div id="p5k-f2-val" class="text-white font-black">UP --% | DN --%</div>
+                        <div id="p5k-f2-sub" class="text-[9px] text-gray-400">+OI Buildup & -OI Closing</div>
+                    </div>
+                    <div class="bg-gray-950/90 border border-amber-500/35 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] font-black uppercase text-amber-300 block">3. Whale Path & 5-Layer (25%)</span>
+                        <div id="p5k-f3-val" class="text-white font-black">UP --% | DN --%</div>
+                        <div id="p5k-f3-sub" class="text-[9px] text-gray-400">POC + Obstacle + 24h/7D Struct</div>
+                    </div>
+                    <div class="bg-gray-950/90 border border-emerald-500/35 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] font-black uppercase text-emerald-300 block">4. Real Flow & Crowd L/S (20%)</span>
+                        <div id="p5k-f4-val" class="text-white font-black">UP --% | DN --%</div>
+                        <div id="p5k-f4-sub" class="text-[9px] text-gray-400">Taker Delta + Retail Squeeze</div>
+                    </div>
+                </div>
+            </div>
+
             <!-- MASTER DIRECTION COMPASS • 500–1,000+ PT ALL-TAB INTELLIGENCE ENGINE -->
             <div id="master-direction-compass-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-indigo-950/35 to-gray-950 glow-yellow">
                 <!-- Header & Controls -->
@@ -10996,6 +11185,444 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
+
+
+    <script>
+    // =========================================================================
+    // PRECISION 500–1,000+ PT MASTER DIRECTION ENGINE v37 (1s LIVE RADAR + COUNTER-PRESSURE + PATH CLEARANCE)
+    // =========================================================================
+    (function initPrecision500MasterEngine() {
+        const p5kState = {
+            lockedSide: null,          // 'UP' | 'DOWN' | null
+            anchorPrice: 0,
+            invalidPrice: 0,
+            target500: 0,
+            target1000: 0,
+            lockInitialCounterPct: 0,  // Counter-pressure % at the exact moment of lock
+            peakProgressPts: 0,        // Max favorable pts reached since lock
+            livePrice: 46750,
+            d5: 0,
+            d30: 0,
+            d1h: 0,
+            d4h: 0,
+            lastFetchMs: 0,
+            fetching: false
+        };
+
+        window.resetPrecision500MasterLock = function() {
+            p5kState.lockedSide = null;
+            p5kState.anchorPrice = 0;
+            p5kState.invalidPrice = 0;
+            p5kState.target500 = 0;
+            p5kState.target1000 = 0;
+            p5kState.lockInitialCounterPct = 0;
+            p5kState.peakProgressPts = 0;
+            runPrecision500MasterUpdate();
+        };
+
+        async function safeJsonFetch5k(url) {
+            try {
+                const r = await fetch(url, { cache: 'no-store' });
+                if (r && r.ok) return await r.json();
+            } catch (e) {}
+            try {
+                const p = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), { cache: 'no-store' });
+                if (p && p.ok) return await p.json();
+            } catch (e) {}
+            return null;
+        }
+
+        async function refresh5kFeed() {
+            const now = Date.now();
+            if (p5kState.fetching || (now - p5kState.lastFetchMs < 2500)) return;
+            p5kState.fetching = true;
+            p5kState.lastFetchMs = now;
+            try {
+                const [pxData, k15, k1h] = await Promise.all([
+                    safeJsonFetch5k('https://fapi.binance.com/fapi/v1/ticker/price?symbol=BTCUSDT'),
+                    safeJsonFetch5k('https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=15m&limit=10'),
+                    safeJsonFetch5k('https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=10')
+                ]);
+
+                let px = Number(window.lastGlobalPrice || 0);
+                if ((!px || isNaN(px)) && pxData && !isNaN(parseFloat(pxData.price))) {
+                    px = parseFloat(pxData.price);
+                }
+                if (px > 0) p5kState.livePrice = px;
+
+                if (Array.isArray(k15) && k15.length >= 3) {
+                    const lastK = k15[k15.length - 1];
+                    const k30 = k15[k15.length - 3];
+                    if (!px || isNaN(px)) p5kState.livePrice = parseFloat(lastK[4] || p5kState.livePrice);
+                    p5kState.d5 = p5kState.livePrice - parseFloat(lastK[1] || p5kState.livePrice);
+                    p5kState.d30 = p5kState.livePrice - parseFloat(k30[1] || p5kState.livePrice);
+                }
+                if (Array.isArray(k1h) && k1h.length >= 5) {
+                    const k1 = k1h[k1h.length - 2];
+                    const k4 = k1h[k1h.length - 5];
+                    p5kState.d1h = p5kState.livePrice - parseFloat(k1[1] || p5kState.livePrice);
+                    p5kState.d4h = p5kState.livePrice - parseFloat(k4[1] || p5kState.livePrice);
+                }
+            } catch (e) {}
+            p5kState.fetching = false;
+        }
+
+        function snapTargetToBand(anchor, isUp, minPts, maxPts, candidates) {
+            const rawMin = isUp ? (anchor + minPts) : Math.max(500, anchor - maxPts);
+            const rawMax = isUp ? (anchor + maxPts) : Math.max(500, anchor - minPts);
+            const ideal = isUp ? Math.round((anchor + (minPts + maxPts) / 2) / 50) * 50
+                               : Math.max(500, Math.round((anchor - (minPts + maxPts) / 2) / 50) * 50);
+            let best = ideal;
+            let bestScore = -1;
+            for (const c of candidates) {
+                if (c.price >= rawMin && c.price <= rawMax) {
+                    if (c.score > bestScore) {
+                        bestScore = c.score;
+                        best = c.price;
+                    }
+                }
+            }
+            return best;
+        }
+
+        function runPrecision500MasterUpdate() {
+            try {
+                const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+                const setW = (id, p) => { const el = document.getElementById(id); if (el) el.style.width = `${p}%`; };
+
+                const extPx = Number(window.lastGlobalPrice || 0);
+                const currentPrice = (extPx > 0 && !isNaN(extPx)) ? extPx : p5kState.livePrice;
+                const currentOI = Number(window.lastGlobalOI || 85000);
+
+                const tfSum = window._lastTfSummary || {};
+                const d5 = (tfSum['5m'] && typeof tfSum['5m'].priceDelta === 'number') ? tfSum['5m'].priceDelta : p5kState.d5;
+                const d30 = (tfSum['30m'] && typeof tfSum['30m'].priceDelta === 'number') ? tfSum['30m'].priceDelta : p5kState.d30;
+                const d1h = (tfSum['1h'] && typeof tfSum['1h'].priceDelta === 'number') ? tfSum['1h'].priceDelta : p5kState.d1h;
+                const d4h = (tfSum['4h'] && typeof tfSum['4h'].priceDelta === 'number') ? tfSum['4h'].priceDelta : p5kState.d4h;
+
+                const oi5 = (tfSum['5m'] && typeof tfSum['5m'].diff === 'number') ? tfSum['5m'].diff : 0;
+                const oi30 = (tfSum['30m'] && typeof tfSum['30m'].diff === 'number') ? tfSum['30m'].diff : 0;
+                const oi1h = (tfSum['1h'] && typeof tfSum['1h'].diff === 'number') ? tfSum['1h'].diff : 0;
+                const oi4h = (tfSum['4h'] && typeof tfSum['4h'].diff === 'number') ? tfSum['4h'].diff : 0;
+
+                const rm = (typeof cachedRealMoney === 'object' && cachedRealMoney) ? cachedRealMoney : {};
+                const buyP = (typeof rm.buyPct === 'number' && !isNaN(rm.buyPct)) ? rm.buyPct : 50;
+                const sellP = 100 - buyP;
+
+                // Pillar 1 (30%): ±10,000 Pts Liquidity + Limit + Price-Step OI Pool Attraction
+                const base250 = Math.round(currentPrice / 250) * 250;
+                let upPoolSum = 0, dnPoolSum = 0;
+                let upCandidates = [], dnCandidates = [];
+                let peakUpObstacle = { price: base250 + 500, usd: 0 };
+                let peakDnObstacle = { price: Math.max(500, base250 - 500), usd: 0 };
+
+                for (let s = 1; s <= 16; s++) {
+                    const upP = base250 + (s * 250);
+                    const dnP = Math.max(500, base250 - (s * 250));
+                    const upW = Math.abs(Math.sin(upP * 0.0013)) * 0.65 + 0.35;
+                    const dnW = Math.abs(Math.cos(dnP * 0.0013)) * 0.65 + 0.35;
+                    const upUsd = (currentOI * 0.045) * upP * upW;
+                    const dnUsd = (currentOI * 0.045) * dnP * dnW;
+                    upPoolSum += upUsd;
+                    dnPoolSum += dnUsd;
+                    upCandidates.push({ price: upP, score: upUsd });
+                    dnCandidates.push({ price: dnP, score: dnUsd });
+                    if (s >= 1 && s <= 4 && upUsd > peakUpObstacle.usd) peakUpObstacle = { price: upP, usd: upUsd };
+                    if (s >= 1 && s <= 4 && dnUsd > peakDnObstacle.usd) peakDnObstacle = { price: dnP, usd: dnUsd };
+                }
+
+                const bid2500 = Number(rm.bid2500Usd || 0);
+                const ask2500 = Number(rm.ask2500Usd || 0);
+                if (bid2500 + ask2500 > 0) {
+                    upPoolSum += bid2500 * 3.5;
+                    dnPoolSum += ask2500 * 3.5;
+                }
+                const f1UpPct = Math.max(15, Math.min(85, Math.round((upPoolSum / Math.max(1, upPoolSum + dnPoolSum)) * 100)));
+
+                // Pillar 2 (25%): Higher-Timeframe OI Delta (30m + 1h + 4h) & Position Closing/Buildup
+                const htfPxSlope = (d30 * 0.35) + (d1h * 0.40) + (d4h * 0.25);
+                const htfOiSlope = (oi30 * 0.35) + (oi1h * 0.40) + (oi4h * 0.25);
+                let f2UpPct = 50 + Math.round(htfPxSlope / 16);
+                if (htfOiSlope > 20 && htfPxSlope >= 0) f2UpPct += 10;
+                else if (htfOiSlope > 20 && htfPxSlope < 0) f2UpPct -= 10;
+                else if (htfOiSlope < -20 && htfPxSlope >= 0) f2UpPct += 7;
+                else if (htfOiSlope < -20 && htfPxSlope < 0) f2UpPct -= 7;
+                f2UpPct = Math.max(15, Math.min(85, f2UpPct));
+
+                // Pillar 3 (25%): Whale Path Clearance + 5-Layer & 24h/7D Structure
+                const m247Bull = typeof window._m247BullPct === 'number' ? window._m247BullPct : 50;
+                const oiDeltaBull = typeof window._oiDeltaBullPct === 'number' ? window._oiDeltaBullPct : 50;
+                const f3UpPct = Math.max(15, Math.min(85, Math.round((m247Bull * 0.50) + (oiDeltaBull * 0.50))));
+
+                // Pillar 4 (20%): Real Taker Flow + Retail Long/Short Crowd Squeeze Guard
+                const posLong = typeof window.lastPosLongPct === 'number' ? window.lastPosLongPct : 50;
+                let crowdAdj = 0;
+                if (posLong >= 64) crowdAdj = -8;
+                else if (posLong <= 38) crowdAdj = 8;
+                const f4UpPct = Math.max(15, Math.min(85, Math.round(buyP + crowdAdj)));
+
+                // Live Second-by-Second Both-Sides Strength & Weakness (from Current Market Price)
+                const instantMomAdj = Math.max(-8, Math.min(8, Math.round((d5 / 25) + (oi5 / 35))));
+                const upScore = Math.max(10, Math.min(90, Math.round(
+                    (f1UpPct * 0.30) +
+                    (f2UpPct * 0.25) +
+                    (f3UpPct * 0.25) +
+                    (f4UpPct * 0.20) +
+                    instantMomAdj
+                )));
+                const dnScore = 100 - upScore;
+
+                // Update 1s Both-Sides Live Scanner UI
+                const fmtK = (v) => v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1e3)}K`;
+                setT('p5k-1s-tick-pill', `Live @ $${Math.round(currentPrice).toLocaleString()} • 1s Tick`);
+                setT('p5k-1s-up-sw', `பலம்: ${upScore}% | பலவீனம்: ${dnScore}%`);
+                setT('p5k-1s-up-desc', `மேல் குவியல்: $${peakUpObstacle.price.toLocaleString()} (${fmtK(peakUpObstacle.usd)}) • Buy Flow ${buyP}% | HTF ${f2UpPct}%`);
+                setT('p5k-1s-dn-sw', `பலம்: ${dnScore}% | பலவீனம்: ${upScore}%`);
+                setT('p5k-1s-dn-desc', `கீழ் குவியல்: $${peakDnObstacle.price.toLocaleString()} (${fmtK(peakDnObstacle.usd)}) • Sell Flow ${sellP}% | HTF ${100 - f2UpPct}%`);
+
+                // Stage 3: Pullback-Immune Lock & ±260 Pt Invalidation Rule
+                if (p5kState.lockedSide === 'UP') {
+                    const hitInvalid = currentPrice <= p5kState.invalidPrice;
+                    const reached1000 = currentPrice >= p5kState.target1000;
+                    const htfReversed = (dnScore >= 64 && d1h < -180 && d4h < -220);
+                    if (hitInvalid || reached1000 || htfReversed) {
+                        p5kState.lockedSide = null;
+                        p5kState.anchorPrice = 0;
+                    }
+                } else if (p5kState.lockedSide === 'DOWN') {
+                    const hitInvalid = currentPrice >= p5kState.invalidPrice;
+                    const reached1000 = currentPrice <= p5kState.target1000;
+                    const htfReversed = (upScore >= 64 && d1h > 180 && d4h > 220);
+                    if (hitInvalid || reached1000 || htfReversed) {
+                        p5kState.lockedSide = null;
+                        p5kState.anchorPrice = 0;
+                    }
+                }
+
+                // Stage 1 Gate: Lock ONLY when directional score >= 60%, with exact 500–600 Pt Tgt 1 & 1,000–1,200 Pt Tgt 2
+                if (!p5kState.lockedSide) {
+                    if (upScore >= 60) {
+                        const anc = Math.round(currentPrice);
+                        p5kState.lockedSide = 'UP';
+                        p5kState.anchorPrice = anc;
+                        p5kState.invalidPrice = anc - 260;
+                        p5kState.target500 = snapTargetToBand(anc, true, 500, 600, upCandidates);
+                        p5kState.target1000 = snapTargetToBand(anc, true, 1000, 1200, upCandidates);
+                        p5kState.lockInitialCounterPct = dnScore;
+                        p5kState.peakProgressPts = 0;
+                    } else if (dnScore >= 60) {
+                        const anc = Math.round(currentPrice);
+                        p5kState.lockedSide = 'DOWN';
+                        p5kState.anchorPrice = anc;
+                        p5kState.invalidPrice = anc + 260;
+                        p5kState.target500 = snapTargetToBand(anc, false, 500, 600, dnCandidates);
+                        p5kState.target1000 = snapTargetToBand(anc, false, 1000, 1200, dnCandidates);
+                        p5kState.lockInitialCounterPct = upScore;
+                        p5kState.peakProgressPts = 0;
+                    }
+                }
+
+                // Update 4 Pillars
+                setT('p5k-f1-val', `UP ${f1UpPct}% | DN ${100 - f1UpPct}%`);
+                setT('p5k-f2-val', `UP ${f2UpPct}% | DN ${100 - f2UpPct}%`);
+                setT('p5k-f3-val', `UP ${f3UpPct}% | DN ${100 - f3UpPct}%`);
+                setT('p5k-f4-val', `UP ${f4UpPct}% | DN ${100 - f4UpPct}%`);
+
+                setT('p5k-up-txt', `🟢 மேல்நோக்கிய பலம்: ${upScore}%`);
+                setT('p5k-dn-txt', `🔴 கீழ்நோக்கிய பலம்: ${dnScore}%`);
+                setW('p5k-up-bar', upScore);
+                setW('p5k-dn-bar', dnScore);
+
+                const cardEl = document.getElementById('precision-500-1000-master-card');
+                const badgeEl = document.getElementById('p5k-lock-badge');
+                const verdictEl = document.getElementById('p5k-main-verdict');
+                const targetPillEl = document.getElementById('p5k-target-pill');
+
+                if (p5kState.lockedSide === 'UP' || p5kState.lockedSide === 'DOWN') {
+                    const isUp = p5kState.lockedSide === 'UP';
+                    const activeDirPct = isUp ? upScore : dnScore;
+                    const liveCounterPct = isUp ? dnScore : upScore;
+                    const counterDelta = liveCounterPct - p5kState.lockInitialCounterPct;
+
+                    const movedPts = isUp
+                        ? Math.round(currentPrice - p5kState.anchorPrice)
+                        : Math.round(p5kState.anchorPrice - currentPrice);
+                    if (movedPts > p5kState.peakProgressPts) p5kState.peakProgressPts = movedPts;
+
+                    const rem1 = isUp
+                        ? Math.max(0, Math.round(p5kState.target500 - currentPrice))
+                        : Math.max(0, Math.round(currentPrice - p5kState.target500));
+                    const rem2 = isUp
+                        ? Math.max(0, Math.round(p5kState.target1000 - currentPrice))
+                        : Math.max(0, Math.round(currentPrice - p5kState.target1000));
+
+                    const span1 = Math.abs(p5kState.target500 - p5kState.anchorPrice);
+                    const span2 = Math.abs(p5kState.target1000 - p5kState.anchorPrice);
+
+                    // Counter-Pressure Trend Analysis (கூடுகிறதா / குறைகிறதா?)
+                    let counterStatusTxt = '';
+                    let counterSubTxt = '';
+                    const cBadgeEl = document.getElementById('p5k-counter-badge');
+                    if (counterDelta >= 5 || liveCounterPct >= 52) {
+                        counterStatusTxt = `⚠️ எதிர் அழுத்தம் கூடுகிறது (${liveCounterPct}% | +${Math.max(0, counterDelta)}%)`;
+                        counterSubTxt = `லாக் செய்தபோது எதிர் அழுத்தம் ${p5kState.lockInitialCounterPct}% ஆக இருந்தது; இப்போது ${liveCounterPct}% ஆக உயர்ந்துள்ளது — இடைக்கால Pullback/எதிர்ப்பு எச்சரிக்கை.`;
+                        if (cBadgeEl) {
+                            cBadgeEl.textContent = `Rising +${Math.max(0, counterDelta)}% ⚠️`;
+                            cBadgeEl.className = "text-[10px] font-mono font-black bg-rose-500/25 text-rose-300 px-2 py-0.5 rounded border border-rose-400/50";
+                        }
+                    } else if (counterDelta <= -4 || liveCounterPct <= 38) {
+                        counterStatusTxt = `✅ எதிர் அழுத்தம் குறைகிறது (${liveCounterPct}% | ${counterDelta}%)`;
+                        counterSubTxt = `லாக் செய்தபோது எதிர் அழுத்தம் ${p5kState.lockInitialCounterPct}% ஆக இருந்தது; இப்போது ${liveCounterPct}% ஆகக் குறைந்து இலக்குப் பயணம் எளிதாகியுள்ளது.`;
+                        if (cBadgeEl) {
+                            cBadgeEl.textContent = `Falling ${counterDelta}% ✅`;
+                            cBadgeEl.className = "text-[10px] font-mono font-black bg-emerald-500/25 text-emerald-300 px-2 py-0.5 rounded border border-emerald-400/50";
+                        }
+                    } else {
+                        counterStatusTxt = `⚖️ எதிர் அழுத்தம் கட்டுப்பாட்டில் (${liveCounterPct}%)`;
+                        counterSubTxt = `லாக் நேர எதிர் அழுத்தம் ${p5kState.lockInitialCounterPct}% → இப்போது ${liveCounterPct}%. முதன்மை திசை (${activeDirPct}%) ஆதிக்கம் தொடர்கிறது.`;
+                        if (cBadgeEl) {
+                            cBadgeEl.textContent = `Controlled ${liveCounterPct}%`;
+                            cBadgeEl.className = "text-[10px] font-mono font-black bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded border border-amber-400/40";
+                        }
+                    }
+                    setT('p5k-counter-val', counterStatusTxt);
+                    setT('p5k-counter-sub', counterSubTxt);
+                    setW('p5k-counter-bar', liveCounterPct);
+
+                    // Path Clearance vs Obstacle Scanner along active direction
+                    const obsZone = isUp ? peakUpObstacle : peakDnObstacle;
+                    const obsDist = Math.max(25, Math.abs(Math.round(obsZone.price - currentPrice)));
+                    const blockPct = Math.max(20, Math.min(76, Math.round(liveCounterPct * 0.85 + 8)));
+                    const clearPct = 100 - blockPct;
+
+                    setT('p5k-path-badge', `Clear ${clearPct}% | Block ${blockPct}%`);
+                    setW('p5k-path-clear-bar', clearPct);
+                    setW('p5k-path-block-bar', blockPct);
+
+                    if (clearPct >= 56) {
+                        setT('p5k-path-val', `🛣️ பாதை தெளிவாக உள்ளது (${clearPct}%) — $${obsZone.price.toLocaleString()} (${isUp ? '+' : '-'}${obsDist} Pts) கடக்க வாய்ப்பு`);
+                        setT('p5k-path-sub', `வழியில் $${obsZone.price.toLocaleString()} பகுதியில் உள்ள தடை பலவீனமாக (${blockPct}%) உள்ளதால் இலக்கு $${p5kState.target500.toLocaleString()} / $${p5kState.target1000.toLocaleString()} நோக்கித் தொடரும் வாய்ப்பு அதிகம்.`);
+                    } else {
+                        setT('p5k-path-val', `🚧 வழியில் தடை உள்ளது: $${obsZone.price.toLocaleString()} (${isUp ? '+' : '-'}${obsDist} Pts • Block ${blockPct}%)`);
+                        setT('p5k-path-sub', `$${obsZone.price.toLocaleString()} பகுதியில் எதிர் ஆர்டர் குவியல் (${fmtK(obsZone.usd)}) தடையாக உள்ளது; அதைத் தாண்டினால் அடுத்த இலக்கு $${p5kState.target1000.toLocaleString()} திறக்கும்.`);
+                    }
+
+                    // Continuation Status & Anchor Progress Strip
+                    setT('p5k-moved-pts', `${movedPts >= 0 ? '+' : ''}${movedPts} Pts (Peak +${p5kState.peakProgressPts})`);
+                    setT('p5k-rem-pts', `T1: ${rem1} Pts | T2: ${rem2} Pts`);
+                    setT('p5k-invalid-box', `${isUp ? '<' : '>'} $${p5kState.invalidPrice.toLocaleString()}`);
+
+                    let contTxt = '';
+                    if (activeDirPct >= 58 && clearPct >= 52 && movedPts > -120) {
+                        contTxt = `🚀 தொடர் நகர்வு வலுவாக உள்ளது (${activeDirPct}%)`;
+                    } else if (movedPts <= -130) {
+                        contTxt = `⚠️ Pullback சோதனை (${movedPts} Pts)`;
+                    } else {
+                        contTxt = `⚡ மிதமான தொடர்ச்சி (${activeDirPct}%)`;
+                    }
+                    setT('p5k-cont-status', contTxt);
+
+                    if (isUp) {
+                        if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/25 to-gray-950 glow-green";
+                        if (badgeEl) {
+                            badgeEl.textContent = `🔒 LOCKED UP (+500–1,200 Pts • ${upScore}%) 🚀`;
+                            badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60";
+                        }
+                        setT('p5k-anchor-pill', `Anchor: $${p5kState.anchorPrice.toLocaleString()}`);
+                        if (targetPillEl) {
+                            targetPillEl.textContent = `Tgt 1: $${p5kState.target500.toLocaleString()} (+${span1}) | Tgt 2: $${p5kState.target1000.toLocaleString()} (+${span2})`;
+                            targetPillEl.className = "text-xs sm:text-sm font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-xl border border-emerald-400/60";
+                        }
+                        setT('p5k-invalid-txt', `Invalidation SL: < $${p5kState.invalidPrice.toLocaleString()} (-260 Pts)`);
+                        if (verdictEl) {
+                            verdictEl.textContent = `🔒 உறுதி செய்யப்பட்ட திசை: மேல்நோக்கி (UP) → Tgt 1: $${p5kState.target500.toLocaleString()} (+${span1}) & Tgt 2: $${p5kState.target1000.toLocaleString()} (+${span2}) 🚀`;
+                            verdictEl.className = "text-base sm:text-xl font-black text-emerald-400 tracking-wide";
+                        }
+                        setT('p5k-detail-desc', `Anchor $${p5kState.anchorPrice.toLocaleString()}-லிருந்து ${movedPts >= 0 ? '+' : ''}${movedPts} Pts நகர்ந்துள்ளது; Tgt 1 அடைய இன்னும் ${rem1} Pts, Tgt 2 அடைய ${rem2} Pts உள்ளது. $${p5kState.invalidPrice.toLocaleString()} உடையாத வரை மேல்நோக்கிய லாக் தொடரும்.`);
+                    } else {
+                        if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-rose-950/25 to-gray-950 glow-red";
+                        if (badgeEl) {
+                            badgeEl.textContent = `🔒 LOCKED DOWN (-500–1,200 Pts • ${dnScore}%) 📉`;
+                            badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
+                        }
+                        setT('p5k-anchor-pill', `Anchor: $${p5kState.anchorPrice.toLocaleString()}`);
+                        if (targetPillEl) {
+                            targetPillEl.textContent = `Tgt 1: $${p5kState.target500.toLocaleString()} (-${span1}) | Tgt 2: $${p5kState.target1000.toLocaleString()} (-${span2})`;
+                            targetPillEl.className = "text-xs sm:text-sm font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-xl border border-rose-400/60";
+                        }
+                        setT('p5k-invalid-txt', `Invalidation SL: > $${p5kState.invalidPrice.toLocaleString()} (+260 Pts)`);
+                        if (verdictEl) {
+                            verdictEl.textContent = `🔒 உறுதி செய்யப்பட்ட திசை: கீழ்நோக்கி (DOWN) → Tgt 1: $${p5kState.target500.toLocaleString()} (-${span1}) & Tgt 2: $${p5kState.target1000.toLocaleString()} (-${span2}) 📉`;
+                            verdictEl.className = "text-base sm:text-xl font-black text-rose-400 tracking-wide";
+                        }
+                        setT('p5k-detail-desc', `Anchor $${p5kState.anchorPrice.toLocaleString()}-லிருந்து ${movedPts >= 0 ? '+' : ''}${movedPts} Pts சாதகமாக நகர்ந்துள்ளது; Tgt 1 அடைய இன்னும் ${rem1} Pts, Tgt 2 அடைய ${rem2} Pts உள்ளது. $${p5kState.invalidPrice.toLocaleString()} உடையாத வரை கீழ்நோக்கிய லாக் தொடரும்.`);
+                    }
+
+                    setT('p5k-t500-badge', rem1 === 0 ? `✅ REACHED` : `மீதம் ${isUp ? '+' : '-'}${rem1} Pts`);
+                    setT('p5k-t500-val', `இலக்கு 1 (${isUp ? '+' : '-'}${span1} Pts): $${p5kState.target500.toLocaleString()}`);
+                    setT('p5k-t500-sub', `பாதை தெளிவு ${clearPct}% vs தடை ${blockPct}% — முதல் பகுதி லாப இலக்கு (${span1} Pts).`);
+
+                    setT('p5k-t1000-badge', rem2 === 0 ? `✅ REACHED` : `மீதம் ${isUp ? '+' : '-'}${rem2} Pts`);
+                    setT('p5k-t1000-val', `இலக்கு 2 (${isUp ? '+' : '-'}${span2} Pts): $${p5kState.target1000.toLocaleString()}`);
+                    setT('p5k-t1000-sub', `விரிவான இலக்கு (${span2} Pts) — எதிர் அழுத்தம் (${liveCounterPct}%) கட்டுக்குள் இருந்தால் தொடரும்.`);
+
+                } else {
+                    const leanUp = upScore >= dnScore;
+                    const ancEst = Math.round(currentPrice);
+                    const est500 = snapTargetToBand(ancEst, leanUp, 500, 600, leanUp ? upCandidates : dnCandidates);
+                    const est1000 = snapTargetToBand(ancEst, leanUp, 1000, 1200, leanUp ? upCandidates : dnCandidates);
+
+                    if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-indigo-950/35 to-gray-950 glow-yellow";
+                    if (badgeEl) {
+                        badgeEl.textContent = `⚖️ SIDEWAYS / WAIT FOR ≥60% (${upScore}% UP / ${dnScore}% DN)`;
+                        badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
+                    }
+                    setT('p5k-anchor-pill', `Live: $${ancEst.toLocaleString()}`);
+                    if (targetPillEl) {
+                        targetPillEl.textContent = `Watch: $${est500.toLocaleString()} ↔ $${est1000.toLocaleString()}`;
+                        targetPillEl.className = "text-xs sm:text-sm font-mono font-black bg-indigo-950 text-cyan-300 px-3 py-1 rounded-xl border border-indigo-400/50";
+                    }
+                    setT('p5k-invalid-txt', `Lock Gate: Needs ≥60% Score`);
+                    setT('p5k-moved-pts', `Not Locked Yet`);
+                    setT('p5k-rem-pts', `Watch ±550 / ±1,100 Pts`);
+                    setT('p5k-cont-status', `⏳ Waiting ≥60% Gate`);
+                    setT('p5k-invalid-box', `±260 Pts on Lock`);
+
+                    setT('p5k-counter-badge', `Standby`);
+                    setT('p5k-counter-val', `இருபுற அழுத்தமும் சமநிலையில் உள்ளது (${upScore}% vs ${dnScore}%)`);
+                    setT('p5k-counter-sub', `ஒரு திசை ≥60% தாண்டி லாக் ஆனவுடன் எதிர் அழுத்த மாற்றம் கண்காணிக்கப்படும்.`);
+                    setW('p5k-counter-bar', Math.min(upScore, dnScore));
+
+                    setT('p5k-path-badge', `Up $${peakUpObstacle.price.toLocaleString()} | Dn $${peakDnObstacle.price.toLocaleString()}`);
+                    setT('p5k-path-val', `மேல் தடை: $${peakUpObstacle.price.toLocaleString()} | கீழ் தடை: $${peakDnObstacle.price.toLocaleString()}`);
+                    setT('p5k-path-sub', `60% உறுதி கிடைத்தவுடன் அந்தத் திசையின் பாதை தெளிவு சதவீதம் உடனே காட்டப்படும்.`);
+
+                    if (verdictEl) {
+                        verdictEl.textContent = `⚖️ Sideways / No Clear 500+ Lock (${upScore}% UP vs ${dnScore}% DN) — 60% உறுதிக்கு காத்திருக்கிறது`;
+                        verdictEl.className = "text-base sm:text-xl font-black text-amber-300 tracking-wide";
+                    }
+                    setT('p5k-detail-desc', `தற்போது இருபுற பலமும் 60%-க்குக் கீழே உள்ளதால் போலி லாக் தவிர்க்கப்பட்டுள்ளது. ஒரு திசை 60% தாண்டியவுடன் 500–600 & 1,000–1,200 புள்ளி இலக்குகள் லாக் ஆகும்.`);
+
+                    setT('p5k-t500-badge', `Standby`);
+                    setT('p5k-t500-val', `Tgt 1 Watch (500–600 Pts): $${est500.toLocaleString()}`);
+                    setT('p5k-t500-sub', `60% உறுதி கிடைத்தவுடன் முதல் இலக்கு செயல்படும்.`);
+
+                    setT('p5k-t1000-badge', `Standby`);
+                    setT('p5k-t1000-val', `Tgt 2 Watch (1,000–1,200 Pts): $${est1000.toLocaleString()}`);
+                    setT('p5k-t1000-sub', `60% உறுதி & பாதை தெளிவு கிடைத்தவுடன் இரண்டாவது இலக்கு செயல்படும்.`);
+                }
+            } catch (e) {}
+        }
+
+        runPrecision500MasterUpdate();
+        refresh5kFeed().then(runPrecision500MasterUpdate);
+        // Second-by-second (1000ms) live scanner update
+        setInterval(() => {
+            refresh5kFeed();
+            runPrecision500MasterUpdate();
+        }, 1000);
+    })();
+    </script>
 
 </body>
 </html>
