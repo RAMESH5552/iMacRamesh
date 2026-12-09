@@ -12190,11 +12190,16 @@ if ('serviceWorker' in navigator) {
             updateThousandPtEngine();
         };
 
-        function scanPathAndDipGuard(px, oi, d5, d10, d30, buyP, sellP) {
+        function scanPathAndDipGuard(px, oi, d5, d10, d30, buyP, sellP, activeTarget1000, isLockedUp) {
             const base250 = Math.round(px / 250) * 250;
             let upPool = 0, dnPool = 0;
             let nearestUpWall = { price: base250 + 500, dist: 500, usd: 0, strPct: 50 };
             let nearestDnWall = { price: Math.max(500, base250 - 500), dist: 500, usd: 0, strPct: 50 };
+
+            // Pre-target walls (inside the 1,000-pt target horizon)
+            let preTargetUpWall = null;
+            let preTargetDnWall = null;
+            const t1k = Number(activeTarget1000 || 0);
 
             for (let s = 1; s <= 16; s++) {
                 const uP = base250 + (s * 250);
@@ -12204,12 +12209,15 @@ if ('serviceWorker' in navigator) {
                 upPool += uUsd;
                 dnPool += dUsd;
 
+                const uStr = Math.min(88, Math.max(35, Math.round(48 + (uUsd / Math.max(1, uUsd + dUsd)) * 40)));
+                const dStr = Math.min(88, Math.max(35, Math.round(48 + (dUsd / Math.max(1, uUsd + dUsd)) * 40)));
+
                 if (uP > px + 80 && uUsd > nearestUpWall.usd) {
                     nearestUpWall = {
                         price: uP,
                         dist: Math.max(80, Math.round(uP - px)),
                         usd: uUsd,
-                        strPct: Math.min(88, Math.max(35, Math.round(48 + (uUsd / Math.max(1, uUsd + dUsd)) * 40)))
+                        strPct: uStr
                     };
                 }
                 if (dP < px - 80 && dUsd > nearestDnWall.usd) {
@@ -12217,8 +12225,20 @@ if ('serviceWorker' in navigator) {
                         price: dP,
                         dist: Math.max(80, Math.round(px - dP)),
                         usd: dUsd,
-                        strPct: Math.min(88, Math.max(35, Math.round(48 + (dUsd / Math.max(1, uUsd + dUsd)) * 40)))
+                        strPct: dStr
                     };
+                }
+
+                // Check walls strictly BEFORE the active 1,000-pt target
+                if (t1k > 0 && isLockedUp && uP > px + 60 && uP < t1k - 40) {
+                    if (!preTargetUpWall || uUsd > preTargetUpWall.usd) {
+                        preTargetUpWall = { price: uP, dist: Math.max(60, Math.round(uP - px)), usd: uUsd, strPct: uStr };
+                    }
+                }
+                if (t1k > 0 && !isLockedUp && dP < px - 60 && dP > t1k + 40) {
+                    if (!preTargetDnWall || dUsd > preTargetDnWall.usd) {
+                        preTargetDnWall = { price: dP, dist: Math.max(60, Math.round(px - dP)), usd: dUsd, strPct: dStr };
+                    }
                 }
             }
 
@@ -12229,18 +12249,14 @@ if ('serviceWorker' in navigator) {
                 dnPool += ask25 * 3.0;
             }
 
-            // Detect immediate ~70-120 pt dip / liquidity pocket below or spike above
-            // 1. Sudden 5m candle jump (> +35 pts) often triggers a ~80-100 pt pullback right after locking
             const spikeExhaustionUp = (d5 > 35 && buyP < 58);
             const spikeExhaustionDn = (d5 < -35 && sellP < 58);
 
-            // 2. Order book imbalance right near current price (±250 pts)
             const bid500 = Number((typeof cachedRealMoney === 'object' && cachedRealMoney && cachedRealMoney.bid500Usd) || 0);
             const ask500 = Number((typeof cachedRealMoney === 'object' && cachedRealMoney && cachedRealMoney.ask500Usd) || 0);
             const nearAskHeavy = (ask500 > 0 && bid500 > 0 && ask500 > bid500 * 1.28);
             const nearBidHeavy = (ask500 > 0 && bid500 > 0 && bid500 > ask500 * 1.28);
 
-            // 3. Dip / liquidity pocket distance (~80-120 pts)
             const dipZoneUp = Math.round(px - 95);
             const dipZoneDn = Math.round(px + 95);
             const hasDipPocketUp = spikeExhaustionUp || nearAskHeavy || (d10 < -15);
@@ -12254,6 +12270,8 @@ if ('serviceWorker' in navigator) {
                 p3Dn,
                 nearestUpWall,
                 nearestDnWall,
+                preTargetUpWall,
+                preTargetDnWall,
                 hasDipPocketUp,
                 hasDipPocketDn,
                 dipZoneUp,
@@ -12307,7 +12325,10 @@ if ('serviceWorker' in navigator) {
                 const p2Dn = 100 - p2Up;
 
                 // PILLAR 3 (20%): Path Clearance, ±10K Liquidity Magnet & Dip Guard
-                const pathScan = scanPathAndDipGuard(px, oi, d5, d10, d30, buyP, sellP);
+                const pathScan = scanPathAndDipGuard(
+                    px, oi, d5, d10, d30, buyP, sellP,
+                    k1kState.target1000, k1kState.lockedSide === 'UP'
+                );
                 const p3Up = pathScan.p3Up;
                 const p3Dn = pathScan.p3Dn;
 
@@ -12372,8 +12393,6 @@ if ('serviceWorker' in navigator) {
                     }
                 }
 
-                // PRE-LOCK LIQUIDITY & DIP GUARD:
-                // Prevents locking right before a ~70-100 pt dip/sweep or into a heavy adjacent sell/buy wall
                 if (!k1kState.lockedSide) {
                     const canLockUp = (
                         totalUp >= 72 &&
@@ -12443,18 +12462,22 @@ if ('serviceWorker' in navigator) {
                     setT('k1k-rem-1000', rem1000 === 0 ? '🏆 +1,000 PTS ACHIEVED!' : `${rem1000} Pts to $1,000 Tgt`);
                     setT('k1k-invalid-box', `${isUp ? '<' : '>'} $${k1kState.invalidPrice.toLocaleString()} (±320)`);
 
-                    // Forward Obstacle along locked path
-                    const aheadWall = isUp ? pathScan.nearestUpWall : pathScan.nearestDnWall;
-                    const aheadDist = Math.max(20, Math.abs(Math.round(aheadWall.price - px)));
-                    const wallBlocksTarget = aheadWall.strPct >= 62;
-                    setT('k1k-obs-badge', wallBlocksTarget ? `🚧 STRONG PATH OBSTACLE (${aheadWall.strPct}%)` : `🛣️ PATH CLEAR / MANAGEABLE (${100 - aheadWall.strPct}%)`);
-                    setT('k1k-obs-level-pill', `Obstacle: $${aheadWall.price.toLocaleString()} (${isUp ? '+' : '-'}${aheadDist} Pts)`);
-                    setT('k1k-obs-verdict', wallBlocksTarget
-                        ? `⚠️ செல்லும் பாதையில் $${aheadWall.price.toLocaleString()} (${isUp ? '+' : '-'}${aheadDist} Pts) மட்டத்தில் பலமான தடை உள்ளது (${aheadWall.strPct}%)`
-                        : `✅ செல்லும் பாதை சீராக உள்ளது — அடுத்த முக்கிய மட்டம் $${aheadWall.price.toLocaleString()} (${isUp ? '+' : '-'}${aheadDist} Pts)`);
-                    setT('k1k-obs-desc', wallBlocksTarget
-                        ? `$${aheadWall.price.toLocaleString()} பகுதியில் ஆர்டர்/லிக்விடிட்டி குவியல் பலமாக உள்ளதால் இலக்கு $${k1kState.target1000.toLocaleString()} செல்லும் முன்பு அங்கு தடுப்பு அல்லது விக் வரலாம்.`
-                        : `தற்போதைய பாதையில் $${aheadWall.price.toLocaleString()} (${isUp ? '+' : '-'}${aheadDist} Pts) மட்டத்தைக் கடந்தால் $${k1kState.target1000.toLocaleString()} இலக்கை நோக்கிப் பயணம் தொடரலாம்.`);
+                    // Clearly separate Pre-Target Obstacles (inside target1000) vs Beyond-Target Zones
+                    const preWall = isUp ? pathScan.preTargetUpWall : pathScan.preTargetDnWall;
+                    const beyondWall = isUp ? pathScan.nearestUpWall : pathScan.nearestDnWall;
+
+                    if (preWall && preWall.strPct >= 60) {
+                        setT('k1k-obs-badge', `🚧 PRE-TARGET OBSTACLE (${preWall.strPct}%)`);
+                        setT('k1k-obs-level-pill', `Pre-Tgt Wall: $${preWall.price.toLocaleString()} (${isUp ? '+' : '-'}${preWall.dist} Pts)`);
+                        setT('k1k-obs-verdict', `⚠️ இலக்கு $${k1kState.target1000.toLocaleString()} செல்லும் முன்பு $${preWall.price.toLocaleString()} (${isUp ? '+' : '-'}${preWall.dist} Pts) மட்டத்தில் தடை உள்ளது`);
+                        setT('k1k-obs-desc', `இலக்கு $${k1kState.target1000.toLocaleString()}-க்கு உள்ளேயே $${preWall.price.toLocaleString()} மண்டலத்தில் ஆர்டர்/லிக்விடிட்டி குவியல் உள்ளதால் அங்கு தடுப்பு அல்லது விக் வர வாய்ப்பு உள்ளது.`);
+                    } else {
+                        const bDist = Math.max(20, Math.abs(Math.round(beyondWall.price - px)));
+                        setT('k1k-obs-badge', `🛣️ TARGET PATH CLEAR • BEYOND $${beyondWall.price.toLocaleString()}`);
+                        setT('k1k-obs-level-pill', `Beyond Tgt: $${beyondWall.price.toLocaleString()} (${isUp ? '+' : '-'}${bDist} Pts)`);
+                        setT('k1k-obs-verdict', `✅ இலக்கு $${k1kState.target1000.toLocaleString()} வரை பாதையில் கடுமையான தடை இல்லை — இலக்குக்கு அப்பாலுள்ள மட்டம்: $${beyondWall.price.toLocaleString()} (${isUp ? '+' : '-'}${bDist} Pts)`);
+                        setT('k1k-obs-desc', `இலக்கு $${k1kState.target1000.toLocaleString()} அடையும் முன் பெரிய தடுப்பு இல்லை; $${beyondWall.price.toLocaleString()} (${isUp ? '+' : '-'}${bDist} Pts) என்பது இலக்குக்கு அப்பால் உள்ள அடுத்த பெரிய மண்டலம் மட்டுமே.`);
+                    }
 
                     if (isUp) {
                         if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/30 to-gray-950 glow-green";
