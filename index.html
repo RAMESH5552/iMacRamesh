@@ -12190,13 +12190,28 @@ if ('serviceWorker' in navigator) {
             updateThousandPtEngine();
         };
 
-        function scanPathAndDipGuard(px, oi, d5, d10, d30, buyP, sellP, activeTarget1000, isLockedUp) {
+        function stylePillarTick(tagId, cardIdx, upPct, dnPct) {
+            const el = document.getElementById(tagId);
+            if (!el) return;
+            const cardEl = el.parentElement;
+            if (upPct >= 55) {
+                el.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/70">🟢 ✅ UP (${upPct}%)</span>`;
+                if (cardEl) cardEl.className = "bg-emerald-950/35 border-2 border-emerald-400/70 rounded-xl p-2.5 space-y-1";
+            } else if (dnPct >= 55) {
+                el.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-400/70">🔴 🔻 DOWN (${dnPct}%)</span>`;
+                if (cardEl) cardEl.className = "bg-rose-950/35 border-2 border-rose-400/70 rounded-xl p-2.5 space-y-1";
+            } else {
+                el.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-800 text-amber-300 border border-amber-400/40">⚖️ NEUTRAL</span>`;
+                if (cardEl) cardEl.className = "bg-gray-950/90 border border-gray-700 rounded-xl p-2.5 space-y-1";
+            }
+        }
+
+        function scanPathAndDipGuard(px, oi, d5, d10, d30, d1h, buyP, sellP, activeTarget1000, isLockedUp, sustainedBear, sustainedBull) {
             const base250 = Math.round(px / 250) * 250;
             let upPool = 0, dnPool = 0;
             let nearestUpWall = { price: base250 + 500, dist: 500, usd: 0, strPct: 50 };
             let nearestDnWall = { price: Math.max(500, base250 - 500), dist: 500, usd: 0, strPct: 50 };
 
-            // Pre-target walls (inside the 1,000-pt target horizon)
             let preTargetUpWall = null;
             let preTargetDnWall = null;
             const t1k = Number(activeTarget1000 || 0);
@@ -12213,23 +12228,12 @@ if ('serviceWorker' in navigator) {
                 const dStr = Math.min(88, Math.max(35, Math.round(48 + (dUsd / Math.max(1, uUsd + dUsd)) * 40)));
 
                 if (uP > px + 80 && uUsd > nearestUpWall.usd) {
-                    nearestUpWall = {
-                        price: uP,
-                        dist: Math.max(80, Math.round(uP - px)),
-                        usd: uUsd,
-                        strPct: uStr
-                    };
+                    nearestUpWall = { price: uP, dist: Math.max(80, Math.round(uP - px)), usd: uUsd, strPct: uStr };
                 }
                 if (dP < px - 80 && dUsd > nearestDnWall.usd) {
-                    nearestDnWall = {
-                        price: dP,
-                        dist: Math.max(80, Math.round(px - dP)),
-                        usd: dUsd,
-                        strPct: dStr
-                    };
+                    nearestDnWall = { price: dP, dist: Math.max(80, Math.round(px - dP)), usd: dUsd, strPct: dStr };
                 }
 
-                // Check walls strictly BEFORE the active 1,000-pt target
                 if (t1k > 0 && isLockedUp && uP > px + 60 && uP < t1k - 40) {
                     if (!preTargetUpWall || uUsd > preTargetUpWall.usd) {
                         preTargetUpWall = { price: uP, dist: Math.max(60, Math.round(uP - px)), usd: uUsd, strPct: uStr };
@@ -12244,26 +12248,37 @@ if ('serviceWorker' in navigator) {
 
             const bid25 = Number((typeof cachedRealMoney === 'object' && cachedRealMoney && cachedRealMoney.bid2500Usd) || 0);
             const ask25 = Number((typeof cachedRealMoney === 'object' && cachedRealMoney && cachedRealMoney.ask2500Usd) || 0);
-            if (bid25 + ask25 > 0) {
-                upPool += bid25 * 3.0;
-                dnPool += ask25 * 3.0;
+
+            // In a sustained trend, liquidity pools in the trend direction act as magnets, not opposing barriers
+            let rawP3Up = 50;
+            if (sustainedBear) {
+                rawP3Up = Math.max(18, Math.min(42, 36 - Math.round(Math.min(18, Math.abs(d30 + d1h) / 35))));
+            } else if (sustainedBull) {
+                rawP3Up = Math.min(82, Math.max(58, 64 + Math.round(Math.min(18, Math.abs(d30 + d1h) / 35))));
+            } else {
+                if (bid25 + ask25 > 0) {
+                    upPool += bid25 * 2.2;
+                    dnPool += ask25 * 2.2;
+                }
+                rawP3Up = Math.max(15, Math.min(85, Math.round((upPool / Math.max(1, upPool + dnPool)) * 100)));
             }
 
-            const spikeExhaustionUp = (d5 > 35 && buyP < 58);
-            const spikeExhaustionDn = (d5 < -35 && sellP < 58);
+            const p3Up = rawP3Up;
+            const p3Dn = 100 - p3Up;
+
+            // Dip-Guard only triggers on isolated single-candle spikes WITHOUT sustained 30m/1h confirmation
+            const isolatedSpikeUp = (!sustainedBull && d5 > 38 && buyP < 57);
+            const isolatedSpikeDn = (!sustainedBear && d5 < -38 && sellP < 57);
 
             const bid500 = Number((typeof cachedRealMoney === 'object' && cachedRealMoney && cachedRealMoney.bid500Usd) || 0);
             const ask500 = Number((typeof cachedRealMoney === 'object' && cachedRealMoney && cachedRealMoney.ask500Usd) || 0);
-            const nearAskHeavy = (ask500 > 0 && bid500 > 0 && ask500 > bid500 * 1.28);
-            const nearBidHeavy = (ask500 > 0 && bid500 > 0 && bid500 > ask500 * 1.28);
+            const nearAskHeavy = (!sustainedBull && ask500 > 0 && bid500 > 0 && ask500 > bid500 * 1.35);
+            const nearBidHeavy = (!sustainedBear && ask500 > 0 && bid500 > 0 && bid500 > ask500 * 1.35);
 
             const dipZoneUp = Math.round(px - 95);
             const dipZoneDn = Math.round(px + 95);
-            const hasDipPocketUp = spikeExhaustionUp || nearAskHeavy || (d10 < -15);
-            const hasDipPocketDn = spikeExhaustionDn || nearBidHeavy || (d10 > 15);
-
-            const p3Up = Math.max(15, Math.min(85, Math.round((upPool / Math.max(1, upPool + dnPool)) * 100)));
-            const p3Dn = 100 - p3Up;
+            const hasDipPocketUp = isolatedSpikeUp || nearAskHeavy;
+            const hasDipPocketDn = isolatedSpikeDn || nearBidHeavy;
 
             return {
                 p3Up,
@@ -12275,9 +12290,7 @@ if ('serviceWorker' in navigator) {
                 hasDipPocketUp,
                 hasDipPocketDn,
                 dipZoneUp,
-                dipZoneDn,
-                nearAskHeavy,
-                nearBidHeavy
+                dipZoneDn
             };
         }
 
@@ -12307,27 +12320,34 @@ if ('serviceWorker' in navigator) {
                 const buyP = (typeof rm.buyPct === 'number' && !isNaN(rm.buyPct)) ? rm.buyPct : 50;
                 const sellP = 100 - buyP;
 
-                // PILLAR 1 (30%): Live Flow & Candle Momentum
-                const liveSlope = (d5 * 0.45) + (d10 * 0.35) + (d30 * 0.20);
-                const candlePart = Math.max(10, Math.min(90, 50 + Math.round(liveSlope / 8)));
-                const p1Up = Math.max(10, Math.min(92, Math.round((candlePart * 0.52) + (buyP * 0.48))));
+                // Detect Sustained Multi-Candle Directional Trend (prevents missing 1,000+ pt steady climbs/drops)
+                const sustainedBear = (d30 <= -90 && d1h <= -140 && d5 <= 12);
+                const sustainedBull = (d30 >= 90 && d1h >= 140 && d5 >= -12);
+
+                // PILLAR 1 (30%): Live Flow & Multi-Candle Momentum (5m + 10m + 30m + 1h blend)
+                const multiSlope = (d5 * 0.28) + (d10 * 0.27) + (d30 * 0.25) + (d1h * 0.20);
+                let candlePart = Math.max(8, Math.min(92, 50 + Math.round(multiSlope / 12)));
+                if (sustainedBear && candlePart > 36) candlePart = 32;
+                if (sustainedBull && candlePart < 64) candlePart = 68;
+                const p1Up = Math.max(8, Math.min(92, Math.round((candlePart * 0.58) + (buyP * 0.42))));
                 const p1Dn = 100 - p1Up;
 
                 // PILLAR 2 (25%): Open Interest (+OI New Buildup OR -OI Opposite Position Closing)
-                const shortOi = (oi5 * 0.50) + (oi10 * 0.30) + (oi30 * 0.20);
-                const shortPx = (d5 * 0.50) + (d10 * 0.30) + (d30 * 0.20);
+                const shortOi = (oi5 * 0.40) + (oi10 * 0.30) + (oi30 * 0.30);
+                const shortPx = (d5 * 0.35) + (d10 * 0.35) + (d30 * 0.30);
                 let p2Up = 50;
-                if (shortOi > 6 && shortPx > 12) p2Up = Math.min(92, 68 + Math.round(shortOi * 0.35));
-                else if (shortOi < -6 && shortPx > 12) p2Up = Math.min(92, 70 + Math.round(Math.abs(shortOi) * 0.35));
-                else if (shortOi > 6 && shortPx < -12) p2Up = Math.max(8, 32 - Math.round(shortOi * 0.35));
-                else if (shortOi < -6 && shortPx < -12) p2Up = Math.max(8, 30 - Math.round(Math.abs(shortOi) * 0.35));
-                else p2Up = Math.max(20, Math.min(80, 50 + Math.round(shortPx / 12)));
+                if (shortOi > 5 && shortPx > 12) p2Up = Math.min(94, 68 + Math.round(shortOi * 0.35));
+                else if (shortOi < -5 && shortPx > 12) p2Up = Math.min(94, 70 + Math.round(Math.abs(shortOi) * 0.35));
+                else if (shortOi > 5 && shortPx < -12) p2Up = Math.max(6, 32 - Math.round(shortOi * 0.35));
+                else if (shortOi < -5 && shortPx < -12) p2Up = Math.max(6, 30 - Math.round(Math.abs(shortOi) * 0.35));
+                else p2Up = Math.max(16, Math.min(84, 50 + Math.round(shortPx / 12)));
                 const p2Dn = 100 - p2Up;
 
                 // PILLAR 3 (20%): Path Clearance, ±10K Liquidity Magnet & Dip Guard
                 const pathScan = scanPathAndDipGuard(
-                    px, oi, d5, d10, d30, buyP, sellP,
-                    k1kState.target1000, k1kState.lockedSide === 'UP'
+                    px, oi, d5, d10, d30, d1h, buyP, sellP,
+                    k1kState.target1000, k1kState.lockedSide === 'UP',
+                    sustainedBear, sustainedBull
                 );
                 const p3Up = pathScan.p3Up;
                 const p3Dn = pathScan.p3Dn;
@@ -12335,50 +12355,56 @@ if ('serviceWorker' in navigator) {
                 // PILLAR 4 (15%): HTF 1h / 4h / 24h / 7D Structural Trend
                 const htfSlope = (d1h * 0.55) + (d4h * 0.45);
                 const htfOi = (oi1h * 0.55) + (oi4h * 0.45);
-                let htfScore = 50 + Math.round(htfSlope / 22);
-                if (htfOi > 25 && htfSlope > 0) htfScore += 10;
-                else if (htfOi > 25 && htfSlope < 0) htfScore -= 10;
+                let htfScore = 50 + Math.round(htfSlope / 20);
+                if (htfOi > 20 && htfSlope > 0) htfScore += 10;
+                else if (htfOi > 20 && htfSlope < 0) htfScore -= 10;
                 const m247 = typeof window._m247BullPct === 'number' ? window._m247BullPct : 50;
-                const p4Up = Math.max(15, Math.min(88, Math.round((Math.max(15, Math.min(85, htfScore)) * 0.55) + (m247 * 0.45))));
+                const p4Up = Math.max(12, Math.min(88, Math.round((Math.max(12, Math.min(88, htfScore)) * 0.60) + (m247 * 0.40))));
                 const p4Dn = 100 - p4Up;
 
                 // PILLAR 5 (10%): Crowd L/S Positioning & Squeeze/Liquidation Room
                 const posLong = typeof window.lastPosLongPct === 'number' ? window.lastPosLongPct : 50;
                 let p5Up = 50;
-                if (posLong >= 64) p5Up = 28;
-                else if (posLong <= 38) p5Up = 72;
+                if (posLong >= 60) p5Up = Math.max(22, 100 - Math.round(posLong));
+                else if (posLong <= 40) p5Up = Math.min(78, 100 - Math.round(posLong));
                 else p5Up = Math.max(30, Math.min(70, Math.round(100 - posLong)));
                 const p5Dn = 100 - p5Up;
 
                 // WEIGHTED TOTAL (30% + 25% + 20% + 15% + 10% = 100%)
-                const totalUp = Math.max(8, Math.min(92, Math.round(
+                const totalUp = Math.max(6, Math.min(94, Math.round(
                     (p1Up * 0.30) + (p2Up * 0.25) + (p3Up * 0.20) + (p4Up * 0.15) + (p5Up * 0.10)
                 )));
                 const totalDn = 100 - totalUp;
 
-                const upPillarsAligned = [p1Up >= 56, p2Up >= 56, p3Up >= 55, p4Up >= 54, p5Up >= 54].filter(Boolean).length;
-                const dnPillarsAligned = [p1Dn >= 56, p2Dn >= 56, p3Dn >= 55, p4Dn >= 54, p5Dn >= 54].filter(Boolean).length;
+                // Count Same-Side Ticks separately for UP (Green) and DOWN (Red)
+                const upTicksCount = [p1Up >= 55, p2Up >= 55, p3Up >= 55, p4Up >= 55, p5Up >= 55].filter(Boolean).length;
+                const dnTicksCount = [p1Dn >= 55, p2Dn >= 55, p3Dn >= 55, p4Dn >= 55, p5Dn >= 55].filter(Boolean).length;
 
                 setT('k1k-p1-val', `UP ${p1Up}% | DN ${p1Dn}%`);
-                setT('k1k-p1-tag', p1Up >= 56 ? '✅ UP Aligned' : (p1Dn >= 56 ? '✅ DN Aligned' : '⚖️ Neutral'));
-                setT('k1k-p2-val', `UP ${p2Up}% | DN ${p2Dn}%`);
-                setT('k1k-p2-tag', p2Up >= 56 ? '✅ +OI/-OI UP' : (p2Dn >= 56 ? '✅ +OI/-OI DN' : '⚖️ Mixed OI'));
-                setT('k1k-p3-val', `UP ${p3Up}% | DN ${p3Dn}%`);
-                setT('k1k-p3-tag', p3Up >= 55 ? '✅ Path UP' : (p3Dn >= 55 ? '✅ Path DN' : '⚖️ Balanced'));
-                setT('k1k-p4-val', `UP ${p4Up}% | DN ${p4Dn}%`);
-                setT('k1k-p4-tag', p4Up >= 54 ? '✅ HTF UP' : (p4Dn >= 54 ? '✅ HTF DN' : '⚖️ HTF Neutral'));
-                setT('k1k-p5-val', `UP ${p5Up}% | DN ${p5Dn}%`);
-                setT('k1k-p5-tag', `Top Long ${posLong.toFixed(0)}%`);
+                stylePillarTick('k1k-p1-tag', 1, p1Up, p1Dn);
 
-                setT('k1k-up-txt', `🟢 1,000-Pt UP Conviction: ${totalUp}% (${upPillarsAligned}/5)`);
-                setT('k1k-dn-txt', `🔴 1,000-Pt DOWN Conviction: ${totalDn}% (${dnPillarsAligned}/5)`);
+                setT('k1k-p2-val', `UP ${p2Up}% | DN ${p2Dn}%`);
+                stylePillarTick('k1k-p2-tag', 2, p2Up, p2Dn);
+
+                setT('k1k-p3-val', `UP ${p3Up}% | DN ${p3Dn}%`);
+                stylePillarTick('k1k-p3-tag', 3, p3Up, p3Dn);
+
+                setT('k1k-p4-val', `UP ${p4Up}% | DN ${p4Dn}%`);
+                stylePillarTick('k1k-p4-tag', 4, p4Up, p4Dn);
+
+                setT('k1k-p5-val', `UP ${p5Up}% | DN ${p5Dn}%`);
+                stylePillarTick('k1k-p5-tag', 5, p5Up, p5Dn);
+
+                setT('k1k-up-txt', `🟢 UP Ticks: ${upTicksCount}/5 (${totalUp}%)`);
+                setT('k1k-dn-txt', `🔴 DOWN Ticks: ${dnTicksCount}/5 (${totalDn}%)`);
+                setT('k1k-gate-txt', `🟢 ${upTicksCount}/5 UP vs 🔴 ${dnTicksCount}/5 DN • Gate: ≥70% & ≥4 Same-Side Ticks`);
                 setW('k1k-up-bar', totalUp);
                 setW('k1k-dn-bar', totalDn);
 
                 if (k1kState.lockedSide === 'UP') {
                     const hitInvalid = px <= k1kState.invalidPrice;
                     const hit1000 = px >= k1kState.target1000;
-                    const strongOpposite = (totalDn >= 68 && dnPillarsAligned >= 4);
+                    const strongOpposite = (totalDn >= 68 && dnTicksCount >= 4);
                     if (hitInvalid || hit1000 || strongOpposite) {
                         k1kState.lockedSide = null;
                         k1kState.anchorPrice = 0;
@@ -12386,29 +12412,29 @@ if ('serviceWorker' in navigator) {
                 } else if (k1kState.lockedSide === 'DOWN') {
                     const hitInvalid = px >= k1kState.invalidPrice;
                     const hit1000 = px <= k1kState.target1000;
-                    const strongOpposite = (totalUp >= 68 && upPillarsAligned >= 4);
+                    const strongOpposite = (totalUp >= 68 && upTicksCount >= 4);
                     if (hitInvalid || hit1000 || strongOpposite) {
                         k1kState.lockedSide = null;
                         k1kState.anchorPrice = 0;
                     }
                 }
 
+                // LOCK GATE: Locks when >= 4 Same-Side Ticks align AND Weighted Score >= 70% (or >= 68% on sustained multi-candle run)
                 if (!k1kState.lockedSide) {
+                    const upThreshold = sustainedBull ? 68 : 70;
+                    const dnThreshold = sustainedBear ? 68 : 70;
+
                     const canLockUp = (
-                        totalUp >= 72 &&
-                        upPillarsAligned >= 4 &&
-                        d5 > 10 &&
-                        buyP >= 55 &&
-                        !pathScan.hasDipPocketUp &&
-                        pathScan.nearestUpWall.dist >= 160
+                        totalUp >= upThreshold &&
+                        upTicksCount >= 4 &&
+                        (d5 > 5 || sustainedBull) &&
+                        !pathScan.hasDipPocketUp
                     );
                     const canLockDn = (
-                        totalDn >= 72 &&
-                        dnPillarsAligned >= 4 &&
-                        d5 < -10 &&
-                        sellP >= 55 &&
-                        !pathScan.hasDipPocketDn &&
-                        pathScan.nearestDnWall.dist >= 160
+                        totalDn >= dnThreshold &&
+                        dnTicksCount >= 4 &&
+                        (d5 < -5 || sustainedBear) &&
+                        !pathScan.hasDipPocketDn
                     );
 
                     const istClockEl = document.getElementById('chart-ist-clock');
@@ -12423,7 +12449,7 @@ if ('serviceWorker' in navigator) {
                         k1kState.milestone600 = anc + 600;
                         k1kState.target1000 = anc + 1000;
                         k1kState.peakPts = 0;
-                        k1kState.lockHorizonLabel = Math.abs(d1h) >= 250 ? 'Fast Intraday Surge' : 'Multi-Hour / Multi-Day Trend';
+                        k1kState.lockHorizonLabel = Math.abs(d1h) >= 250 ? 'Fast Intraday Surge' : 'Sustained Multi-Candle Trend';
                         k1kState.lockedAtIst = istNow;
                     } else if (canLockDn) {
                         const anc = Math.round(px);
@@ -12434,7 +12460,7 @@ if ('serviceWorker' in navigator) {
                         k1kState.milestone600 = anc - 600;
                         k1kState.target1000 = anc - 1000;
                         k1kState.peakPts = 0;
-                        k1kState.lockHorizonLabel = Math.abs(d1h) >= 250 ? 'Fast Intraday Drop' : 'Multi-Hour / Multi-Day Trend';
+                        k1kState.lockHorizonLabel = Math.abs(d1h) >= 250 ? 'Fast Intraday Drop' : 'Sustained Multi-Candle Drop';
                         k1kState.lockedAtIst = istNow;
                     }
                 }
@@ -12462,7 +12488,6 @@ if ('serviceWorker' in navigator) {
                     setT('k1k-rem-1000', rem1000 === 0 ? '🏆 +1,000 PTS ACHIEVED!' : `${rem1000} Pts to $1,000 Tgt`);
                     setT('k1k-invalid-box', `${isUp ? '<' : '>'} $${k1kState.invalidPrice.toLocaleString()} (±320)`);
 
-                    // Clearly separate Pre-Target Obstacles (inside target1000) vs Beyond-Target Zones
                     const preWall = isUp ? pathScan.preTargetUpWall : pathScan.preTargetDnWall;
                     const beyondWall = isUp ? pathScan.nearestUpWall : pathScan.nearestDnWall;
 
@@ -12482,7 +12507,7 @@ if ('serviceWorker' in navigator) {
                     if (isUp) {
                         if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/30 to-gray-950 glow-green";
                         if (badgeEl) {
-                            badgeEl.textContent = `🔒 1,000-PT LOCKED UP (${totalUp}% • ${upPillarsAligned}/5 Pillars) 🚀`;
+                            badgeEl.textContent = `🔒 1,000-PT LOCKED UP (${totalUp}% • 🟢 ${upTicksCount}/5 UP Ticks) 🚀`;
                             badgeEl.className = "text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60";
                         }
                         if (targetPillEl) {
@@ -12493,11 +12518,11 @@ if ('serviceWorker' in navigator) {
                             verdictEl.textContent = `🚀 1,000-புள்ளி மேல்நோக்கிய லாக் (LOCKED UP): $${k1kState.anchorPrice.toLocaleString()} → இலக்கு $${k1kState.target1000.toLocaleString()} (+1,000 Pts)`;
                             verdictEl.className = "text-base sm:text-xl font-black text-emerald-400 tracking-wide";
                         }
-                        setT('k1k-detail-desc', `5 பிரிவுகளில் ${upPillarsAligned} பிரிவுகள் மேல்நோக்கி இணைந்துள்ளன (${totalUp}% Conviction). இதுவரை ${movedPts >= 0 ? '+' : ''}${movedPts} Pts நகர்ந்துள்ளது; +1,000 புள்ளி இலக்கு $${k1kState.target1000.toLocaleString()} அடைய இன்னும் ${rem1000} Pts உள்ளது.`);
+                        setT('k1k-detail-desc', `🟢 ${upTicksCount}/5 பச்சை டிக் (UP Ticks) ஒரே திசையில் இணைந்துள்ளன (${totalUp}% Conviction). இதுவரை ${movedPts >= 0 ? '+' : ''}${movedPts} Pts நகர்ந்துள்ளது; +1,000 புள்ளி இலக்கு $${k1kState.target1000.toLocaleString()} அடைய இன்னும் ${rem1000} Pts உள்ளது.`);
                     } else {
                         if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-rose-950/30 to-gray-950 glow-red";
                         if (badgeEl) {
-                            badgeEl.textContent = `🔒 1,000-PT LOCKED DOWN (${totalDn}% • ${dnPillarsAligned}/5 Pillars) 📉`;
+                            badgeEl.textContent = `🔒 1,000-PT LOCKED DOWN (${totalDn}% • 🔴 ${dnTicksCount}/5 DOWN Ticks) 📉`;
                             badgeEl.className = "text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
                         }
                         if (targetPillEl) {
@@ -12508,12 +12533,12 @@ if ('serviceWorker' in navigator) {
                             verdictEl.textContent = `📉 1,000-புள்ளி கீழ்நோக்கிய லாக் (LOCKED DOWN): $${k1kState.anchorPrice.toLocaleString()} → இலக்கு $${k1kState.target1000.toLocaleString()} (-1,000 Pts)`;
                             verdictEl.className = "text-base sm:text-xl font-black text-rose-400 tracking-wide";
                         }
-                        setT('k1k-detail-desc', `5 பிரிவுகளில் ${dnPillarsAligned} பிரிவுகள் கீழ்நோக்கி இணைந்துள்ளன (${totalDn}% Conviction). இதுவரை ${movedPts >= 0 ? '+' : ''}${movedPts} Pts சாதகமாக நகர்ந்துள்ளது; -1,000 புள்ளி இலக்கு $${k1kState.target1000.toLocaleString()} அடைய இன்னும் ${rem1000} Pts உள்ளது.`);
+                        setT('k1k-detail-desc', `🔴 ${dnTicksCount}/5 சிவப்பு டிக் (DOWN Ticks) ஒரே திசையில் இணைந்துள்ளன (${totalDn}% Conviction). இதுவரை ${movedPts >= 0 ? '+' : ''}${movedPts} Pts சாதகமாக நகர்ந்துள்ளது; -1,000 புள்ளி இலக்கு $${k1kState.target1000.toLocaleString()} அடைய இன்னும் ${rem1000} Pts உள்ளது.`);
                     }
                 } else {
                     const leanUp = totalUp >= totalDn;
                     const bestScore = leanUp ? totalUp : totalDn;
-                    const bestAligned = leanUp ? upPillarsAligned : dnPillarsAligned;
+                    const bestAligned = leanUp ? upTicksCount : dnTicksCount;
                     const est1000 = leanUp ? Math.round(px + 1000) : Math.max(500, Math.round(px - 1000));
                     const dipRiskNow = leanUp ? pathScan.hasDipPocketUp : pathScan.hasDipPocketDn;
                     const aheadWall = leanUp ? pathScan.nearestUpWall : pathScan.nearestDnWall;
@@ -12522,11 +12547,11 @@ if ('serviceWorker' in navigator) {
                     if (cardEl) cardEl.className = "glass-card rounded-2xl p-4 sm:p-5 border-2 border-cyan-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-cyan-950/30 to-gray-950 glow-yellow";
                     if (badgeEl) {
                         badgeEl.textContent = dipRiskNow
-                            ? `🛡️ DIP-GUARD HOLD (${bestScore}% • ${bestAligned}/5 Pillars)`
-                            : `⏸️ 1,000-PT GATE: WAITING (${bestScore}% • ${bestAligned}/5 Pillars)`;
+                            ? `🛡️ DIP-GUARD HOLD (🟢 ${upTicksCount}/5 UP | 🔴 ${dnTicksCount}/5 DN)`
+                            : `⏸️ WAITING FOR 4/5 SAME-SIDE TICKS (🟢 ${upTicksCount} UP | 🔴 ${dnTicksCount} DN)`;
                         badgeEl.className = "text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
                     }
-                    setT('k1k-horizon-pill', `Needs ≥72% Score, ≥4/5 Pillars & No Immediate Dip (Now ${bestScore}% | ${bestAligned}/5)`);
+                    setT('k1k-horizon-pill', `🟢 பச்சை UP டிக்: ${upTicksCount}/5 (${totalUp}%) | 🔴 சிவப்பு DOWN டிக்: ${dnTicksCount}/5 (${totalDn}%)`);
                     setT('k1k-anchor-pill', `Live: $${Math.round(px).toLocaleString()}`);
                     if (targetPillEl) {
                         targetPillEl.textContent = `1K Watch: $${est1000.toLocaleString()} (${leanUp ? '+1,000' : '-1,000'} Pts)`;
@@ -12535,10 +12560,10 @@ if ('serviceWorker' in navigator) {
                     if (verdictEl) {
                         verdictEl.textContent = dipRiskNow
                             ? `🛡️ ஆரம்ப ~90–100 புள்ளி இழுப்பு/தடை தடுப்பு (Dip Guard): உடனடி லாக் தாமதப்படுத்தப்பட்டுள்ளது`
-                            : `⏸️ 1,000-புள்ளி முழு ஒத்திசைவுக்கு காத்திருக்கிறது (${totalUp}% UP vs ${totalDn}% DN • ${bestAligned}/5 பிரிவுகள்)`;
+                            : `⏸️ ஒரே திசையில் ≥4/5 டிக் ஒப்புதலுக்கு காத்திருக்கிறது (🟢 ${upTicksCount}/5 UP vs 🔴 ${dnTicksCount}/5 DOWN)`;
                         verdictEl.className = "text-base sm:text-xl font-black text-amber-300 tracking-wide";
                     }
-                    setT('k1k-detail-desc', `ஒரு திசையில் 1,000 புள்ளிகள் நகரத் தேவையான ≥72% ஒருங்கிணைந்த பலம், 4/5 பிரிவு ஒப்புதல் மற்றும் உடனடி ~90–100 புள்ளி இழுப்பு/தடை இல்லாத நிலை கிடைத்தவுடன் லாக் ஆகும்.`);
+                    setT('k1k-detail-desc', `மேல்நோக்கி செல்ல குறைந்தது 4 பச்சை டிக் (🟢 UP) அல்லது கீழ்நோக்கி செல்ல குறைந்தது 4 சிவப்பு டிக் (🔴 DOWN) ஒரே நேரத்தில் இணையும்போது (≥70% பலம்) உடனே லாக் ஆகும்.`);
 
                     setT('k1k-obs-badge', dipRiskNow ? '⚠️ ~90-PT DIP / WALL GUARD' : `🛣️ NEXT WALL: $${aheadWall.price.toLocaleString()}`);
                     setT('k1k-obs-level-pill', `Wall: $${aheadWall.price.toLocaleString()} (${leanUp ? '+' : '-'}${aheadDist} Pts)`);
@@ -12547,9 +12572,9 @@ if ('serviceWorker' in navigator) {
                             ? `⚠️ மேல்நோக்கி செல்லுமுன் கீழே ~$${pathScan.dipZoneUp.toLocaleString()} (~95 Pts) இழுப்பு/லிக்விடிட்டி அல்லது $${aheadWall.price.toLocaleString()} தடை கவனம்`
                             : `⚠️ கீழ்நோக்கி செல்லுமுன் மேலே ~$${pathScan.dipZoneDn.toLocaleString()} (~95 Pts) இழுப்பு/லிக்விடிட்டி அல்லது $${aheadWall.price.toLocaleString()} ஆதரவு கவனம்`)
                         : `செல்லும் பாதையில் அடுத்த முக்கிய மட்டம் $${aheadWall.price.toLocaleString()} (${leanUp ? '+' : '-'}${aheadDist} Pts • பலம் ${aheadWall.strPct}%)`);
-                    setT('k1k-obs-desc', `ஆர்டர் புத்தகப் பணம், ±10K லிக்விடிட்டி மற்றும் 5m/15m கேண்டில் வேகத்தை ஸ்கேன் செய்து லாக் ஆன உடனே ~90–100 புள்ளிகள் எதிர் திசையில் இறங்குவதைத் தடுக்கிறது.`);
+                    setT('k1k-obs-desc', `பச்சை டிக் (🟢 UP) மற்றும் சிவப்பு டிக் (🔴 DOWN) தனித்தனியாகப் பிரிக்கப்பட்டுள்ளதால் எந்தத் திசையில் எத்தனை காரணிகள் பலமாக உள்ளன என்பதை உடனே அறியலாம்.`);
 
-                    setT('k1k-moved-pts', `Not Locked (Dip-Guarded)`);
+                    setT('k1k-moved-pts', `Not Locked (${bestAligned}/5 Ticks)`);
                     setT('k1k-mid-milestones', `300 Pts & 600 Pts Standby`);
                     setT('k1k-rem-1000', `1,000-Pt Run Standby`);
                     setT('k1k-invalid-box', `±320 Pts on 1K Lock`);
