@@ -6285,7 +6285,24 @@
                     }
                 }
 
-                // Active directional impulse bypasses narrow-range guard so genuine 500-850+ pt moves lock cleanly
+                // =========================================================================
+                // PRECISION DIRECTION LOCK ENGINE (ANTI-OSCILLATION + 500–1,000 PT GUARD)
+                // 1. Scans both UP & DOWN sides from current live price (OI + Order Flow + Liquidity)
+                // 2. Blocks premature/oscillating lock in stagnant/choppy zones or opposite-side noise
+                // 3. Prevents locking AFTER price has already moved > 500–1,000 pts away from base
+                // 4. Locks only into the dominant, order-backed direction & re-evaluates from live price
+                // =========================================================================
+                if (typeof mdcState.baseReferencePrice !== 'number' || !mdcState.baseReferencePrice) {
+                    mdcState.baseReferencePrice = currentPrice;
+                    mdcState.baseReferenceSinceMs = nowMs;
+                }
+                if (Math.abs(currentPrice - mdcState.baseReferencePrice) > 1200) {
+                    mdcState.baseReferencePrice = currentPrice;
+                    mdcState.baseReferenceSinceMs = nowMs;
+                }
+                const movedFromBasePts = Math.round(currentPrice - mdcState.baseReferencePrice);
+                const overextendedMoveLockBlock = Math.abs(movedFromBasePts) > 500 && Math.abs(movedFromBasePts) <= 1250;
+
                 const hasStrongDirectionalMove = Math.abs(stPx) >= 55;
                 const isNarrowChoppyRange = !hasStrongDirectionalMove && ((recentSpanPts <= 380 && Math.abs(stPx) < 55) || (dwellSeconds >= 180 && Math.abs(stPx) < 50));
                 const inPostUnlockCooldown = !hasStrongDirectionalMove && (mdcState.lastUnlockMs > 0) && ((nowMs - mdcState.lastUnlockMs) < 120000);
@@ -6475,8 +6492,12 @@
                 const brokeRangeUp = !isNarrowChoppyRange || (currentPrice >= rangeHigh + 20) || (stPx >= 50 && hasUpTeamFuel);
                 const brokeRangeDn = !isNarrowChoppyRange || (currentPrice <= rangeLow - 20) || (stPx <= -50 && hasDnTeamFuel);
 
-                if (!mdcState.lockedSide && !hasDirectionConflict) {
-                    if (upVotes >= reqVotes && dnVotes === 0 && upPct >= reqScore && hasUpTeamFuel && has500PtUpRunway && stPx >= 18 && brokeRangeUp) {
+                const upOrderBacked = hasUpTeamFuel && (stOi > 8 || pcc.isShortClosingCascade) && (buyP >= sellP || netUsd >= 0);
+                const dnOrderBacked = hasDnTeamFuel && (stOi > 8 || pcc.isLongClosingCascade) && (sellP >= buyP || netUsd <= 0);
+                const canLockNewDirection = !mdcState.lockedSide && !hasDirectionConflict && !isNarrowChoppyRange && !inPostUnlockCooldown && !overextendedMoveLockBlock;
+
+                if (canLockNewDirection) {
+                    if (upVotes >= reqVotes && dnVotes === 0 && upPct >= reqScore && upOrderBacked && has500PtUpRunway && stPx >= 22 && brokeRangeUp) {
                         const anc = Math.round(currentPrice);
                         mdcState.lockedSide = 'UP';
                         mdcState.lockDriverType = (isFreshBuyFuel && strongShortCascade) ? 'DUAL UP POWER (+OI & Short Close)' : (isFreshBuyFuel ? 'FRESH BUYERS (+OI)' : 'SHORT CLOSING / FLOW UP');
@@ -6486,7 +6507,7 @@
                         mdcState.slPrice = anc - 140;
                         mdcState.lockedAtMs = nowMs;
                         mdcState.maxFavorablePts = 0;
-                    } else if (dnVotes >= reqVotes && upVotes === 0 && dnPct >= reqScore && hasDnTeamFuel && has500PtDnRunway && stPx <= -18 && brokeRangeDn) {
+                    } else if (dnVotes >= reqVotes && upVotes === 0 && dnPct >= reqScore && dnOrderBacked && has500PtDnRunway && stPx <= -22 && brokeRangeDn) {
                         const anc = Math.round(currentPrice);
                         mdcState.lockedSide = 'DOWN';
                         mdcState.lockDriverType = (isFreshSellFuel && strongLongCascade) ? 'DUAL DOWN POWER (+OI & Long Close)' : (isFreshSellFuel ? 'FRESH SELLERS (+OI)' : 'LONG CLOSING / FLOW DOWN');
@@ -6590,7 +6611,8 @@
                     if (p3BadgeEl) p3BadgeEl.innerText = isNarrowChoppyRange ? `Range Box (${recentSpanPts} Pts)` : `500+ Runway Scan`;
 
                     let blockReasons = [];
-                    if (isNarrowChoppyRange) blockReasons.push(`⏸️ குறுகிய எல்லை (${recentSpanPts} Pts)`);
+                    if (overextendedMoveLockBlock) blockReasons.push(`🛑 500–1,000 Pt நகர்வு முடிந்தபின் லாக் தடை (${movedFromBasePts >= 0 ? '+' : ''}${movedFromBasePts} Pts)`);
+                    if (isNarrowChoppyRange) blockReasons.push(`⏸️ குறுகிய எல்லை / இருபுற ஊசலாட்டத் தடை (${recentSpanPts} Pts)`);
                     if (inPostUnlockCooldown) blockReasons.push('⏳ Anti-Flip Cooldown');
                     if (hasDirectionConflict) blockReasons.push('⚠️ Conflict: +OI vs -OI Closing');
                     if (upPct >= dnPct && !has500PtUpRunway) blockReasons.push(`🚧 மேல் பாதை இடைவெளி (+${upWallDist} Pts)`);
