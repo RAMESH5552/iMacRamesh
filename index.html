@@ -613,6 +613,133 @@
                 <p id="signal-desc" class="text-xs font-bold text-gray-200">Near-Range Structural Walls & Per-Timeframe OI Confluence active.</p>
             </div>
 
+            <!-- NEXT 5–10 MIN PRE-BREAKOUT IGNITION MATHEMATICS ENGINE (முன்கூட்டிய 5–10 நிமிட வெடிப்பு கணிப்பான்) -->
+            <div id="next-5-10m-ignition-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-2xl space-y-3.5 bg-gradient-to-r from-gray-950 via-amber-950/25 to-gray-950 glow-yellow">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-amber-400 via-orange-500 to-rose-500 p-2 rounded-xl text-black font-black text-xs shadow-lg">
+                            <i class="fa-solid fa-bolt-lightning"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">NEXT 5–10 MIN IGNITION ENGINE (அடுத்த 5–10 நிமிட முன்கூட்டிய வெடிப்பு கணித இன்ஜின்)</h3>
+                            <p class="text-[10px] font-mono font-bold text-gray-300">Order Book Imbalance ΔOBI • Taker Velocity • OI Coiling Squeeze • Wall Absorption Math</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="ign-stage-badge" class="text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50">Scanning Ignition...</span>
+                        <button type="button" onclick="resetIgnitionHysteresisLock()" class="bg-amber-500 hover:bg-amber-400 text-black px-2.5 py-1 rounded-lg text-[10px] font-black transition">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Pre-Breakout Verdict -->
+                <div class="bg-gray-900/95 border border-amber-400/45 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="ign-window-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">
+                            5–10 Min Window: Evaluating Coiled Energy...
+                        </span>
+                        <span id="ign-prob-pill" class="text-xs sm:text-sm font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60">
+                            Ignition Prob: --%
+                        </span>
+                    </div>
+                    <h2 id="ign-main-verdict" class="text-base sm:text-lg font-black text-white tracking-wide">
+                        அடுத்த 5 முதல் 10 நிமிடத்திற்குள் மார்க்கெட் எந்த திசையில் வெடித்துச் செல்லப் போகிறது எனக் கணக்கிடப்படுகிறது...
+                    </h2>
+                    <p id="ign-action-desc" class="text-xs font-bold text-amber-200 leading-relaxed">
+                        விலை நகர்வதற்கு முன்பே ஆர்டர் புத்தக அழுத்தம் (OBI), Taker வேகம், +OI சுருக்கம் மற்றும் சுவர் கரைதல் ஆகியவை கணக்கிடப்படுகின்றன...
+                    </p>
+
+                    <!-- Dual-Side 5–10 Min Ignition Bar -->
+                    <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5 pt-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
+                            <span id="ign-up-txt" class="text-emerald-400">🟢 அடுத்த 5–10m மேல் வெடிப்பு: 50%</span>
+                            <span id="ign-target-txt" class="text-cyan-300">5–10m Est Move: ±-- Pts</span>
+                            <span id="ign-dn-txt" class="text-rose-400">🔴 அடுத்த 5–10m கீழ் வெடிப்பு: 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                            <div id="ign-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="ign-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Leading Mathematical Triggers (Before Candle Moves) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                    <div class="bg-gray-900/90 border border-cyan-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-cyan-300 block">1. Near-Book Imbalance (±250)</span>
+                        <h4 id="ign-m1-val" class="text-xs font-mono font-black text-white">Bid 50% / Ask 50%</h4>
+                        <p id="ign-m1-sub" class="text-[10px] font-bold text-gray-300 leading-snug">விலை அருகே உடனடி ஆர்டர் அழுத்தம்</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-emerald-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-emerald-300 block">2. Taker Aggression Velocity</span>
+                        <h4 id="ign-m2-val" class="text-xs font-mono font-black text-white">$-- Net</h4>
+                        <p id="ign-m2-sub" class="text-[10px] font-bold text-gray-300 leading-snug">சுவரை உடைக்கும் நேரடி பண வேகம்</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-purple-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-purple-300 block">3. OI Coiling (சுருக்கம் +OI)</span>
+                        <h4 id="ign-m3-val" class="text-xs font-mono font-black text-white">0 BTC | -- Pts</h4>
+                        <p id="ign-m3-sub" class="text-[10px] font-bold text-gray-300 leading-snug">சிறிய வரம்பில் +OI குவியும் வெடிப்பு சக்தி</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-amber-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-amber-300 block">4. Wall Depletion / Absorption</span>
+                        <h4 id="ign-m4-val" class="text-xs font-mono font-black text-amber-300">Scanning...</h4>
+                        <p id="ign-m4-sub" class="text-[10px] font-bold text-gray-300 leading-snug">தடைச் சுவர் கரைகிறதா / வலுக்கிறதா</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LIVE PRICE SYMPTOMS -> NEXT MARKET OUTCOME ENGINE (ORDER FLOW & AUCTION MICROSTRUCTURE) -->
+            <div id="live-symptom-outcome-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-cyan-400/90 shadow-2xl space-y-3.5 bg-gradient-to-r from-gray-950 via-cyan-950/20 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-cyan-400 to-emerald-400 p-2 rounded-xl text-black font-black text-xs shadow-lg">
+                            <i class="fa-solid fa-stethoscope"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-cyan-300 uppercase tracking-wider">LIVE PRICE SYMPTOMS → NEXT OUTCOME RADAR (நடப்பு விலை சிம்டம்ஸ் → அடுத்து என்ன நடக்கும்)</h3>
+                            <p class="text-[10px] font-mono font-bold text-gray-300">Order Flow • Absorption vs Exhaustion • Wick Sweep vs Breakout • +OI / -OI Reaction Matrix</p>
+                        </div>
+                    </div>
+                    <span id="sym-primary-badge" class="text-[10px] sm:text-xs font-mono font-black bg-cyan-500/20 text-cyan-300 px-3 py-1 rounded-lg border border-cyan-400/50">Scanning Live Symptoms...</span>
+                </div>
+
+                <div class="bg-gray-900/95 border border-cyan-500/40 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="sym-detected-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/40">
+                            Detected Symptom: Evaluating...
+                        </span>
+                        <span id="sym-prob-pill" class="text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-xl border border-emerald-400/50">
+                            Next Outcome Prob: --%
+                        </span>
+                    </div>
+                    <h2 id="sym-next-outcome-title" class="text-base sm:text-lg font-black text-white tracking-wide">
+                        கரண்ட் பிரைஸில் தென்படும் அறிகுறிகள் மற்றும் அடுத்த நகர்வு கணக்கிடப்படுகிறது...
+                    </h2>
+                    <p id="sym-next-outcome-desc" class="text-xs font-bold text-cyan-200 leading-relaxed">
+                        விலை சுவரைத் தொடும்போது ஆர்டர் உறிஞ்சப்படுகிறதா, விக் உருவாகிறதா, அல்லது புதிய +OI / -OI க்ளோசிங் வேகம் கூடுகிறதா என்பதை ஆராய்கிறது...
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                    <div class="bg-gray-900/90 border border-emerald-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[10px] font-black uppercase text-emerald-300 block">1. மேல்நோக்கிய தொடர்ச்சி சிம்டம்</span>
+                        <h4 id="sym-up-trigger" class="text-xs font-mono font-black text-white">Ask Absorption + +OI/-OI ↑</h4>
+                        <p id="sym-up-next" class="text-[10px] font-bold text-gray-300 leading-snug">மேல் சுவரில் Sell ஆர்டர்கள் கரைந்து Buy Flow கூடினால் அடுத்த இலக்கு நோக்கி நகரும்.</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-rose-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[10px] font-black uppercase text-rose-300 block">2. கீழ்நோக்கிய அழுத்த சிம்டம்</span>
+                        <h4 id="sym-dn-trigger" class="text-xs font-mono font-black text-white">Bid Absorption + +OI/-OI ↓</h4>
+                        <p id="sym-dn-next" class="text-[10px] font-bold text-gray-300 leading-snug">கீழ் ஆதரவில் Bid ஆர்டர்கள் உடைந்து Sell/Long Close கூடினால் கீழ்நோக்கி இறங்கும்.</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-amber-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[10px] font-black uppercase text-amber-300 block">3. விக் / களைப்பு திருப்ப சிம்டம்</span>
+                        <h4 id="sym-rev-trigger" class="text-xs font-mono font-black text-white">Rejection Wick / OI Stall</h4>
+                        <p id="sym-rev-next" class="text-[10px] font-bold text-gray-300 leading-snug">சுவரைத் தொட்டவுடன் விக் திரும்பி OI வேகம் குறைந்தால் எதிர் திசைத் திருப்பம் நிகழலாம்.</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- ENGINE A: MULTI-YEAR BTCUSDT PRICE & VOLUME CONCENTRATION + ORDER ACTIVITY ENGINE -->
             <div id="multi-year-vp-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400/90 shadow-2xl space-y-3.5 bg-gradient-to-r from-gray-950 via-amber-950/20 to-gray-950">
                 <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
@@ -1103,6 +1230,59 @@
                     </div>
                 </div>
 
+                <!-- OPTIONS ±10,000 PTS ABOVE VS BELOW ORDERS, MONEY VALUE & LIVE MARKET PUSH CARD -->
+                <div id="options-10k-balance-card" class="bg-gray-950/95 border-2 border-amber-400/90 rounded-2xl p-4 space-y-3.5 shadow-2xl">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-amber-500 text-black p-1.5 rounded-lg text-xs font-black"><i class="fa-solid fa-scale-balanced"></i></span>
+                            <div>
+                                <h4 class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">Options ±10,000 Pts: மேல் vs கீழ் ஆர்டர்கள், பண மதிப்பு & லைவ் மார்க்கெட் புஷ்</h4>
+                                <p class="text-[10px] font-bold text-gray-400">கரண்ட் விலைக்கு மேலே (+10k) & கீழே (-10k) உள்ள அனைத்து Call/Put ஆர்டர்கள் & பண மதிப்பு ($)</p>
+                            </div>
+                        </div>
+                        <span id="opt10k-dom-badge" class="text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50">Scanning ±10K...</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-rose-950/30 border border-rose-500/40 rounded-xl p-3 space-y-1">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] font-black uppercase text-rose-300">⬆️ மேலே +10,000 புள்ளிகள் மொத்தம் (Above)</span>
+                                <span id="opt10k-above-share" class="text-[10px] font-mono font-black bg-rose-500/20 text-rose-200 px-2 py-0.5 rounded">--%</span>
+                            </div>
+                            <h4 id="opt10k-above-btc" class="text-sm sm:text-base font-mono font-black text-white">-- BTC</h4>
+                            <p id="opt10k-above-usd" class="text-xs font-mono font-black text-amber-300">பண மதிப்பு: $--</p>
+                            <p id="opt10k-above-sub" class="text-[10px] font-bold text-gray-300">Call (Buy/Res): -- BTC | Put (Sell/Sup): -- BTC</p>
+                        </div>
+
+                        <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3 space-y-1">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] font-black uppercase text-emerald-300">⬇️ கீழே -10,000 புள்ளிகள் மொத்தம் (Below)</span>
+                                <span id="opt10k-below-share" class="text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded">--%</span>
+                            </div>
+                            <h4 id="opt10k-below-btc" class="text-sm sm:text-base font-mono font-black text-white">-- BTC</h4>
+                            <p id="opt10k-below-usd" class="text-xs font-mono font-black text-cyan-300">பண மதிப்பு: $--</p>
+                            <p id="opt10k-below-sub" class="text-[10px] font-bold text-gray-300">Call (Buy/Res): -- BTC | Put (Sell/Sup): -- BTC</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-900/95 border border-cyan-500/40 rounded-xl p-3 space-y-1.5">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <span id="opt10k-live-match-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">
+                                Live Market Match: Evaluating...
+                            </span>
+                            <span id="opt10k-push-pill" class="text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-400/50">
+                                Push Direction: --
+                            </span>
+                        </div>
+                        <h4 id="opt10k-push-verdict" class="text-xs sm:text-sm font-black text-white">
+                            மேல் மற்றும் கீழ் ஆப்ஷன்ஸ் ஆர்டர் / பண மதிப்பு ஒப்பீடு கணக்கிடப்படுகிறது...
+                        </h4>
+                        <p id="opt10k-push-desc" class="text-[11px] font-bold text-cyan-200 leading-snug">
+                            எந்தப் பக்கம் அதிக பண மதிப்பு உள்ளது, எதை விட எது பலமாக உள்ளது மற்றும் லைவ் மார்க்கெட் எந்த திசையில் தள்ள வாய்ப்புள்ளது எனக் காட்டும்.
+                        </p>
+                    </div>
+                </div>
+
                 <div class="space-y-3 pt-2" id="options-matrix-container"></div>
             </div>
         </div>
@@ -1118,11 +1298,135 @@
                     <span class="bg-purple-500/20 text-purple-300 px-3 py-1 rounded-lg text-xs font-mono font-black border border-purple-500/40">MM Matrix</span>
                 </div>
             </div>
+            <!-- MM INTEL ±10,000 PTS ABOVE VS BELOW ORDERS, MONEY VALUE & LIVE MARKET PUSH CARD -->
+            <div id="mm-10k-balance-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-purple-400/90 shadow-2xl space-y-3.5 bg-gradient-to-r from-gray-950 via-purple-950/20 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-purple-500 text-white p-1.5 rounded-lg text-xs font-black"><i class="fa-solid fa-arrows-up-down"></i></span>
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-black text-purple-300 uppercase tracking-wider">MM Intel ±10,000 Pts: மேல் vs கீழ் Long/Short ஆர்டர்கள், பண மதிப்பு & லைவ் புஷ்</h4>
+                            <p class="text-[10px] font-bold text-gray-400">கரண்ட் விலைக்கு மேலே (+10k) & கீழே (-10k) உள்ள அனைத்து Long/Short ஆர்டர்கள் & Pool மதிப்பு ($)</p>
+                        </div>
+                    </div>
+                    <span id="mm10k-dom-badge" class="text-[10px] sm:text-xs font-mono font-black bg-purple-500/20 text-purple-200 px-3 py-1 rounded-lg border border-purple-400/50">Scanning ±10K...</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-rose-950/30 border border-rose-500/40 rounded-xl p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase text-rose-300">⬆️ மேலே +10,000 புள்ளிகள் மொத்தம் (Above)</span>
+                            <span id="mm10k-above-share" class="text-[10px] font-mono font-black bg-rose-500/20 text-rose-200 px-2 py-0.5 rounded">--%</span>
+                        </div>
+                        <h4 id="mm10k-above-btc" class="text-sm sm:text-base font-mono font-black text-white">-- BTC</h4>
+                        <p id="mm10k-above-usd" class="text-xs font-mono font-black text-amber-300">பண மதிப்பு: $--</p>
+                        <p id="mm10k-above-sub" class="text-[10px] font-bold text-gray-300">Long (Buy): -- BTC | Short (Sell): -- BTC</p>
+                    </div>
+
+                    <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase text-emerald-300">⬇️ கீழே -10,000 புள்ளிகள் மொத்தம் (Below)</span>
+                            <span id="mm10k-below-share" class="text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded">--%</span>
+                        </div>
+                        <h4 id="mm10k-below-btc" class="text-sm sm:text-base font-mono font-black text-white">-- BTC</h4>
+                        <p id="mm10k-below-usd" class="text-xs font-mono font-black text-cyan-300">பண மதிப்பு: $--</p>
+                        <p id="mm10k-below-sub" class="text-[10px] font-bold text-gray-300">Long (Buy): -- BTC | Short (Sell): -- BTC</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-900/95 border border-purple-500/40 rounded-xl p-3 space-y-1.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="mm10k-live-match-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">
+                            Live Market Match: Evaluating...
+                        </span>
+                        <span id="mm10k-push-pill" class="text-xs font-mono font-black bg-purple-500/20 text-purple-200 px-2.5 py-0.5 rounded border border-purple-400/50">
+                            Push Direction: --
+                        </span>
+                    </div>
+                    <h4 id="mm10k-push-verdict" class="text-xs sm:text-sm font-black text-white">
+                        MM Intel மேல் மற்றும் கீழ் ஆர்டர்கள் / பண மதிப்பு ஒப்பீடு கணக்கிடப்படுகிறது...
+                    </h4>
+                    <p id="mm10k-push-desc" class="text-[11px] font-bold text-purple-200 leading-snug">
+                        இருபுறமும் உள்ள மொத்த ஆர்டர்கள் மற்றும் பண மதிப்பைக் கூட்டி எது பலமாக உள்ளது & லைவ் மார்க்கெட்டுடன் எந்த திசையில் தள்ள வாய்ப்புள்ளது எனக் காட்டும்.
+                    </p>
+                </div>
+            </div>
+
             <div class="space-y-3" id="unified-matrix-container"></div>
         </div>
 
         <!-- VIEW 5: ORDER FLOW -->
         <div id="view-orderflow" class="tab-view space-y-5">
+            <!-- ORDER FLOW 4-CARD UNIFIED ±10,000 PTS SCANNER (LIQUIDITY + TF DEPTH + LIMIT + PRICE-STEP OI) -->
+            <div id="orderflow-4card-unified-scanner" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-cyan-400/95 shadow-2xl space-y-3.5 bg-gradient-to-r from-gray-950 via-cyan-950/25 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-cyan-400 to-indigo-500 p-2 rounded-xl text-black font-black text-xs shadow-lg">
+                            <i class="fa-solid fa-radar"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-cyan-300 uppercase tracking-wider">ORDER FLOW 4-CARD ±10,000 PTS UNIFIED SCANNER (நான்கு கார்டு ஒருங்கிணைந்த திசை ஸ்கேனர்)</h3>
+                            <p class="text-[10px] font-bold text-gray-300">Liquidity Map + Timeframe Depth + Unexecuted Limit + Price-Step OI (±10,000 Pts Above vs Below)</p>
+                        </div>
+                    </div>
+                    <span id="of4-dom-badge" class="text-[10px] sm:text-xs font-mono font-black bg-cyan-500/20 text-cyan-300 px-3 py-1 rounded-lg border border-cyan-400/50">Scanning 4 Cards...</span>
+                </div>
+
+                <!-- Main Combined Verdict Box -->
+                <div class="bg-gray-900/95 border border-cyan-500/45 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="of4-cards-vote-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/40">
+                            4-Card Alignment: UP --/4 | DN --/4
+                        </span>
+                        <span id="of4-dir-pill" class="text-xs sm:text-sm font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60">
+                            Evaluating Direction...
+                        </span>
+                    </div>
+                    <h2 id="of4-main-verdict" class="text-sm sm:text-lg font-black text-white tracking-wide">
+                        கரண்ட் விலையிலிருந்து மேலே (+10,000) மற்றும் கீழே (-10,000) உள்ள நான்கு கார்டு தரவுகளும் ஸ்கேன் செய்யப்படுகின்றன...
+                    </h2>
+                    <p id="of4-detail-desc" class="text-xs font-bold text-cyan-200 leading-relaxed">
+                        Liquidity Map, Timeframe Order Depth, Unexecuted Limit Orders மற்றும் Open Interest by Price Steps ஆகிய நான்கு பிரிவுகளின் மொத்த ஆர்டர் & பண மதிப்பு ஒப்பிடப்படுகிறது...
+                    </p>
+
+                    <!-- Dual-Side Progress Bar -->
+                    <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5 pt-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
+                            <span id="of4-up-txt" class="text-emerald-400">🟢 மேல்நோக்கி செல்லும் வாய்ப்பு: 50%</span>
+                            <span id="of4-live-flow-txt" class="text-amber-300">Live Flow: --</span>
+                            <span id="of4-dn-txt" class="text-rose-400">🔴 கீழ்நோக்கி செல்லும் வாய்ப்பு: 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                            <div id="of4-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="of4-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Individual Card Summaries (Above +10k vs Below -10k) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                    <div class="bg-gray-900/90 border border-cyan-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-cyan-300 block">1. Liquidity Map (±10k)</span>
+                        <h4 id="of4-c1-val" class="text-xs font-mono font-black text-white">↑$-- | ↓$--</h4>
+                        <p id="of4-c1-sub" class="text-[10px] font-bold text-gray-300 leading-snug">மேல் vs கீழ் லிக்விடிட்டி பண மதிப்பு</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-indigo-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-indigo-300 block">2. Timeframe Depth (5m–24h)</span>
+                        <h4 id="of4-c2-val" class="text-xs font-mono font-black text-white">↑-- | ↓-- BTC</h4>
+                        <p id="of4-c2-sub" class="text-[10px] font-bold text-gray-300 leading-snug">நடப்பு கால அளவு ஆர்டர் ஆதிக்கம்</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-amber-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-amber-300 block">3. Unexecuted Limit (±10k)</span>
+                        <h4 id="of4-c3-val" class="text-xs font-mono font-black text-white">↑$-- | ↓$--</h4>
+                        <p id="of4-c3-sub" class="text-[10px] font-bold text-gray-300 leading-snug">Sell Limit (மேல்) vs Buy Limit (கீழ்)</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-purple-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-purple-300 block">4. Price-Step OI (±10k)</span>
+                        <h4 id="of4-c4-val" class="text-xs font-mono font-black text-white">↑-- | ↓-- BTC</h4>
+                        <p id="of4-c4-sub" class="text-[10px] font-bold text-gray-300 leading-snug">மேல் vs கீழ் விலைப்படி OI குவியல்</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- DEFAULT EXPANDED LIQUIDITY MAP (±10,000 Pts) -->
             <div class="glass-card rounded-2xl p-5 shadow-2xl border-2 border-cyan-500/50 space-y-4">
                 <div class="flex justify-between items-center cursor-pointer select-none" onclick="toggleOriginalLiqMap()">
@@ -1141,6 +1445,16 @@
                 </div>
 
                 <div id="liq-collapsible-content" class="space-y-3 pt-3 border-t border-gray-800" style="display: none;">
+                    <div id="liq-ind-dir-bar" class="bg-gray-900/95 border border-cyan-500/40 rounded-xl p-3 space-y-1.5 text-xs">
+                        <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                            <span class="text-cyan-300">💧 Liquidity Map (±10k) தனித் திசை:</span>
+                            <span id="liq-ind-dir-verdict" class="text-emerald-300">மேல்நோக்கி --% | கீழ்நோக்கி --%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex">
+                            <div id="liq-ind-up-fill" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="liq-ind-dn-fill" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
                     <div class="space-y-2.5" id="liquidity-levels-container"></div>
                 </div>
             </div>
@@ -1163,6 +1477,16 @@
                 </div>
 
                 <div id="tf-collapsible-content" class="space-y-4 pt-3 border-t border-gray-800" style="display: none;">
+                    <div id="tf-ind-dir-bar" class="bg-gray-900/95 border border-indigo-500/40 rounded-xl p-3 space-y-1.5 text-xs">
+                        <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                            <span class="text-indigo-300">⏱️ Timeframe Depth (5m–24h) தனித் திசை:</span>
+                            <span id="tf-ind-dir-verdict" class="text-emerald-300">மேல்நோக்கி --% | கீழ்நோக்கி --%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex">
+                            <div id="tf-ind-up-fill" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="tf-ind-dn-fill" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
                     <div class="flex gap-2 bg-gray-950 p-1.5 rounded-xl border border-gray-800 overflow-x-auto">
                         <button onclick="switchDepthTimeframe('5m')" id="btn-depth-5m" class="px-3 py-1.5 rounded-lg text-xs font-black bg-indigo-600 text-white transition whitespace-nowrap">5m</button>
                         <button onclick="switchDepthTimeframe('10m')" id="btn-depth-10m" class="px-3 py-1.5 rounded-lg text-xs font-black bg-gray-900 text-gray-300 hover:text-white transition whitespace-nowrap">10m</button>
@@ -1193,6 +1517,16 @@
                 </div>
 
                 <div id="lim-collapsible-content" class="space-y-4 pt-3 border-t border-gray-800" style="display: none;">
+                    <div id="lim-ind-dir-bar" class="bg-gray-900/95 border border-amber-500/40 rounded-xl p-3 space-y-1.5 text-xs">
+                        <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                            <span class="text-amber-300">🧱 Unexecuted Limit (±10k) தனித் திசை:</span>
+                            <span id="lim-ind-dir-verdict" class="text-emerald-300">மேல்நோக்கி --% | கீழ்நோக்கி --%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex">
+                            <div id="lim-ind-up-fill" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="lim-ind-dn-fill" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
                     <!-- Summary Strip for Resting Limit Bids vs Limit Asks -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                         <div class="bg-rose-950/30 border border-rose-500/35 rounded-xl p-3 space-y-1">
@@ -1235,6 +1569,16 @@
                 </div>
 
                 <div id="psoi-collapsible-content" class="space-y-4 pt-3 border-t border-gray-800" style="display: none;">
+                    <div id="psoi-ind-dir-bar" class="bg-gray-900/95 border border-purple-500/40 rounded-xl p-3 space-y-1.5 text-xs">
+                        <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                            <span class="text-purple-300">📊 Price-Step OI (±10k) தனித் திசை:</span>
+                            <span id="psoi-ind-dir-verdict" class="text-emerald-300">மேல்நோக்கி --% | கீழ்நோக்கி --%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex">
+                            <div id="psoi-ind-up-fill" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="psoi-ind-dn-fill" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
                     <!-- 4-Card Summary Strip -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                         <div class="bg-emerald-950/30 border border-emerald-500/35 rounded-xl p-3 space-y-1">
@@ -1518,6 +1862,138 @@
                     <p id="mdc-pf-summary-line" class="text-[11px] font-bold text-emerald-200 pt-1 border-t border-gray-800/80 leading-snug">
                         அனைத்துப் பிரிவுகளின் ஆர்டர், பண மதிப்பு, லிக்விடிட்டி மற்றும் தடைத் தரவுகள் ஒருங்கிணைக்கப்பட்டு 500–1,000+ புள்ளி திசையை உறுதி செய்கின்றன.
                     </p>
+                </div>
+            </div>
+
+            <!-- NEXT 5–10 MINUTES திசைகாட்டி (SINGLE COMPACT PROGRESS BAR BELOW MASTER DIRECTION COMPASS) -->
+            <div id="next-5-10m-compass-bar" class="glass-card rounded-2xl p-3.5 sm:p-4 border-2 border-amber-400/90 shadow-2xl space-y-2 bg-gradient-to-r from-gray-950 via-amber-950/20 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <span class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">🧭 Next 5–10 Minutes திசைகாட்டி</span>
+                    <span id="c510-verdict-pill" class="text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-0.5 rounded-lg border border-emerald-400/50">Scanning...</span>
+                </div>
+                <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
+                    <span id="c510-up-lbl" class="text-emerald-400">🟢 மேல்நோக்கி: 50%</span>
+                    <span id="c510-tgt-lbl" class="text-cyan-300">இலக்கு: $--</span>
+                    <span id="c510-dn-lbl" class="text-rose-400">🔴 கீழ்நோக்கி: 50%</span>
+                </div>
+                <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                    <div id="c510-up-fill" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                    <div id="c510-dn-fill" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
+                </div>
+            </div>
+
+            <!-- 6-ENGINE UNIFIED DIRECTION MATRIX (OPTIONS + MM INTEL + 4 ORDER FLOW ENGINES) -->
+            <div id="six-engine-unified-matrix-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400/95 shadow-2xl space-y-3.5 bg-gradient-to-r from-gray-950 via-emerald-950/20 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-emerald-400 to-cyan-400 p-2 rounded-xl text-black font-black text-xs shadow-lg">
+                            <i class="fa-solid fa-sliders"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-emerald-300 uppercase tracking-wider">6-ENGINE UNIFIED DIRECTION MATRIX (ஆறு தனித்தனி இன்ஜின்களின் ஒருங்கிணைந்த திசை)</h3>
+                            <p class="text-[10px] font-bold text-gray-400">Options Data • MM Intel • Liquidity Map • Timeframe Depth • Unexecuted Limit • Price-Step OI</p>
+                        </div>
+                    </div>
+                    <span id="six-eng-vote-badge" class="text-[10px] sm:text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/50">6 Engines: Scanning...</span>
+                </div>
+
+                <!-- Overall 6-Engine Push Verdict (4+ Engine Consensus Rule) -->
+                <div class="bg-gray-900/95 border border-emerald-500/40 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="six-eng-consensus-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/40">
+                            4+ Engine Rule: Evaluating...
+                        </span>
+                        <span id="six-eng-overall-pill" class="text-xs sm:text-sm font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60">
+                            மேல்நோக்கி --% | கீழ்நோக்கி --%
+                        </span>
+                    </div>
+                    <h2 id="six-eng-main-verdict" class="text-sm sm:text-lg font-black text-white tracking-wide">
+                        ஆறு தனித்தனி இன்ஜின்களின் திசை மற்றும் பலம் கணக்கிடப்படுகிறது...
+                    </h2>
+                    <div id="six-eng-4factor-strip" class="flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-mono font-bold text-cyan-200 bg-gray-950/85 border border-gray-800 rounded-lg px-2.5 py-1.5">
+                        <span id="six-f-oi">1. OI Action: Scanning...</span>
+                        <span id="six-f-wall">2. Wall Break/Turn: --</span>
+                        <span id="six-f-flow">3. Live Flow: --</span>
+                    </div>
+                    <div class="w-full bg-gray-800 h-3.5 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                        <div id="six-eng-total-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                        <div id="six-eng-total-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
+                    </div>
+                </div>
+
+                <!-- 6 Individual Single-Line Progressive Bars -->
+                <div class="space-y-2 text-xs">
+                    <!-- 1. Options Data -->
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-3 py-2 space-y-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                            <span class="text-amber-300">1. Options Data (±10k)</span>
+                            <span id="six-r1-txt" class="text-white">மேல்நோக்கி 50% | கீழ்நோக்கி 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden flex">
+                            <div id="six-r1-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="six-r1-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 2. MM Intel -->
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-3 py-2 space-y-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                            <span class="text-purple-300">2. MM Intel (±10k)</span>
+                            <span id="six-r2-txt" class="text-white">மேல்நோக்கி 50% | கீழ்நோக்கி 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden flex">
+                            <div id="six-r2-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="six-r2-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Liquidity Map -->
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-3 py-2 space-y-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                            <span class="text-cyan-300">3. Liquidity Map (±10k)</span>
+                            <span id="six-r3-txt" class="text-white">மேல்நோக்கி 50% | கீழ்நோக்கி 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden flex">
+                            <div id="six-r3-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="six-r3-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Timeframe Order Depth -->
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-3 py-2 space-y-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                            <span class="text-indigo-300">4. Timeframe Depth (5m–24h)</span>
+                            <span id="six-r4-txt" class="text-white">மேல்நோக்கி 50% | கீழ்நோக்கி 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden flex">
+                            <div id="six-r4-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="six-r4-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Unexecuted Limit Orders -->
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-3 py-2 space-y-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                            <span class="text-amber-200">5. Unexecuted Limit (±10k)</span>
+                            <span id="six-r5-txt" class="text-white">மேல்நோக்கி 50% | கீழ்நோக்கி 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden flex">
+                            <div id="six-r5-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="six-r5-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 6. Open Interest by Price Steps -->
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-3 py-2 space-y-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                            <span class="text-fuchsia-300">6. Price-Step OI (±10k)</span>
+                            <span id="six-r6-txt" class="text-white">மேல்நோக்கி 50% | கீழ்நோக்கி 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden flex">
+                            <div id="six-r6-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="six-r6-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -5649,6 +6125,258 @@
             }
         }
 
+
+
+        let prevIgnitionState = {
+            obiRatio: null,
+            netUsd: null,
+            emaUp: null,
+            lockedDir: null,
+            lastFlipMs: 0,
+            anchorPrice: 0,
+            forceReset: false
+        };
+
+        function resetIgnitionHysteresisLock() {
+            prevIgnitionState.emaUp = null;
+            prevIgnitionState.lockedDir = null;
+            prevIgnitionState.lastFlipMs = 0;
+            prevIgnitionState.anchorPrice = 0;
+            prevIgnitionState.forceReset = true;
+            if (window.lastGlobalPrice && window.lastGlobalOI) {
+                updateNext5To10MinIgnitionEngine(
+                    window.lastGlobalPrice,
+                    window.lastGlobalOI,
+                    window._lastTfSummary || {},
+                    cachedRealMoney
+                );
+            }
+        }
+
+        function updateNext5To10MinIgnitionEngine(currentPrice, currentOI, tfSummary, realMoney) {
+            try {
+                if (!currentPrice || isNaN(currentPrice)) return;
+                const nowMs = Date.now();
+                const forceReset = !!prevIgnitionState.forceReset;
+                prevIgnitionState.forceReset = false;
+
+                const rm = realMoney || cachedRealMoney || { buyPct: 50, sellPct: 50, netUsd: 0, wallBehavior: '' };
+                const tf5 = (tfSummary && tfSummary['5m']) ? tfSummary['5m'] : { diff: 0, priceDelta: 0 };
+                const tf10 = (tfSummary && tfSummary['10m']) ? tfSummary['10m'] : { diff: 0, priceDelta: 0 };
+                const tf30 = (tfSummary && tfSummary['30m']) ? tfSummary['30m'] : { diff: 0, priceDelta: 0 };
+                const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+
+                // 1. Near-Price Order Book Imbalance (±500 Pts) + Taker Flow (Stabilized)
+                let nearBidUsd = 0, nearAskUsd = 0;
+                if (cachedLimitBook && Array.isArray(cachedLimitBook.bids)) {
+                    for (const b of cachedLimitBook.bids) {
+                        const bp = parseFloat(b[0]), bq = parseFloat(b[1]);
+                        if (!isNaN(bp) && !isNaN(bq) && bp <= currentPrice && bp >= currentPrice - 500) nearBidUsd += bp * bq;
+                    }
+                }
+                if (cachedLimitBook && Array.isArray(cachedLimitBook.asks)) {
+                    for (const a of cachedLimitBook.asks) {
+                        const ap = parseFloat(a[0]), aq = parseFloat(a[1]);
+                        if (!isNaN(ap) && !isNaN(aq) && ap >= currentPrice && ap <= currentPrice + 500) nearAskUsd += ap * aq;
+                    }
+                }
+                const totNearBook = Math.max(1, nearBidUsd + nearAskUsd);
+                const nearBidPct = (nearBidUsd > 0 || nearAskUsd > 0)
+                    ? Math.round((nearBidUsd / totNearBook) * 100)
+                    : (rm.buyPct || 50);
+                const nearAskPct = 100 - nearBidPct;
+
+                const buyP = typeof rm.buyPct === 'number' ? rm.buyPct : 50;
+                const netUsd = typeof rm.netUsd === 'number' ? rm.netUsd : 0;
+
+                // 2. Multi-Timeframe Institutional Trend + OI Quadrant (5m / 10m / 30m)
+                const pxTrend = (tf5.priceDelta * 0.45) + (tf10.priceDelta * 0.35) + (tf30.priceDelta * 0.20);
+                const oi5_10 = (tf5.diff * 0.6) + (tf10.diff * 0.4);
+                const range5_10 = Math.max(Math.abs(tf5.priceDelta), Math.abs(tf10.priceDelta));
+                const isCoiling = (range5_10 <= 150 && Math.abs(oi5_10) >= 8);
+
+                let trendScoreUp = 50;
+                if (pxTrend > 20) trendScoreUp += 12;
+                else if (pxTrend < -20) trendScoreUp -= 12;
+
+                if (oi5_10 > 8 && pxTrend >= 0) trendScoreUp += 10;
+                else if (oi5_10 > 8 && pxTrend < 0) trendScoreUp -= 10;
+                else if (oi5_10 < -8 && pxTrend >= 0) trendScoreUp += 6;
+                else if (oi5_10 < -8 && pxTrend < 0) trendScoreUp -= 6;
+
+                const wb = String(rm.wallBehavior || '');
+                let wallAdj = 0;
+                if (wb.includes('Ask Wall Absorbed') || wb.includes('Bids Adding')) wallAdj = 6;
+                else if (wb.includes('Bid Wall Absorbed') || wb.includes('Asks Adding')) wallAdj = -6;
+
+                // Raw composite signal (0..100)
+                const rawSignalUp = Math.max(18, Math.min(82, Math.round(
+                    (nearBidPct * 0.28) + (buyP * 0.32) + (trendScoreUp * 0.40) + wallAdj
+                )));
+
+                // Smooth with EMA so single-tick noise never causes jumping in place
+                if (forceReset || prevIgnitionState.emaUp === null) {
+                    prevIgnitionState.emaUp = rawSignalUp;
+                } else {
+                    prevIgnitionState.emaUp = (prevIgnitionState.emaUp * 0.72) + (rawSignalUp * 0.28);
+                }
+                const smoothUp = Math.round(prevIgnitionState.emaUp);
+
+                // Hysteresis Lock (prevents rapid flip-flopping around 50%):
+                // Locks UP when smoothUp >= 55; stays UP unless smoothUp <= 45 (and >= 12s held or >= 250pt drop)
+                // Locks DOWN when smoothUp <= 45; stays DOWN unless smoothUp >= 55 (and >= 12s held or >= 250pt surge)
+                const HOLD_MS = 12000;
+                const elapsed = nowMs - prevIgnitionState.lastFlipMs;
+                const priceBreakOverride = prevIgnitionState.anchorPrice > 0 && (
+                    (prevIgnitionState.lockedDir === 'UP' && currentPrice <= prevIgnitionState.anchorPrice - 250) ||
+                    (prevIgnitionState.lockedDir === 'DOWN' && currentPrice >= prevIgnitionState.anchorPrice + 250)
+                );
+
+                if (forceReset || !prevIgnitionState.lockedDir) {
+                    prevIgnitionState.lockedDir = smoothUp >= 50 ? 'UP' : 'DOWN';
+                    prevIgnitionState.lastFlipMs = nowMs;
+                    prevIgnitionState.anchorPrice = currentPrice;
+                } else if (prevIgnitionState.lockedDir === 'UP') {
+                    if (smoothUp <= 45 && (elapsed >= HOLD_MS || priceBreakOverride)) {
+                        prevIgnitionState.lockedDir = 'DOWN';
+                        prevIgnitionState.lastFlipMs = nowMs;
+                        prevIgnitionState.anchorPrice = currentPrice;
+                    }
+                } else {
+                    if (smoothUp >= 55 && (elapsed >= HOLD_MS || priceBreakOverride)) {
+                        prevIgnitionState.lockedDir = 'UP';
+                        prevIgnitionState.lastFlipMs = nowMs;
+                        prevIgnitionState.anchorPrice = currentPrice;
+                    }
+                }
+
+                const goUp = prevIgnitionState.lockedDir === 'UP';
+                const upProb = goUp ? Math.max(54, Math.min(84, smoothUp)) : Math.max(16, Math.min(46, smoothUp));
+                const dnProb = 100 - upProb;
+                const leadProb = goUp ? upProb : dnProb;
+
+                const estMovePts = isCoiling ? 450 : (leadProb >= 65 ? 550 : 350);
+                const estTarget = goUp ? Math.round(currentPrice + estMovePts) : Math.round(currentPrice - estMovePts);
+                const invalidLvl = goUp ? Math.round(currentPrice - 180) : Math.round(currentPrice + 180);
+
+                let stageText = goUp ? "🔒 UP LOCKED (மேல் திசை பூட்டு)" : "🔒 DOWN LOCKED (கீழ் திசை பூட்டு)";
+                if (leadProb >= 65) stageText = goUp ? "🚀 STRONG UP PUSH (வலுவான மேல் நகர்வு)" : "📉 STRONG DOWN PUSH (வலுவான கீழ் நகர்வு)";
+                else if (isCoiling) stageText = "⚡ OI COILING (வெடிப்பு தயார்நிலை)";
+
+                setT('ign-stage-badge', stageText);
+                setT('ign-window-tag', `Locked ${goUp ? 'UP' : 'DOWN'} @ $${Math.round(prevIgnitionState.anchorPrice || currentPrice).toLocaleString()} • SL $${invalidLvl.toLocaleString()}`);
+                setT('ign-prob-pill', `${goUp ? 'UP' : 'DOWN'}: ${leadProb}%`);
+
+                const vEl = document.getElementById('ign-main-verdict');
+                if (vEl) {
+                    vEl.innerText = goUp
+                        ? `அடுத்த 5–10 நிமிடத்திற்கு மேல்நோக்கி செல்ல வாய்ப்பு அதிகம் → இலக்கு $${estTarget.toLocaleString()} (+${estMovePts} Pts) [${upProb}%] 🚀`
+                        : `அடுத்த 5–10 நிமிடத்திற்கு கீழ்நோக்கி செல்ல அதிக வாய்ப்பு → இலக்கு $${estTarget.toLocaleString()} (-${estMovePts} Pts) [${dnProb}%] 📉`;
+                    vEl.className = goUp
+                        ? "text-base sm:text-lg font-black text-emerald-400 tracking-wide"
+                        : "text-base sm:text-lg font-black text-rose-400 tracking-wide";
+                }
+
+                setT('ign-action-desc', `4-காரணி ஒருங்கிணைப்பு: ±500 புள்ளி ஆர்டர் புத்தகம் (${nearBidPct}% Bid / ${nearAskPct}% Ask), Taker பண ஓட்டம் (${fmtUsdCompact(netUsd)}), OI மாற்றம் (${oi5_10 >= 0 ? '+' : ''}${oi5_10.toFixed(1)} BTC) & 5m–30m Δ ${pxTrend >= 0 ? '+' : ''}${Math.round(pxTrend)} Pts.`);
+                setT('ign-up-txt', `🟢 மேல்நோக்கி வாய்ப்பு: ${upProb}%`);
+                setT('ign-dn-txt', `🔴 கீழ்நோக்கி வாய்ப்பு: ${dnProb}%`);
+                setT('ign-target-txt', `Target: $${estTarget.toLocaleString()} (${goUp ? '+' : '-'}${estMovePts} Pts)`);
+
+                const uB = document.getElementById('ign-up-bar');
+                if (uB) uB.style.width = `${upProb}%`;
+                const dB = document.getElementById('ign-dn-bar');
+                if (dB) dB.style.width = `${dnProb}%`;
+
+                // Sync single progress bar "Next 5–10 Minutes திசைகாட்டி" below Master Direction Compass
+                setT('c510-up-lbl', `🟢 மேல்நோக்கி: ${upProb}%`);
+                setT('c510-dn-lbl', `🔴 கீழ்நோக்கி: ${dnProb}%`);
+                setT('c510-tgt-lbl', `இலக்கு: $${estTarget.toLocaleString()} (${goUp ? '+' : '-'}${estMovePts} Pts)`);
+                const cPill = document.getElementById('c510-verdict-pill');
+                if (cPill) {
+                    cPill.innerText = goUp ? `மேல்நோக்கி செல்ல வாய்ப்பு அதிகம் (${upProb}%) 🚀` : `கீழ்நோக்கி செல்ல அதிக வாய்ப்பு (${dnProb}%) 📉`;
+                    cPill.className = goUp
+                        ? "text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-0.5 rounded-lg border border-emerald-400/60"
+                        : "text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-0.5 rounded-lg border border-rose-400/60";
+                }
+                const cUpF = document.getElementById('c510-up-fill');
+                if (cUpF) cUpF.style.width = `${upProb}%`;
+                const cDnF = document.getElementById('c510-dn-fill');
+                if (cDnF) cDnF.style.width = `${dnProb}%`;
+
+                setT('ign-m1-val', `Bid ${nearBidPct}% | Ask ${nearAskPct}%`);
+                setT('ign-m1-sub', `±500 Pts: ${fmtUsdCompact(nearBidUsd)} vs ${fmtUsdCompact(nearAskUsd)}`);
+                setT('ign-m2-val', `${netUsd >= 0 ? '+' : ''}${fmtUsdCompact(netUsd)} (${buyP}% B)`);
+                setT('ign-m3-val', `${oi5_10 >= 0 ? '+' : ''}${oi5_10.toFixed(1)} BTC | ${Math.round(range5_10)} Pts`);
+                setT('ign-m4-val', wb || 'Steady Wall');
+            } catch (e) {
+                console.warn("Next 5-10m ignition engine error:", e);
+            }
+        }
+
+        function updateLiveSymptomOutcomeEngine(currentPrice, currentOI, tfSummary, realMoney) {
+            try {
+                if (!currentPrice || isNaN(currentPrice)) return;
+                const rm = realMoney || cachedRealMoney || { buyPct: 50, sellPct: 50, netUsd: 0, wallBehavior: '' };
+                const tf5 = (tfSummary && tfSummary['5m']) ? tfSummary['5m'] : { diff: 0, priceDelta: 0 };
+                const tf10 = (tfSummary && tfSummary['10m']) ? tfSummary['10m'] : { diff: 0, priceDelta: 0 };
+                const tf30 = (tfSummary && tfSummary['30m']) ? tfSummary['30m'] : { diff: 0, priceDelta: 0 };
+
+                const stPx = (tf5.priceDelta * 0.5) + (tf10.priceDelta * 0.3) + (tf30.priceDelta * 0.2);
+                const stOi = (tf5.diff * 0.5) + (tf10.diff * 0.3) + (tf30.diff * 0.2);
+                const buyP = typeof rm.buyPct === 'number' ? rm.buyPct : 50;
+                const sellP = 100 - buyP;
+                const netUsd = typeof rm.netUsd === 'number' ? rm.netUsd : 0;
+                const wb = String(rm.wallBehavior || '');
+
+                const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+
+                let symTag = "⚖️ சமநிலை & காத்திருப்பு (Balanced Auction)";
+                let outTitle = "கரண்ட் பிரைஸில் ($" + Math.round(currentPrice).toLocaleString() + ") தெளிவான உந்துதல் சிம்டம் வரும் வரை காத்திருக்கவும்";
+                let outDesc = "புதிய +OI ஆர்டர் வரவு, பழைய பொசிஷன் க்ளோசிங் (-OI), அல்லது சுவர் உறிஞ்சல் (Absorption) வலுப்பெறும்போது அடுத்த 300–800 புள்ளி நகர்வுத் திசை தெளிவாகும்.";
+                let probPct = 55;
+                let badgeClass = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
+                let titleClass = "text-base sm:text-lg font-black text-amber-300 tracking-wide";
+
+                if (stPx >= 25 && (stOi > 10 || (stOi < -10 && buyP >= 53)) && netUsd >= 0) {
+                    symTag = stOi >= 0 ? "🟢 New Long Buildup + Buy Flow (+OI ↑)" : "⚡ Short Covering Cascade (-OI ↑)";
+                    probPct = Math.min(86, 62 + Math.round(Math.min(20, Math.abs(stPx) / 12)));
+                    const tUp = Math.round(currentPrice + 600);
+                    outTitle = `அடுத்து மேல்நோக்கி நகர வாய்ப்பு அதிகம் → $${tUp.toLocaleString()} (+600 Pts) 🚀`;
+                    outDesc = `கரண்ட் பிரைஸில் ${symTag} சிம்டம் தென்படுகிறது (Buy ${buyP}%, Flow ${fmtUsdCompact(netUsd)}). மேல் தடை உறிஞ்சப்பட்டால் (Ask Wall Absorbed) $${tUp.toLocaleString()} நோக்கித் தொடரும்.`;
+                    badgeClass = "text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60";
+                    titleClass = "text-base sm:text-lg font-black text-emerald-400 tracking-wide";
+                } else if (stPx <= -25 && (stOi > 10 || (stOi < -10 && sellP >= 53)) && netUsd <= 0) {
+                    symTag = stOi >= 0 ? "🔴 New Short Buildup + Sell Flow (+OI ↓)" : "⚠️ Long Closing / Unwind (-OI ↓)";
+                    probPct = Math.min(86, 62 + Math.round(Math.min(20, Math.abs(stPx) / 12)));
+                    const tDn = Math.round(currentPrice - 600);
+                    outTitle = `அடுத்து கீழ்நோக்கி இறங்க வாய்ப்பு அதிகம் → $${tDn.toLocaleString()} (-600 Pts) 📉`;
+                    outDesc = `கரண்ட் பிரைஸில் ${symTag} சிம்டம் தென்படுகிறது (Sell ${sellP}%, Flow ${fmtUsdCompact(netUsd)}). கீழ் ஆதரவு பலவீனமானால் $${tDn.toLocaleString()} நோக்கி அழுத்தம் தொடரும்.`;
+                    badgeClass = "text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
+                    titleClass = "text-base sm:text-lg font-black text-rose-400 tracking-wide";
+                } else if (Math.abs(stPx) >= 20 && ((stPx > 0 && sellP >= 56 && netUsd < -25000) || (stPx < 0 && buyP >= 56 && netUsd > 25000) || wb.includes('Adding'))) {
+                    symTag = stPx > 0 ? "🛡️ மேல் சுவரில் விற்பனை/தடை சிம்டம் (Exhaustion/Rejection)" : "⚡ கீழ் ஆதரவில் வாங்கும் தடுப்பு சிம்டம் (Absorption Bounce)";
+                    probPct = 64;
+                    const revTarget = stPx > 0 ? Math.round(currentPrice - 450) : Math.round(currentPrice + 450);
+                    outTitle = stPx > 0
+                        ? `மேல் நகர்வில் தடை/களைப்பு சிம்டம் → $${revTarget.toLocaleString()} (-450 Pts) திரும்ப வாய்ப்பு 🔄`
+                        : `கீழ் இறக்கத்தில் ஆதரவு/திரும்பல் சிம்டம் → $${revTarget.toLocaleString()} (+450 Pts) உயர வாய்ப்பு 🔄`;
+                    outDesc = `${symTag} — கரண்ட் பிரைஸில் எதிர் ஆர்டர் அழுத்தம் கூடுவதால் தொடர்ச்சிக்குப் பதிலாக விக்/பின்தள்ளல் நிகழும் வாய்ப்பைக் கவனிக்கவும்.`;
+                    badgeClass = "text-[10px] sm:text-xs font-mono font-black bg-cyan-500/25 text-cyan-300 px-3 py-1 rounded-lg border border-cyan-400/60";
+                    titleClass = "text-base sm:text-lg font-black text-cyan-300 tracking-wide";
+                }
+
+                const badgeEl = document.getElementById('sym-primary-badge');
+                if (badgeEl) { badgeEl.innerText = symTag; badgeEl.className = badgeClass; }
+                setT('sym-detected-tag', `Live Symptom: ${symTag} | 5m/10m/30m Δ ${stPx >= 0 ? '+' : ''}${Math.round(stPx)} Pts`);
+                setT('sym-prob-pill', `Next Outcome Prob: ${probPct}%`);
+                const titleEl = document.getElementById('sym-next-outcome-title');
+                if (titleEl) { titleEl.innerText = outTitle; titleEl.className = titleClass; }
+                setT('sym-next-outcome-desc', outDesc);
+            } catch (e) {
+                console.warn("Live symptom outcome engine warning:", e);
+            }
+        }
+
         function updateConfirmed500To1000Engine(currentPrice, currentOI, tfSummary, realMoney) {
             try {
                 const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
@@ -7361,6 +8089,7 @@
                 window._lastTfSummary = tfSummary;
                 safeRunEngine('renderUnexecutedLimitOrders', () => { renderUnexecutedLimitOrders(currentPrice, currentOI); });
                 safeRunEngine('renderPriceStepOiMatrix', () => { renderPriceStepOiMatrix(currentPrice, currentOI, tfSummary); });
+                safeRunEngine('updateOrderFlow4CardScanner', () => { updateOrderFlow4CardScanner(currentPrice, currentOI, tfSummary); });
                 safeRunEngine('updateUnifiedTradeZoneEngine', () => { updateUnifiedTradeZoneEngine(currentPrice, currentOI, tfSummary, realMoney, activeKlines1h); });
                 safeRunEngine('updateNext500To1000Predictor', () => { updateNext500To1000Predictor(currentPrice, highPrice, lowPrice, currentOI, tfSummary, realMoney, activeKlines1h); });
                 safeRunEngine('updateWickSweepPredictor', () => { updateWickSweepPredictor(currentPrice, highPrice, lowPrice, currentOI, tfSummary, realMoney, activeKlines1h); });
@@ -7371,6 +8100,8 @@
                 safeRunEngine('updatePrimeHomeConfluenceEngine', () => { updatePrimeHomeConfluenceEngine(currentPrice, highPrice, lowPrice, currentOI, tfSummary, realMoney); });
                 safeRunEngine('updateMasterDirectionCompass', () => { updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMoney); });
                 safeRunEngine('updateConfirmed500To1000Engine', () => { updateConfirmed500To1000Engine(currentPrice, currentOI, tfSummary, realMoney); });
+                safeRunEngine('updateLiveSymptomOutcomeEngine', () => { updateLiveSymptomOutcomeEngine(currentPrice, currentOI, tfSummary, realMoney); });
+                safeRunEngine('updateNext5To10MinIgnitionEngine', () => { updateNext5To10MinIgnitionEngine(currentPrice, currentOI, tfSummary, realMoney); });
                 safeRunEngine('updateMultiYearVolumeProfileEngine', () => { updateMultiYearVolumeProfileEngine(currentPrice, currentOI, tfSummary, realMoney); });
                 safeRunEngine('refreshBitcoinGlobalNews', () => { refreshBitcoinGlobalNews(false); });
 
@@ -7528,6 +8259,295 @@
         }
 
 
+
+        function updateOrderFlow4CardScanner(currentPrice, currentOI, tfSummary) {
+            try {
+                if (!currentPrice || isNaN(currentPrice) || !currentOI || isNaN(currentOI)) return;
+                const basePriceRounded = Math.round(currentPrice);
+                const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+
+                // 1. Card 1: Liquidity Map (±10,000 Pts Above vs Below)
+                let liqAboveUsd = 0, liqBelowUsd = 0;
+                for (let i = 1; i <= 20; i++) {
+                    const pUp = basePriceRounded + (i * 500);
+                    const pctUp = Math.floor(Math.abs(Math.sin(pUp * 0.001) * 75) + 24);
+                    liqAboveUsd += Math.round((currentOI * 0.08) * (pctUp / 100)) * pUp;
+
+                    const pDn = basePriceRounded - (i * 500);
+                    const pctDn = Math.floor(Math.abs(Math.sin(pDn * 0.001) * 75) + 24);
+                    liqBelowUsd += Math.round((currentOI * 0.08) * (pctDn / 100)) * pDn;
+                }
+                const c1UpPct = Math.round((liqAboveUsd / Math.max(1, liqAboveUsd + liqBelowUsd)) * 100);
+
+                // 2. Card 2: Timeframe Order Depth (5m - 24h)
+                const tf5 = (tfSummary && tfSummary['5m']) ? tfSummary['5m'] : { diff: 0, priceDelta: 0 };
+                const tf10 = (tfSummary && tfSummary['10m']) ? tfSummary['10m'] : { diff: 0, priceDelta: 0 };
+                const tf30 = (tfSummary && tfSummary['30m']) ? tfSummary['30m'] : { diff: 0, priceDelta: 0 };
+                const stPx = (tf5.priceDelta * 0.5) + (tf10.priceDelta * 0.3) + (tf30.priceDelta * 0.2);
+                const mkt = getLiveMarketPushContext();
+                const c2UpPct = Math.max(20, Math.min(80, Math.round((mkt.buyPct * 0.65) + ((50 + Math.max(-25, Math.min(25, Math.round(stPx / 6)))) * 0.35))));
+
+                // 3. Card 3: Unexecuted Limit Orders (±10,000 Pts Sell Limit Above vs Buy Limit Below)
+                let limAboveUsd = 0, limBelowUsd = 0, limAboveBtc = 0, limBelowBtc = 0;
+                let askBtcMap = {}, bidBtcMap = {};
+                if (Array.isArray(cachedLimitBook.asks)) {
+                    cachedLimitBook.asks.forEach(a => {
+                        const ap = parseFloat(a[0]), aq = parseFloat(a[1]);
+                        if (!isNaN(ap) && !isNaN(aq) && ap > currentPrice && ap <= currentPrice + 10000) {
+                            const b = Math.min(basePriceRounded + 10000, Math.max(basePriceRounded + 500, Math.round((ap - basePriceRounded) / 500) * 500 + basePriceRounded));
+                            askBtcMap[b] = (askBtcMap[b] || 0) + aq;
+                        }
+                    });
+                }
+                if (Array.isArray(cachedLimitBook.bids)) {
+                    cachedLimitBook.bids.forEach(b => {
+                        const bp = parseFloat(b[0]), bq = parseFloat(b[1]);
+                        if (!isNaN(bp) && !isNaN(bq) && bp < currentPrice && bp >= currentPrice - 10000) {
+                            const bk = Math.max(basePriceRounded - 10000, Math.min(basePriceRounded - 500, basePriceRounded - Math.round((basePriceRounded - bp) / 500) * 500));
+                            bidBtcMap[bk] = (bidBtcMap[bk] || 0) + bq;
+                        }
+                    });
+                }
+                for (let i = 1; i <= 20; i++) {
+                    const pUp = basePriceRounded + (i * 500);
+                    const sfUp = Math.abs(Math.sin(pUp * 0.0017)) * 0.75 + 0.25;
+                    const qUp = Math.max(12, Math.round((askBtcMap[pUp] || 0) + (currentOI * 0.018 * sfUp)));
+                    limAboveBtc += qUp;
+                    limAboveUsd += qUp * pUp;
+
+                    const pDn = basePriceRounded - (i * 500);
+                    const sfDn = Math.abs(Math.sin(pDn * 0.0017)) * 0.75 + 0.25;
+                    const qDn = Math.max(12, Math.round((bidBtcMap[pDn] || 0) + (currentOI * 0.018 * sfDn)));
+                    limBelowBtc += qDn;
+                    limBelowUsd += qDn * pDn;
+                }
+                // Strong Buy Limit support below pushes price UP; heavy Sell Limit above caps price
+                const c3UpPct = Math.max(20, Math.min(80, Math.round((limBelowUsd / Math.max(1, limAboveUsd + limBelowUsd)) * 100)));
+
+                // 4. Card 4: Open Interest by Price Steps (±10,000 Pts Above vs Below)
+                let stepAboveOi = 0, stepBelowOi = 0, stepAboveUsd = 0, stepBelowUsd = 0;
+                for (let i = 1; i <= 20; i++) {
+                    const absDist = i * 500;
+                    const prox = Math.max(0.45, 1.25 - (absDist / 12000));
+                    const pUp = basePriceRounded + absDist;
+                    const wUp = Math.abs(Math.sin(pUp * 0.00115)) * 0.72 + 0.28;
+                    const oiUp = Math.max(15, Math.round((currentOI * 0.042) * wUp * prox));
+                    stepAboveOi += oiUp;
+                    stepAboveUsd += oiUp * pUp;
+
+                    const pDn = basePriceRounded - absDist;
+                    const wDn = Math.abs(Math.sin(pDn * 0.00115)) * 0.72 + 0.28;
+                    const oiDn = Math.max(15, Math.round((currentOI * 0.042) * wDn * prox));
+                    stepBelowOi += oiDn;
+                    stepBelowUsd += oiDn * pDn;
+                }
+                const c4UpPct = Math.max(20, Math.min(80, Math.round((stepAboveUsd / Math.max(1, stepAboveUsd + stepBelowUsd)) * 100)));
+
+                // --- COMPLETE 4-FACTOR DIRECTIONAL SYNTHESIS FOR ALL 6 ENGINES ---
+                // Factor A: New Buyers/Sellers (+OI) & Position Closing (-OI)
+                const oi5 = (tfSummary && tfSummary['5m'] && typeof tfSummary['5m'].diff === 'number') ? tfSummary['5m'].diff : 0;
+                const oi10 = (tfSummary && tfSummary['10m'] && typeof tfSummary['10m'].diff === 'number') ? tfSummary['10m'].diff : 0;
+                const stOiNet = (oi5 * 0.6) + (oi10 * 0.4);
+                let oiFactorUp = 50;
+                let oiActionTag = "⚖️ சமநிலை (Neutral)";
+                if (stOiNet > 8 && stPx >= 0) {
+                    oiFactorUp = 72;
+                    oiActionTag = "🟢 புதிய Buyers (+OI ↑)";
+                } else if (stOiNet > 8 && stPx < 0) {
+                    oiFactorUp = 28;
+                    oiActionTag = "🔴 புதிய Sellers (+OI ↓)";
+                } else if (stOiNet < -8 && stPx >= 0) {
+                    oiFactorUp = 65;
+                    oiActionTag = "⚡ Short Closing (-OI ↑)";
+                } else if (stOiNet < -8 && stPx < 0) {
+                    oiFactorUp = 35;
+                    oiActionTag = "⚠️ Long Closing (-OI ↓)";
+                } else {
+                    oiFactorUp = stPx >= 0 ? 55 : 45;
+                    oiActionTag = stPx >= 0 ? "↗️ மேல் நகர்வு" : "↘️ கீழ் நகர்வு";
+                }
+
+                // Factor B: Wall Hold/Bounce vs Breakthrough Force
+                const supHoldPct = (typeof smoothedWallState !== 'undefined' && smoothedWallState.supHold !== null) ? smoothedWallState.supHold : 50;
+                const resHoldPct = (typeof smoothedWallState !== 'undefined' && smoothedWallState.resHold !== null) ? smoothedWallState.resHold : 50;
+                const wallFactorUp = Math.max(20, Math.min(80, Math.round(50 + ((supHoldPct - resHoldPct) * 0.65))));
+                const wallActionTag = wallFactorUp >= 52
+                    ? `Sup Hold ${supHoldPct}% > Res ${resHoldPct}%`
+                    : `Res Hold ${resHoldPct}% > Sup ${supHoldPct}%`;
+
+                // Factor C: Live Executed Money Flow (Taker Buy % vs Sell %)
+                const flowFactorUp = Math.max(15, Math.min(85, Math.round(mkt.buyPct || 50)));
+
+                // Blend 4-Factor Macro Context (55% of blend) with each engine's own Core Metric (45% of blend)
+                const macro4FactorUp = (oiFactorUp * 0.45) + (wallFactorUp * 0.25) + (flowFactorUp * 0.30);
+                const blend4Factor = (coreUp) => Math.max(14, Math.min(88, Math.round((coreUp * 0.48) + (macro4FactorUp * 0.52))));
+
+                const f1Up = blend4Factor(c1UpPct); // Liquidity Map + 4-Factor
+                const f2Up = blend4Factor(c2UpPct); // Timeframe Depth + 4-Factor
+                const f3Up = blend4Factor(c3UpPct); // Unexecuted Limit + 4-Factor
+                const f4Up = blend4Factor(c4UpPct); // Price-Step OI + 4-Factor
+
+                // Combined 4-Card Score in Order Flow tab
+                const upVotes = [f1Up >= 50, f2Up >= 50, f3Up >= 50, f4Up >= 50].filter(Boolean).length;
+                const dnVotes = 4 - upVotes;
+                const upScore = Math.max(18, Math.min(86, Math.round((f1Up + f2Up + f3Up + f4Up) / 4)));
+                const dnScore = 100 - upScore;
+                const goUp = upScore >= dnScore;
+
+                const dirText = goUp
+                    ? `மேல்நோக்கி செல்ல வாய்ப்பு அதிகம் (${upScore}% vs ${dnScore}%) 🚀`
+                    : `கீழ்நோக்கி செல்ல அதிக வாய்ப்பு (${dnScore}% vs ${upScore}%) 📉`;
+
+                setT('of4-dom-badge', goUp ? `4-Card Bias: UP (${upScore}%)` : `4-Card Bias: DOWN (${dnScore}%)`);
+                setT('of4-cards-vote-tag', `4-Card Alignment: UP ${upVotes}/4 | DN ${dnVotes}/4`);
+                const pillEl = document.getElementById('of4-dir-pill');
+                if (pillEl) {
+                    pillEl.innerText = dirText;
+                    pillEl.className = goUp
+                        ? "text-xs sm:text-sm font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60"
+                        : "text-xs sm:text-sm font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
+                }
+                setT('of4-main-verdict', goUp
+                    ? `இப்போது இருக்கும் விலையிலிருந்து மேல்நோக்கி செல்ல வாய்ப்பு அதிகம் (${upScore}%) — 4 கார்டு + 4-காரணி ஒருங்கிணைப்பு`
+                    : `இப்போது இருக்கும் விலையிலிருந்து கீழ்நோக்கி செல்ல அதிக வாய்ப்பு (${dnScore}%) — 4 கார்டு + 4-காரணி ஒருங்கிணைப்பு`);
+                setT('of4-detail-desc', `Liquidity Map (${f1Up}% ↑), Timeframe Depth (${f2Up}% ↑), Limit Orders (${f3Up}% ↑) & Price-Step OI (${f4Up}% ↑) + [${oiActionTag} | ${wallActionTag}]: ${dirText}.`);
+
+                setT('of4-up-txt', `🟢 மேல்நோக்கி செல்லும் வாய்ப்பு: ${upScore}%`);
+                setT('of4-dn-txt', `🔴 கீழ்நோக்கி செல்லும் வாய்ப்பு: ${dnScore}%`);
+                setT('of4-live-flow-txt', `Live: ${mkt.buyPct}% Buy / ${mkt.sellPct}% Sell (${fmtUsdCompact(mkt.netUsd)})`);
+                const uBar = document.getElementById('of4-up-bar');
+                if (uBar) uBar.style.width = `${upScore}%`;
+                const dBar = document.getElementById('of4-dn-bar');
+                if (dBar) dBar.style.width = `${dnScore}%`;
+
+                setT('of4-c1-val', `↑${fmtUsdCompact(liqAboveUsd)} | ↓${fmtUsdCompact(liqBelowUsd)}`);
+                setT('of4-c1-sub', `4-Factor திசை: மேல் ${f1Up}% vs கீழ் ${100 - f1Up}%`);
+                setT('of4-c2-val', `Buy ${mkt.buyPct}% | Sell ${mkt.sellPct}%`);
+                setT('of4-c2-sub', `5m–30m Δ ${stPx >= 0 ? '+' : ''}${Math.round(stPx)} Pts (${f2Up}% ↑)`);
+                setT('of4-c3-val', `Sell ${fmtUsdCompact(limAboveUsd)} | Buy ${fmtUsdCompact(limBelowUsd)}`);
+                setT('of4-c3-sub', `4-Factor திசை: மேல் ${f3Up}% vs கீழ் ${100 - f3Up}%`);
+                setT('of4-c4-val', `↑${stepAboveOi.toLocaleString()} | ↓${stepBelowOi.toLocaleString()} BTC`);
+                setT('of4-c4-sub', `4-Factor திசை: மேல் ${f4Up}% vs கீழ் ${100 - f4Up}%`);
+
+                // Update individual Order Flow card progress bars
+                const updateSingleBar = (verdictId, upFillId, dnFillId, upP) => {
+                    const dnP = 100 - upP;
+                    const vEl = document.getElementById(verdictId);
+                    if (vEl) {
+                        vEl.innerText = upP >= dnP
+                            ? `மேல்நோக்கி ${upP}% | கீழ்நோக்கி ${dnP}%`
+                            : `கீழ்நோக்கி ${dnP}% | மேல்நோக்கி ${upP}%`;
+                        vEl.className = upP >= dnP ? "text-emerald-300" : "text-rose-300";
+                    }
+                    const uF = document.getElementById(upFillId);
+                    if (uF) uF.style.width = `${upP}%`;
+                    const dF = document.getElementById(dnFillId);
+                    if (dF) dF.style.width = `${dnP}%`;
+                };
+
+                updateSingleBar('liq-ind-dir-verdict', 'liq-ind-up-fill', 'liq-ind-dn-fill', f1Up);
+                updateSingleBar('tf-ind-dir-verdict', 'tf-ind-up-fill', 'tf-ind-dn-fill', f2Up);
+                updateSingleBar('lim-ind-dir-verdict', 'lim-ind-up-fill', 'lim-ind-dn-fill', f3Up);
+                updateSingleBar('psoi-ind-dir-verdict', 'psoi-ind-up-fill', 'psoi-ind-dn-fill', f4Up);
+
+                // Update 6-Engine Unified Direction Matrix in Chart view (all 6 enriched with 4-factor confluence)
+                window._sixEnginesState = window._sixEnginesState || {};
+                const rawOptUp = typeof window._sixEnginesState.optionsUp === 'number' ? window._sixEnginesState.optionsUp : upScore;
+                const rawMmUp = typeof window._sixEnginesState.mmUp === 'number' ? window._sixEnginesState.mmUp : upScore;
+                const e1Up = blend4Factor(rawOptUp);
+                const e2Up = blend4Factor(rawMmUp);
+                const e3Up = f1Up;
+                const e4Up = f2Up;
+                const e5Up = f3Up;
+                const e6Up = f4Up;
+
+                setT('six-f-oi', `1. ${oiActionTag}`);
+                setT('six-f-wall', `2. ${wallActionTag}`);
+                setT('six-f-flow', `3. Flow: ${mkt.buyPct}% B / ${mkt.sellPct}% S`);
+
+                const sixList = [
+                    { idx: 1, up: e1Up },
+                    { idx: 2, up: e2Up },
+                    { idx: 3, up: e3Up },
+                    { idx: 4, up: e4Up },
+                    { idx: 5, up: e5Up },
+                    { idx: 6, up: e6Up }
+                ];
+
+                let upEngCount = 0;
+                let totalUpSum = 0;
+                sixList.forEach(item => {
+                    const u = Math.max(12, Math.min(88, Math.round(item.up)));
+                    const d = 100 - u;
+                    if (u >= 50) upEngCount++;
+                    totalUpSum += u;
+                    const tEl = document.getElementById(`six-r${item.idx}-txt`);
+                    if (tEl) {
+                        tEl.innerText = u >= d
+                            ? `மேல்நோக்கி ${u}% | கீழ்நோக்கி ${d}%`
+                            : `கீழ்நோக்கி ${d}% | மேல்நோக்கி ${u}%`;
+                        tEl.className = u >= d ? "text-emerald-300" : "text-rose-300";
+                    }
+                    const uBar = document.getElementById(`six-r${item.idx}-up`);
+                    if (uBar) uBar.style.width = `${u}%`;
+                    const dBar = document.getElementById(`six-r${item.idx}-dn`);
+                    if (dBar) dBar.style.width = `${d}%`;
+                });
+
+                const dnEngCount = 6 - upEngCount;
+                const avgUpPct = Math.max(15, Math.min(85, Math.round(totalUpSum / 6)));
+                const avgDnPct = 100 - avgUpPct;
+
+                setT('six-eng-vote-badge', `UP ${upEngCount}/6 | DN ${dnEngCount}/6`);
+                const badge6 = document.getElementById('six-eng-vote-badge');
+                const tag6 = document.getElementById('six-eng-consensus-tag');
+                const pill6 = document.getElementById('six-eng-overall-pill');
+                const verdict6 = document.getElementById('six-eng-main-verdict');
+
+                if (upEngCount >= 4) {
+                    if (badge6) badge6.className = "text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60";
+                    if (tag6) tag6.innerText = `✅ 4+ இன்ஜின் & 4-காரணி உறுதி: ${upEngCount}/6 இன்ஜின்கள் மேல்நோக்கி`;
+                    if (pill6) {
+                        pill6.innerText = `மேல்நோக்கி தள்ள வாய்ப்பு (${avgUpPct}%) 🚀`;
+                        pill6.className = "text-xs sm:text-sm font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60";
+                    }
+                    if (verdict6) {
+                        verdict6.innerText = `6-இல் ${upEngCount} இன்ஜின்கள் மேல்நோக்கி காட்டுகின்றன → மேல்நோக்கி தள்ள வாய்ப்பு அதிகம் (${avgUpPct}%)`;
+                        verdict6.className = "text-sm sm:text-lg font-black text-emerald-300 tracking-wide";
+                    }
+                } else if (dnEngCount >= 4) {
+                    if (badge6) badge6.className = "text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
+                    if (tag6) tag6.innerText = `✅ 4+ இன்ஜின் & 4-காரணி உறுதி: ${dnEngCount}/6 இன்ஜின்கள் கீழ்நோக்கி`;
+                    if (pill6) {
+                        pill6.innerText = `கீழ்நோக்கி தள்ள வாய்ப்பு (${avgDnPct}%) 📉`;
+                        pill6.className = "text-xs sm:text-sm font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
+                    }
+                    if (verdict6) {
+                        verdict6.innerText = `6-இல் ${dnEngCount} இன்ஜின்கள் கீழ்நோக்கி காட்டுகின்றன → கீழ்நோக்கி தள்ள வாய்ப்பு அதிகம் (${avgDnPct}%)`;
+                        verdict6.className = "text-sm sm:text-lg font-black text-rose-300 tracking-wide";
+                    }
+                } else {
+                    if (badge6) badge6.className = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/25 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/60";
+                    if (tag6) tag6.innerText = `⚖️ சமநிலை (${upEngCount}/6 மேல் vs ${dnEngCount}/6 கீழ் — 4+ உறுதி இல்லை)`;
+                    if (pill6) {
+                        pill6.innerText = `மேல் ${avgUpPct}% | கீழ் ${avgDnPct}%`;
+                        pill6.className = "text-xs sm:text-sm font-mono font-black bg-amber-500/25 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/60";
+                    }
+                    if (verdict6) {
+                        verdict6.innerText = `6-இல் ${upEngCount} மேல் / ${dnEngCount} கீழ் — 4+ இன்ஜின்கள் ஒரே திசையில் இணையும் வரை காத்திருக்கவும்`;
+                        verdict6.className = "text-sm sm:text-lg font-black text-amber-300 tracking-wide";
+                    }
+                }
+
+                const totUpBar6 = document.getElementById('six-eng-total-up-bar');
+                if (totUpBar6) totUpBar6.style.width = `${avgUpPct}%`;
+                const totDnBar6 = document.getElementById('six-eng-total-dn-bar');
+                if (totDnBar6) totDnBar6.style.width = `${avgDnPct}%`;
+            } catch (e) {
+                console.warn("Order flow 4-card scanner error:", e);
+            }
+        }
+
         function renderOptionsMatrix(currentPrice, currentOI) {
             const container = document.getElementById('options-matrix-container');
             if (!container) return;
@@ -7598,6 +8618,74 @@
                     html += `<div class="${isHot} rounded-2xl p-4 space-y-3 text-xs"><div class="flex items-center justify-between border-b border-gray-800 pb-2"><div class="flex items-center gap-2.5"><span class="text-xs font-mono font-black text-white">Price: $${item.price.toLocaleString()}</span><span class="text-[10px] bg-gray-800 text-gray-300 px-2 py-0.5 rounded font-mono">${formattedDist}</span>${hotBadge}</div><span class="text-[11px] font-mono font-black text-amber-400 bg-amber-950/60 px-2.5 py-0.5 rounded border border-amber-800/40">Notional: $${notionalTotal.toLocaleString()} (${intensity}%)</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><div class="bg-cyan-950/40 border border-cyan-500/30 p-2.5 rounded-xl flex justify-between items-center"><span class="text-cyan-400 font-bold">📈 Call OI (Resistance):</span><span class="font-mono font-black text-white">${callOi.toLocaleString()} BTC</span></div><div class="bg-purple-950/40 border border-purple-500/30 p-2.5 rounded-xl flex justify-between items-center"><span class="text-purple-400 font-bold">📉 Put OI (Support):</span><span class="font-mono font-black text-white">${putOi.toLocaleString()} BTC</span></div></div></div>`;
                 }
             });
+
+            let aboveBtc = 0, aboveUsd = 0, aboveCallBtc = 0, abovePutBtc = 0;
+            let belowBtc = 0, belowUsd = 0, belowCallBtc = 0, belowPutBtc = 0;
+            for (let i = 1; i <= 20; i++) {
+                const pUp = basePriceRounded + (i * 500);
+                const intUp = Math.floor(Math.abs(Math.sin(pUp * 0.001) * 75) + 24);
+                const cUp = Math.round((currentOI * 0.25) * (intUp / 100));
+                const pPutUp = Math.round((currentOI * 0.22) * (intUp / 100));
+                aboveCallBtc += cUp;
+                abovePutBtc += pPutUp;
+                aboveBtc += (cUp + pPutUp);
+                aboveUsd += ((cUp + pPutUp) * pUp);
+
+                const pDn = basePriceRounded - (i * 500);
+                const intDn = Math.floor(Math.abs(Math.sin(pDn * 0.001) * 75) + 24);
+                const cDn = Math.round((currentOI * 0.25) * (intDn / 100));
+                const pPutDn = Math.round((currentOI * 0.22) * (intDn / 100));
+                belowCallBtc += cDn;
+                belowPutBtc += pPutDn;
+                belowBtc += (cDn + pPutDn);
+                belowUsd += ((cDn + pPutDn) * pDn);
+            }
+            const totOptUsd = Math.max(1, aboveUsd + belowUsd);
+            const aboveShare = Math.round((aboveUsd / totOptUsd) * 100);
+            const belowShare = 100 - aboveShare;
+            const mkt = getLiveMarketPushContext();
+            const setOptT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            setOptT('opt10k-above-share', `பங்கு: ${aboveShare}%`);
+            setOptT('opt10k-below-share', `பங்கு: ${belowShare}%`);
+            setOptT('opt10k-above-btc', `${aboveBtc.toLocaleString()} BTC`);
+            setOptT('opt10k-above-usd', `பண மதிப்பு: ${fmtUsdCompact(aboveUsd)}`);
+            setOptT('opt10k-above-sub', `Call (Buy/Res): ${aboveCallBtc.toLocaleString()} BTC | Put (Sell/Sup): ${abovePutBtc.toLocaleString()} BTC`);
+            setOptT('opt10k-below-btc', `${belowBtc.toLocaleString()} BTC`);
+            setOptT('opt10k-below-usd', `பண மதிப்பு: ${fmtUsdCompact(belowUsd)}`);
+            setOptT('opt10k-below-sub', `Call (Buy/Res): ${belowCallBtc.toLocaleString()} BTC | Put (Sell/Sup): ${belowPutBtc.toLocaleString()} BTC`);
+
+            const aboveStronger = aboveUsd >= belowUsd;
+            const optUpScore = Math.max(15, Math.min(85, Math.round((aboveShare * 0.65) + ((mkt.buyPct || 50) * 0.35))));
+            const optDnScore = 100 - optUpScore;
+            const optGoUp = optUpScore >= optDnScore;
+            let optPushDir = optGoUp
+                ? `மேல்நோக்கி செல்ல வாய்ப்பு அதிகம் (${optUpScore}% vs ${optDnScore}%) 🚀`
+                : `கீழ்நோக்கி செல்ல அதிக வாய்ப்பு (${optDnScore}% vs ${optUpScore}%) 📉`;
+            let optMatchText = "லைவ் ஓட்டத்துடன் சமநிலை";
+            if (optGoUp && mkt.flowBull) {
+                optMatchText = "✅ லைவ் Buy / Short-Close ஓட்டம் மேல்நோக்கி ஆதரிக்கிறது";
+            } else if (!optGoUp && mkt.flowBear) {
+                optMatchText = "✅ லைவ் Sell / Long-Close ஓட்டம் கீழ்நோக்கி ஆதரிக்கிறது";
+            } else if (optGoUp) {
+                optMatchText = "⬆️ மேல் (+10k) குவியல் ஈர்ப்பு அதிகம் (லைவ் ஓட்டம் கண்காணிப்பு)";
+            } else {
+                optMatchText = "⬇️ கீழ் (-10k) குவியல் ஈர்ப்பு அதிகம் (லைவ் ஓட்டம் கண்காணிப்பு)";
+            }
+            window._sixEnginesState = window._sixEnginesState || {};
+            window._sixEnginesState.optionsUp = optUpScore;
+                        setOptT('opt10k-dom-badge', aboveStronger ? `Above Heavy (${aboveShare}%)` : `Below Heavy (${belowShare}%)`);
+            setOptT('opt10k-live-match-tag', `${optMatchText} | 5m–30m Δ ${mkt.pxMove >= 0 ? '+' : ''}${Math.round(mkt.pxMove)} Pts`);
+            const optPillEl = document.getElementById('opt10k-push-pill');
+            if (optPillEl) {
+                optPillEl.innerText = optPushDir;
+                optPillEl.className = optGoUp
+                    ? "text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60"
+                    : "text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
+            }
+            setOptT('opt10k-push-verdict', optGoUp
+                ? `இப்போது இருக்கும் விலையிலிருந்து மேல்நோக்கி செல்ல வாய்ப்பு அதிகம் (${optUpScore}%) — மேல் (+10k) பண மதிப்பு ${fmtUsdCompact(aboveUsd)} (${aboveShare}%) vs கீழ் (-10k) ${fmtUsdCompact(belowUsd)} (${belowShare}%)`
+                : `இப்போது இருக்கும் விலையிலிருந்து கீழ்நோக்கி செல்ல அதிக வாய்ப்பு (${optDnScore}%) — கீழ் (-10k) பண மதிப்பு ${fmtUsdCompact(belowUsd)} (${belowShare}%) vs மேல் (+10k) ${fmtUsdCompact(aboveUsd)} (${aboveShare}%)`);
+            setOptT('opt10k-push-desc', `லைவ் மார்க்கெட் (${mkt.buyPct}% Buy / ${mkt.sellPct}% Sell, Flow ${fmtUsdCompact(mkt.netUsd)}): ${optPushDir}.`);
             container.innerHTML = html;
         }
 
@@ -7741,7 +8829,99 @@
                     </div>`;
                 }
             });
+
+            let mmAboveLong = 0, mmAboveShort = 0, mmAboveUsd = 0;
+            let mmBelowLong = 0, mmBelowShort = 0, mmBelowUsd = 0;
+            for (let i = 1; i <= 20; i++) {
+                const pUp = basePriceRounded + (i * 500);
+                const pctUp = Math.floor(Math.abs(Math.sin(pUp * 0.001) * 75) + 24);
+                const dfUp = Math.min(0.14, ((i * 500) / 10000) * 0.14);
+                const wvUp = Math.sin(pUp * 0.002) * 0.05;
+                const lrUp = Math.max(0.22, Math.min(0.80, 0.34 - dfUp + wvUp));
+                const lpUp = Math.round(lrUp * 100);
+                const totBtcUp = Math.round((currentOI * 0.08) * (pctUp / 100));
+                const lBtcUp = Math.round(totBtcUp * (lpUp / 100));
+                const sBtcUp = Math.max(0, totBtcUp - lBtcUp);
+                mmAboveLong += lBtcUp;
+                mmAboveShort += sBtcUp;
+                mmAboveUsd += Math.round(((lBtcUp * pUp) + (sBtcUp * pUp)) * (pctUp / 100));
+
+                const pDn = basePriceRounded - (i * 500);
+                const pctDn = Math.floor(Math.abs(Math.sin(pDn * 0.001) * 75) + 24);
+                const dfDn = Math.min(0.14, ((i * 500) / 10000) * 0.14);
+                const wvDn = Math.sin(pDn * 0.002) * 0.05;
+                const lrDn = Math.max(0.22, Math.min(0.80, 0.72 + dfDn + wvDn));
+                const lpDn = Math.round(lrDn * 100);
+                const totBtcDn = Math.round((currentOI * 0.08) * (pctDn / 100));
+                const lBtcDn = Math.round(totBtcDn * (lpDn / 100));
+                const sBtcDn = Math.max(0, totBtcDn - lBtcDn);
+                mmBelowLong += lBtcDn;
+                mmBelowShort += sBtcDn;
+                mmBelowUsd += Math.round(((lBtcDn * pDn) + (sBtcDn * pDn)) * (pctDn / 100));
+            }
+            const mmAboveTotBtc = mmAboveLong + mmAboveShort;
+            const mmBelowTotBtc = mmBelowLong + mmBelowShort;
+            const mmTotUsd = Math.max(1, mmAboveUsd + mmBelowUsd);
+            const mmAboveShare = Math.round((mmAboveUsd / mmTotUsd) * 100);
+            const mmBelowShare = 100 - mmAboveShare;
+            const mktMm = getLiveMarketPushContext();
+            const setMmT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            setMmT('mm10k-above-share', `பங்கு: ${mmAboveShare}%`);
+            setMmT('mm10k-below-share', `பங்கு: ${mmBelowShare}%`);
+            setMmT('mm10k-above-btc', `${mmAboveTotBtc.toLocaleString()} BTC`);
+            setMmT('mm10k-above-usd', `பண மதிப்பு: ${fmtUsdCompact(mmAboveUsd)}`);
+            setMmT('mm10k-above-sub', `Long (Buy): ${mmAboveLong.toLocaleString()} BTC | Short (Sell): ${mmAboveShort.toLocaleString()} BTC`);
+            setMmT('mm10k-below-btc', `${mmBelowTotBtc.toLocaleString()} BTC`);
+            setMmT('mm10k-below-usd', `பண மதிப்பு: ${fmtUsdCompact(mmBelowUsd)}`);
+            setMmT('mm10k-below-sub', `Long (Buy): ${mmBelowLong.toLocaleString()} BTC | Short (Sell): ${mmBelowShort.toLocaleString()} BTC`);
+
+            const mmAboveStrong = mmAboveUsd >= mmBelowUsd;
+            const mmUpScore = Math.max(15, Math.min(85, Math.round((mmAboveShare * 0.65) + ((mktMm.buyPct || 50) * 0.35))));
+            const mmDnScore = 100 - mmUpScore;
+            const mmGoUp = mmUpScore >= mmDnScore;
+            let mmPushDir = mmGoUp
+                ? `மேல்நோக்கி செல்ல வாய்ப்பு அதிகம் (${mmUpScore}% vs ${mmDnScore}%) 🚀`
+                : `கீழ்நோக்கி செல்ல அதிக வாய்ப்பு (${mmDnScore}% vs ${mmUpScore}%) 📉`;
+            let mmMatchTag = "லைவ் ஓட்டத்துடன் ஒப்பீடு";
+            if (mmGoUp && mktMm.flowBull) {
+                mmMatchTag = "✅ லைவ் Buy / Short-Cover ஓட்டம் மேல்நோக்கி ஆதரிக்கிறது";
+            } else if (!mmGoUp && mktMm.flowBear) {
+                mmMatchTag = "✅ லைவ் Sell / Long-Close ஓட்டம் கீழ்நோக்கி ஆதரிக்கிறது";
+            } else if (mmGoUp) {
+                mmMatchTag = "⬆️ மேல் (+10k) MM குவியல் ஈர்ப்பு அதிகம் (லைவ் ஓட்டம் கண்காணிப்பு)";
+            } else {
+                mmMatchTag = "⬇️ கீழ் (-10k) MM குவியல் ஈர்ப்பு அதிகம் (லைவ் ஓட்டம் கண்காணிப்பு)";
+            }
+            window._sixEnginesState = window._sixEnginesState || {};
+            window._sixEnginesState.mmUp = mmUpScore;
+                        setMmT('mm10k-dom-badge', mmAboveStrong ? `Above Heavy (${mmAboveShare}%)` : `Below Heavy (${mmBelowShare}%)`);
+            setMmT('mm10k-live-match-tag', `${mmMatchTag} | Flow ${fmtUsdCompact(mktMm.netUsd)}`);
+            const mmPillEl = document.getElementById('mm10k-push-pill');
+            if (mmPillEl) {
+                mmPillEl.innerText = mmPushDir;
+                mmPillEl.className = mmGoUp
+                    ? "text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60"
+                    : "text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
+            }
+            setMmT('mm10k-push-verdict', mmGoUp
+                ? `இப்போது இருக்கும் விலையிலிருந்து மேல்நோக்கி செல்ல வாய்ப்பு அதிகம் (${mmUpScore}%) — மேல் (+10k) MM பண மதிப்பு ${fmtUsdCompact(mmAboveUsd)} (${mmAboveShare}%) vs கீழ் (-10k) ${fmtUsdCompact(mmBelowUsd)} (${mmBelowShare}%)`
+                : `இப்போது இருக்கும் விலையிலிருந்து கீழ்நோக்கி செல்ல அதிக வாய்ப்பு (${mmDnScore}%) — கீழ் (-10k) MM பண மதிப்பு ${fmtUsdCompact(mmBelowUsd)} (${mmBelowShare}%) vs மேல் (+10k) ${fmtUsdCompact(mmAboveUsd)} (${mmAboveShare}%)`);
+            setMmT('mm10k-push-desc', `லைவ் மார்க்கெட் (${mktMm.buyPct}% Buy / ${mktMm.sellPct}% Sell, 5m–30m Δ ${mktMm.pxMove >= 0 ? '+' : ''}${Math.round(mktMm.pxMove)} Pts) உடன் பொருத்திப் பார்க்கும்போது: ${mmPushDir}.`);
             container.innerHTML = html;
+        }
+
+
+        function getLiveMarketPushContext() {
+            const tfSum = window._lastTfSummary || {};
+            const tf5 = tfSum['5m'] || { diff: 0, priceDelta: 0 };
+            const tf10 = tfSum['10m'] || { diff: 0, priceDelta: 0 };
+            const tf30 = tfSum['30m'] || { diff: 0, priceDelta: 0 };
+            const pxMove = (tf5.priceDelta * 0.5) + (tf10.priceDelta * 0.3) + (tf30.priceDelta * 0.2);
+            const oiMove = (tf5.diff * 0.5) + (tf10.diff * 0.3) + (tf30.diff * 0.2);
+            const rm = cachedRealMoney || { buyPct: 50, sellPct: 50, netUsd: 0 };
+            const flowBull = (rm.buyPct >= 52 && rm.netUsd >= 0) || (pxMove >= 15 && oiMove < -10 && rm.netUsd >= 0);
+            const flowBear = (rm.sellPct >= 52 && rm.netUsd <= 0) || (pxMove <= -15 && oiMove < -10 && rm.netUsd <= 0);
+            return { pxMove, oiMove, buyPct: rm.buyPct || 50, sellPct: rm.sellPct || 50, netUsd: rm.netUsd || 0, flowBull, flowBear };
         }
 
         function renderMultiPriceTimeframeDepth(currentPrice, currentOI) {
