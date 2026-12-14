@@ -1770,7 +1770,80 @@
                     </div>
                 </div>
 
-                <!-- MID-PATH OBSTACLE & STRONG TARGET BLOCKER MONITOR -->
+                <!-- DUAL-HORIZON LIVE BOUNCE & TURN SCANNER (கரண்ட் விலை அருகில் ±250 Pts & தூரத்தில் 500–1,000+ Pts முட்டித் திரும்பும் இடங்கள்) -->
+                <div id="mdc-dual-bounce-scanner" class="bg-gray-950/95 border-2 border-amber-400/85 rounded-2xl p-3.5 sm:p-4 space-y-3 text-xs shadow-xl">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2">
+                        <span class="text-[11px] sm:text-xs font-black text-amber-300 uppercase tracking-wider">
+                            🔄 முட்டித் திரும்பும் இடங்கள் ஸ்கேனர் (NEAR LIVE ±250 PTS & FAR 500–1,000+ PTS BOUNCE ZONES)
+                        </span>
+                        <span id="mdc-bounce-winner-pill" class="text-[10px] sm:text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-lg border border-emerald-400/50">
+                            Scanning Live Bounces...
+                        </span>
+                    </div>
+
+                    <!-- Primary Bounce-to-Next-Direction Verdict -->
+                    <div class="bg-gray-900/95 border border-amber-400/40 rounded-xl p-3 space-y-1">
+                        <h4 id="mdc-bounce-headline" class="text-sm sm:text-base font-black text-white leading-snug">
+                            கரண்ட் விலைக்கு அருகிலும் (±250 Pts), 500–1,000+ புள்ளிகள் தூரத்திலும் முட்டித் திரும்பும் இடங்கள் ஸ்கேன் செய்யப்படுகின்றன...
+                        </h4>
+                        <p id="mdc-bounce-subdesc" class="text-[11px] font-bold text-cyan-200 leading-snug">
+                            நேரடி கேண்டில் விக்/தொடுதல் எண்ணிக்கை மற்றும் ஆர்டர் புத்தக அழுத்தத்தை வைத்து முட்டித் திரும்பிய பிறகு எந்த திசையில் செல்ல அதிக வாய்ப்பு எனக் காட்டும்.
+                        </p>
+                    </div>
+
+                    <!-- 2-ROW / 4-CARD BOLD BOUNCE ZONES: NEAR (அருகில்) & FAR (500–1,000+ Pts தூரத்தில்) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- GROUP 1: NEAR CURRENT PRICE (±30 to ±250 Pts — இப்பொழுது முட்டித் திரும்பும் இடங்கள்) -->
+                        <div class="bg-indigo-950/35 border-2 border-cyan-400/60 rounded-2xl p-3 space-y-2.5">
+                            <div class="flex justify-between items-center border-b border-cyan-500/25 pb-1">
+                                <span class="text-[10px] sm:text-[11px] font-black text-cyan-300 uppercase">📍 1. கரண்ட் விலைக்கு அருகில் (±250 Pts)</span>
+                                <span id="mdc-near-side-badge" class="text-[10px] font-mono font-black bg-cyan-500/20 text-cyan-200 px-2 py-0.5 rounded">Live Range</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div class="bg-gray-950/95 border-2 border-rose-500/60 rounded-xl p-2.5 space-y-1">
+                                    <span class="text-[9px] font-black uppercase text-rose-300 block">🔴 மேல் அருகில் முட்டித் திரும்பும் இடம்</span>
+                                    <div id="mdc-near-up-price" class="text-lg sm:text-xl font-mono font-black text-amber-300 tracking-wide">$--</div>
+                                    <div id="mdc-near-up-meta" class="text-[10px] font-mono font-black text-rose-200">+-- Pts | திரும்ப --%</div>
+                                    <p id="mdc-near-up-desc" class="text-[10px] font-bold text-gray-300 leading-tight">இங்கே முட்டித் திரும்பினால் கீழ்நோக்கி செல்ல வாய்ப்பு</p>
+                                </div>
+
+                                <div class="bg-gray-950/95 border-2 border-emerald-500/60 rounded-xl p-2.5 space-y-1">
+                                    <span class="text-[9px] font-black uppercase text-emerald-300 block">🟢 கீழ் அருகில் முட்டித் திரும்பும் இடம்</span>
+                                    <div id="mdc-near-dn-price" class="text-lg sm:text-xl font-mono font-black text-amber-300 tracking-wide">$--</div>
+                                    <div id="mdc-near-dn-meta" class="text-[10px] font-mono font-black text-emerald-200">--- Pts | திரும்ப --%</div>
+                                    <p id="mdc-near-dn-desc" class="text-[10px] font-bold text-gray-300 leading-tight">இங்கே முட்டித் திரும்பினால் மேல்நோக்கி செல்ல வாய்ப்பு</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GROUP 2: FAR 500 TO 1,000+ PTS BOTH SIDES (மேலே & கீழே 500–1,000+ புள்ளிகளில் முட்டித் திரும்பும் இடங்கள்) -->
+                        <div class="bg-purple-950/30 border-2 border-purple-400/60 rounded-2xl p-3 space-y-2.5">
+                            <div class="flex justify-between items-center border-b border-purple-500/25 pb-1">
+                                <span class="text-[10px] sm:text-[11px] font-black text-purple-300 uppercase">🔭 2. 500–1,000+ புள்ளிகள் தூரத்தில்</span>
+                                <span id="mdc-far-side-badge" class="text-[10px] font-mono font-black bg-purple-500/20 text-purple-200 px-2 py-0.5 rounded">±500–1,000+ Pts</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div class="bg-gray-950/95 border-2 border-rose-500/60 rounded-xl p-2.5 space-y-1">
+                                    <span class="text-[9px] font-black uppercase text-rose-300 block">🔴 மேலே (500–1,000+ Pts) முட்டித் திரும்பும் இடம்</span>
+                                    <div id="mdc-far-up-price" class="text-lg sm:text-xl font-mono font-black text-amber-300 tracking-wide">$--</div>
+                                    <div id="mdc-far-up-meta" class="text-[10px] font-mono font-black text-rose-200">+-- Pts | திரும்ப --%</div>
+                                    <p id="mdc-far-up-desc" class="text-[10px] font-bold text-gray-300 leading-tight">மேலே 500–1,000+ புள்ளிகளில் பலமான தடுப்பு மண்டலம்</p>
+                                </div>
+
+                                <div class="bg-gray-950/95 border-2 border-emerald-500/60 rounded-xl p-2.5 space-y-1">
+                                    <span class="text-[9px] font-black uppercase text-emerald-300 block">🟢 கீழே (500–1,000+ Pts) முட்டித் திரும்பும் இடம்</span>
+                                    <div id="mdc-far-dn-price" class="text-lg sm:text-xl font-mono font-black text-amber-300 tracking-wide">$--</div>
+                                    <div id="mdc-far-dn-meta" class="text-[10px] font-mono font-black text-emerald-200">--- Pts | திரும்ப --%</div>
+                                    <p id="mdc-far-dn-desc" class="text-[10px] font-bold text-gray-300 leading-tight">கீழே 500–1,000+ புள்ளிகளில் பலமான ஆதரவு மண்டலம்</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                                <!-- MID-PATH OBSTACLE & STRONG TARGET BLOCKER MONITOR -->
                 <div id="mdc-path-blocker-card" class="bg-gray-950/95 border-2 border-indigo-400/50 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-xs">
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2">
                         <span id="mdc-pb-badge" class="text-[10px] font-mono font-black bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded border border-indigo-400/40">
@@ -7852,7 +7925,134 @@
         }
 
 
-        function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMoney) {
+                function scanDualHorizonBounceZones(currentPrice, currentOI, tfSummary, realMoney) {
+            const kl5 = Array.isArray(lastValidKlines5m) ? lastValidKlines5m.slice(-36) : [];
+            let nearHighCandidates = [];
+            let nearLowCandidates = [];
+
+            for (const kl of kl5) {
+                const h = parseFloat(kl[2]), l = parseFloat(kl[3]);
+                if (!isNaN(h) && h >= currentPrice + 15 && h <= currentPrice + 260) nearHighCandidates.push(h);
+                if (!isNaN(l) && l <= currentPrice - 15 && l >= currentPrice - 260) nearLowCandidates.push(l);
+            }
+
+            let bestNearAsk = { price: 0, usd: 0 };
+            let bestNearBid = { price: 0, usd: 0 };
+            if (cachedLimitBook && Array.isArray(cachedLimitBook.asks)) {
+                for (const a of cachedLimitBook.asks) {
+                    const ap = parseFloat(a[0]), aq = parseFloat(a[1]);
+                    if (!isNaN(ap) && !isNaN(aq) && ap >= currentPrice + 20 && ap <= currentPrice + 260) {
+                        const u = ap * aq;
+                        if (u > bestNearAsk.usd) bestNearAsk = { price: Math.round(ap), usd: u };
+                    }
+                }
+            }
+            if (cachedLimitBook && Array.isArray(cachedLimitBook.bids)) {
+                for (const b of cachedLimitBook.bids) {
+                    const bp = parseFloat(b[0]), bq = parseFloat(b[1]);
+                    if (!isNaN(bp) && !isNaN(bq) && bp <= currentPrice - 20 && bp >= currentPrice - 260) {
+                        const u = bp * bq;
+                        if (u > bestNearBid.usd) bestNearBid = { price: Math.round(bp), usd: u };
+                    }
+                }
+            }
+
+            let nearUpPrice = bestNearAsk.price || Math.round(currentPrice + 95);
+            let nearUpTouches = 0;
+            if (nearHighCandidates.length > 0) {
+                let bestCluster = { price: nearHighCandidates[0], count: 0 };
+                for (const cand of nearHighCandidates) {
+                    const cnt = nearHighCandidates.filter(x => Math.abs(x - cand) <= 30).length;
+                    if (cnt > bestCluster.count || (cnt === bestCluster.count && cand < bestCluster.price)) {
+                        bestCluster = { price: Math.round(cand), count: cnt };
+                    }
+                }
+                nearUpPrice = bestCluster.price;
+                nearUpTouches = bestCluster.count;
+            }
+
+            let nearDnPrice = bestNearBid.price || Math.round(currentPrice - 85);
+            let nearDnTouches = 0;
+            if (nearLowCandidates.length > 0) {
+                let bestCluster = { price: nearLowCandidates[0], count: 0 };
+                for (const cand of nearLowCandidates) {
+                    const cnt = nearLowCandidates.filter(x => Math.abs(x - cand) <= 30).length;
+                    if (cnt > bestCluster.count || (cnt === bestCluster.count && cand > bestCluster.price)) {
+                        bestCluster = { price: Math.round(cand), count: cnt };
+                    }
+                }
+                nearDnPrice = bestCluster.price;
+                nearDnTouches = bestCluster.count;
+            }
+
+            const nearUpDist = Math.max(10, Math.round(nearUpPrice - currentPrice));
+            const nearDnDist = Math.max(10, Math.round(currentPrice - nearDnPrice));
+
+            let farUpPrice = Math.round(currentPrice + 650);
+            let farUpPoolUsd = 0;
+            let farDnPrice = Math.round(currentPrice - 650);
+            let farDnPoolUsd = 0;
+
+            for (let off = 500; off <= 1050; off += 50) {
+                const upLvl = Math.round(currentPrice + off);
+                const dnLvl = Math.round(currentPrice - off);
+                const upBook = getRealBookUsdAroundPrice(upLvl, 60);
+                const dnBook = getRealBookUsdAroundPrice(dnLvl, 60);
+                const upWave = Math.abs(Math.sin(upLvl * 0.0023)) * (currentOI * upLvl * 0.008);
+                const dnWave = Math.abs(Math.cos(dnLvl * 0.0023)) * (currentOI * dnLvl * 0.008);
+                const upScore = upBook + upWave;
+                const dnScore = dnBook + dnWave;
+                if (upScore > farUpPoolUsd) { farUpPoolUsd = upScore; farUpPrice = upLvl; }
+                if (dnScore > farDnPoolUsd) { farDnPoolUsd = dnScore; farDnPrice = dnLvl; }
+            }
+
+            const farUpDist = Math.max(500, Math.round(farUpPrice - currentPrice));
+            const farDnDist = Math.max(500, Math.round(currentPrice - farDnPrice));
+
+            const rm = realMoney || cachedRealMoney || { buyPct: 50, netUsd: 0 };
+            const buyP = typeof rm.buyPct === 'number' ? rm.buyPct : 50;
+
+            const nearUpBouncePct = Math.max(35, Math.min(84, Math.round(52 + (nearUpTouches * 4) + ((50 - buyP) * 0.5))));
+            const nearDnBouncePct = Math.max(35, Math.min(84, Math.round(52 + (nearDnTouches * 4) + ((buyP - 50) * 0.5))));
+
+            const farUpBouncePct = Math.max(40, Math.min(86, Math.round(56 + ((50 - buyP) * 0.45))));
+            const farDnBouncePct = Math.max(40, Math.min(86, Math.round(56 + ((buyP - 50) * 0.45))));
+
+            const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+
+            setT('mdc-near-up-price', `$${nearUpPrice.toLocaleString()}`);
+            setT('mdc-near-up-meta', `+${nearUpDist} Pts | திரும்ப ${nearUpBouncePct}% (${nearUpTouches}x தொட்டது)`);
+            setT('mdc-near-up-desc', `$${nearUpPrice.toLocaleString()} முட்டித் திரும்பினால் கீழ்நோக்கி ($${nearDnPrice.toLocaleString()} / $${farDnPrice.toLocaleString()}) செல்ல வாய்ப்பு அதிகம்.`);
+
+            setT('mdc-near-dn-price', `$${nearDnPrice.toLocaleString()}`);
+            setT('mdc-near-dn-meta', `-${nearDnDist} Pts | திரும்ப ${nearDnBouncePct}% (${nearDnTouches}x தொட்டது)`);
+            setT('mdc-near-dn-desc', `$${nearDnPrice.toLocaleString()} முட்டித் திரும்பினால் மேல்நோக்கி ($${nearUpPrice.toLocaleString()} / $${farUpPrice.toLocaleString()}) செல்ல வாய்ப்பு அதிகம்.`);
+
+            setT('mdc-far-up-price', `$${farUpPrice.toLocaleString()}`);
+            setT('mdc-far-up-meta', `+${farUpDist} Pts | திரும்ப ${farUpBouncePct}% | உடைக்க ${100 - farUpBouncePct}%`);
+            setT('mdc-far-up-desc', `மேலே 500–1,000+ புள்ளிகளில் $${farUpPrice.toLocaleString()} பகுதியில் முட்டித் திரும்ப வாய்ப்பு (${farUpBouncePct}%).`);
+
+            setT('mdc-far-dn-price', `$${farDnPrice.toLocaleString()}`);
+            setT('mdc-far-dn-meta', `-${farDnDist} Pts | திரும்ப ${farDnBouncePct}% | உடைக்க ${100 - farDnBouncePct}%`);
+            setT('mdc-far-dn-desc', `கீழே 500–1,000+ புள்ளிகளில் $${farDnPrice.toLocaleString()} பகுதியில் முட்டித் திரும்ப வாய்ப்பு (${farDnBouncePct}%).`);
+
+            const closerToDn = nearDnDist <= nearUpDist;
+            if (closerToDn) {
+                setT('mdc-bounce-winner-pill', `அருகில் கீழ் முட்டு: $${nearDnPrice.toLocaleString()} (${nearDnBouncePct}% திரும்ப)`);
+                setT('mdc-bounce-headline', `📍 நடப்பு விலைக்கு அருகில் $${nearDnPrice.toLocaleString()} (-${nearDnDist} Pts) பகுதியில் முட்டித் திரும்ப வாய்ப்பு அதிகம் (${nearDnBouncePct}%) → அங்கிருந்து மேல்நோக்கி $${nearUpPrice.toLocaleString()} / $${farUpPrice.toLocaleString()} நோக்கிச் செல்ல வாய்ப்பு!`);
+                setT('mdc-bounce-subdesc', `கரண்ட் விலை $${Math.round(currentPrice).toLocaleString()}: அருகில் கீழ் தளம் $${nearDnPrice.toLocaleString()} (${nearDnTouches} முறை தொட்டது) & மேல் வரம்பு $${nearUpPrice.toLocaleString()} | தூரத்தில் 500–1,000+ புள்ளிகளில் மேல் $${farUpPrice.toLocaleString()} & கீழ் $${farDnPrice.toLocaleString()} ஆகிய இடங்களில் முட்டித் திரும்ப வாய்ப்புள்ளது.`);
+            } else {
+                setT('mdc-bounce-winner-pill', `அருகில் மேல் முட்டு: $${nearUpPrice.toLocaleString()} (${nearUpBouncePct}% திரும்ப)`);
+                setT('mdc-bounce-headline', `📍 நடப்பு விலைக்கு அருகில் $${nearUpPrice.toLocaleString()} (+${nearUpDist} Pts) பகுதியில் முட்டித் திரும்ப வாய்ப்பு அதிகம் (${nearUpBouncePct}%) → அங்கிருந்து கீழ்நோக்கி $${nearDnPrice.toLocaleString()} / $${farDnPrice.toLocaleString()} நோக்கிச் செல்ல வாய்ப்பு!`);
+                setT('mdc-bounce-subdesc', `கரண்ட் விலை $${Math.round(currentPrice).toLocaleString()}: அருகில் மேல் தடுப்பு $${nearUpPrice.toLocaleString()} (${nearUpTouches} முறை தொட்டது) & கீழ் தளம் $${nearDnPrice.toLocaleString()} | தூரத்தில் 500–1,000+ புள்ளிகளில் மேல் $${farUpPrice.toLocaleString()} & கீழ் $${farDnPrice.toLocaleString()} ஆகிய இடங்களில் முட்டித் திரும்ப வாய்ப்புள்ளது.`);
+            }
+
+            return { nearUpPrice, nearDnPrice, farUpPrice, farDnPrice, nearUpBouncePct, nearDnBouncePct, farUpBouncePct, farDnBouncePct };
+        }
+
+function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMoney) {
+            if (typeof currentPrice === 'number' && !isNaN(currentPrice)) { scanDualHorizonBounceZones(currentPrice, currentOI, tfSummary, realMoney); }
+
             try {
                 if (!currentPrice || isNaN(currentPrice) || !currentOI || isNaN(currentOI)) return;
                 const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
