@@ -1770,73 +1770,117 @@
                     </div>
                 </div>
 
-                <!-- DUAL-HORIZON LIVE BOUNCE & TURN SCANNER (கரண்ட் விலை அருகில் ±250 Pts & தூரத்தில் 500–1,000+ Pts முட்டித் திரும்பும் இடங்கள்) -->
-                <div id="mdc-dual-bounce-scanner" class="bg-gray-950/95 border-2 border-amber-400/85 rounded-2xl p-3.5 sm:p-4 space-y-3 text-xs shadow-xl">
-                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2">
-                        <span class="text-[11px] sm:text-xs font-black text-amber-300 uppercase tracking-wider">
-                            🔄 முட்டித் திரும்பும் இடங்கள் ஸ்கேனர் (NEAR LIVE ±250 PTS & FAR 500–1,000+ PTS BOUNCE ZONES)
+                <!-- DUAL-HORIZON LIVE BOUNCE & TURN SCANNER WITH PROGRESSIVE BARS (முட்டித் திரும்பும் 4 இடங்கள் + பலம்/பலவீனம் பிரகசிவ் பார்) -->
+                <div id="mdc-dual-bounce-scanner" class="bg-gray-950/95 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 space-y-4 text-xs shadow-2xl">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                        <span class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">
+                            🔄 முட்டித் திரும்பும் 4 இடங்கள் & பலம்/பலவீனம் ஸ்கேனர் (NEAR ±250 PTS & FAR 500–1,000+ PTS)
                         </span>
-                        <span id="mdc-bounce-winner-pill" class="text-[10px] sm:text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-lg border border-emerald-400/50">
+                        <span id="mdc-bounce-winner-pill" class="text-[11px] sm:text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/50">
                             Scanning Live Bounces...
                         </span>
                     </div>
 
                     <!-- Primary Bounce-to-Next-Direction Verdict -->
-                    <div class="bg-gray-900/95 border border-amber-400/40 rounded-xl p-3 space-y-1">
-                        <h4 id="mdc-bounce-headline" class="text-sm sm:text-base font-black text-white leading-snug">
+                    <div class="bg-gray-900/95 border-2 border-amber-400/50 rounded-2xl p-3.5 space-y-1.5">
+                        <h4 id="mdc-bounce-headline" class="text-sm sm:text-lg font-black text-white leading-snug">
                             கரண்ட் விலைக்கு அருகிலும் (±250 Pts), 500–1,000+ புள்ளிகள் தூரத்திலும் முட்டித் திரும்பும் இடங்கள் ஸ்கேன் செய்யப்படுகின்றன...
                         </h4>
-                        <p id="mdc-bounce-subdesc" class="text-[11px] font-bold text-cyan-200 leading-snug">
-                            நேரடி கேண்டில் விக்/தொடுதல் எண்ணிக்கை மற்றும் ஆர்டர் புத்தக அழுத்தத்தை வைத்து முட்டித் திரும்பிய பிறகு எந்த திசையில் செல்ல அதிக வாய்ப்பு எனக் காட்டும்.
+                        <p id="mdc-bounce-subdesc" class="text-xs font-bold text-cyan-200 leading-snug">
+                            ஒவ்வொரு எல்லையிலும் முட்டித் திரும்பும் பலம்/பலவீனம் மற்றும் உடைத்து முன்னேறும் வாய்ப்பு ஆகியவை கீழே உள்ள பிரகசிவ் பார்களில் காட்டப்பட்டுள்ளன.
                         </p>
                     </div>
 
-                    <!-- 2-ROW / 4-CARD BOLD BOUNCE ZONES: NEAR (அருகில்) & FAR (500–1,000+ Pts தூரத்தில்) -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <!-- GROUP 1: NEAR CURRENT PRICE (±30 to ±250 Pts — இப்பொழுது முட்டித் திரும்பும் இடங்கள்) -->
-                        <div class="bg-indigo-950/35 border-2 border-cyan-400/60 rounded-2xl p-3 space-y-2.5">
-                            <div class="flex justify-between items-center border-b border-cyan-500/25 pb-1">
-                                <span class="text-[10px] sm:text-[11px] font-black text-cyan-300 uppercase">📍 1. கரண்ட் விலைக்கு அருகில் (±250 Pts)</span>
-                                <span id="mdc-near-side-badge" class="text-[10px] font-mono font-black bg-cyan-500/20 text-cyan-200 px-2 py-0.5 rounded">Live Range</span>
+                    <!-- 2 GROUPS (NEAR ±250 PTS & FAR 500–1,000+ PTS) WITH BOLD PRICE & PROGRESSIVE BARS -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                        <!-- GROUP 1: NEAR CURRENT PRICE (±250 Pts) -->
+                        <div class="bg-indigo-950/35 border-2 border-cyan-400/65 rounded-2xl p-3.5 space-y-3">
+                            <div class="flex justify-between items-center border-b border-cyan-500/25 pb-1.5">
+                                <span class="text-xs font-black text-cyan-300 uppercase">📍 1. கரண்ட் விலைக்கு அருகில் (±250 Pts)</span>
+                                <span id="mdc-near-side-badge" class="text-[10px] font-mono font-black bg-cyan-500/20 text-cyan-200 px-2 py-0.5 rounded">Live Near Scan</span>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div class="bg-gray-950/95 border-2 border-rose-500/60 rounded-xl p-2.5 space-y-1">
-                                    <span class="text-[9px] font-black uppercase text-rose-300 block">🔴 மேல் அருகில் முட்டித் திரும்பும் இடம்</span>
-                                    <div id="mdc-near-up-price" class="text-lg sm:text-xl font-mono font-black text-amber-300 tracking-wide">$--</div>
-                                    <div id="mdc-near-up-meta" class="text-[10px] font-mono font-black text-rose-200">+-- Pts | திரும்ப --%</div>
-                                    <p id="mdc-near-up-desc" class="text-[10px] font-bold text-gray-300 leading-tight">இங்கே முட்டித் திரும்பினால் கீழ்நோக்கி செல்ல வாய்ப்பு</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <!-- Near Upper: விலைக்கு மேலிருந்து முட்டி கீழே திரும்பும் இடம் -->
+                                <div class="bg-gray-950/95 border-2 border-rose-500/65 rounded-xl p-3 space-y-2">
+                                    <span class="text-[10px] font-black uppercase text-rose-300 block leading-snug">🔴 விலைக்கு மேலிருந்து முட்டி கீழே திரும்பும் இடம்</span>
+                                    <div id="mdc-near-up-price" class="text-xl sm:text-2xl font-mono font-black text-amber-300 tracking-tight">$--</div>
+                                    <div id="mdc-near-up-meta" class="text-[11px] font-mono font-black text-rose-200">+-- Pts | --x தொட்டது</div>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-[10px] font-mono font-black">
+                                            <span id="mdc-near-up-turn-lbl" class="text-rose-300">முட்டித் திரும்ப பலம்: --%</span>
+                                            <span id="mdc-near-up-brk-lbl" class="text-cyan-300">உடைக்க பலவீனம்: --%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex border border-gray-700">
+                                            <div id="mdc-near-up-turn-bar" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                                            <div id="mdc-near-up-brk-bar" class="bg-cyan-400 h-full transition-all duration-500" style="width: 50%"></div>
+                                        </div>
+                                    </div>
+                                    <p id="mdc-near-up-desc" class="text-[10px] font-bold text-gray-200 leading-snug">மேலிருந்து முட்டி கீழே திரும்பினால் கீழ் இலக்கு நோக்கி நகரும்.</p>
                                 </div>
 
-                                <div class="bg-gray-950/95 border-2 border-emerald-500/60 rounded-xl p-2.5 space-y-1">
-                                    <span class="text-[9px] font-black uppercase text-emerald-300 block">🟢 கீழ் அருகில் முட்டித் திரும்பும் இடம்</span>
-                                    <div id="mdc-near-dn-price" class="text-lg sm:text-xl font-mono font-black text-amber-300 tracking-wide">$--</div>
-                                    <div id="mdc-near-dn-meta" class="text-[10px] font-mono font-black text-emerald-200">--- Pts | திரும்ப --%</div>
-                                    <p id="mdc-near-dn-desc" class="text-[10px] font-bold text-gray-300 leading-tight">இங்கே முட்டித் திரும்பினால் மேல்நோக்கி செல்ல வாய்ப்பு</p>
+                                <!-- Near Lower: விலைக்கு கீழிருந்து முட்டி மேலே திரும்பும் இடம் -->
+                                <div class="bg-gray-950/95 border-2 border-emerald-500/65 rounded-xl p-3 space-y-2">
+                                    <span class="text-[10px] font-black uppercase text-emerald-300 block leading-snug">🟢 விலைக்கு கீழிருந்து முட்டி மேலே திரும்பும் இடம்</span>
+                                    <div id="mdc-near-dn-price" class="text-xl sm:text-2xl font-mono font-black text-amber-300 tracking-tight">$--</div>
+                                    <div id="mdc-near-dn-meta" class="text-[11px] font-mono font-black text-emerald-200">--- Pts | --x தொட்டது</div>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-[10px] font-mono font-black">
+                                            <span id="mdc-near-dn-turn-lbl" class="text-emerald-300">முட்டித் திரும்ப பலம்: --%</span>
+                                            <span id="mdc-near-dn-brk-lbl" class="text-amber-300">உடைக்க பலவீனம்: --%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex border border-gray-700">
+                                            <div id="mdc-near-dn-turn-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                                            <div id="mdc-near-dn-brk-bar" class="bg-amber-400 h-full transition-all duration-500" style="width: 50%"></div>
+                                        </div>
+                                    </div>
+                                    <p id="mdc-near-dn-desc" class="text-[10px] font-bold text-gray-200 leading-snug">கீழிருந்து முட்டி மேலே திரும்பினால் மேல் இலக்கு நோக்கி நகரும்.</p>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- GROUP 2: FAR 500 TO 1,000+ PTS BOTH SIDES (மேலே & கீழே 500–1,000+ புள்ளிகளில் முட்டித் திரும்பும் இடங்கள்) -->
-                        <div class="bg-purple-950/30 border-2 border-purple-400/60 rounded-2xl p-3 space-y-2.5">
-                            <div class="flex justify-between items-center border-b border-purple-500/25 pb-1">
-                                <span class="text-[10px] sm:text-[11px] font-black text-purple-300 uppercase">🔭 2. 500–1,000+ புள்ளிகள் தூரத்தில்</span>
+                        <!-- GROUP 2: FAR 500 TO 1,000+ PTS BOTH SIDES -->
+                        <div class="bg-purple-950/30 border-2 border-purple-400/65 rounded-2xl p-3.5 space-y-3">
+                            <div class="flex justify-between items-center border-b border-purple-500/25 pb-1.5">
+                                <span class="text-xs font-black text-purple-300 uppercase">🔭 2. 500–1,000+ புள்ளிகள் தூரத்தில்</span>
                                 <span id="mdc-far-side-badge" class="text-[10px] font-mono font-black bg-purple-500/20 text-purple-200 px-2 py-0.5 rounded">±500–1,000+ Pts</span>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div class="bg-gray-950/95 border-2 border-rose-500/60 rounded-xl p-2.5 space-y-1">
-                                    <span class="text-[9px] font-black uppercase text-rose-300 block">🔴 மேலே (500–1,000+ Pts) முட்டித் திரும்பும் இடம்</span>
-                                    <div id="mdc-far-up-price" class="text-lg sm:text-xl font-mono font-black text-amber-300 tracking-wide">$--</div>
-                                    <div id="mdc-far-up-meta" class="text-[10px] font-mono font-black text-rose-200">+-- Pts | திரும்ப --%</div>
-                                    <p id="mdc-far-up-desc" class="text-[10px] font-bold text-gray-300 leading-tight">மேலே 500–1,000+ புள்ளிகளில் பலமான தடுப்பு மண்டலம்</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <!-- Far Upper: மேலே (500–1,000+ Pts) முட்டி கீழே திரும்பும் இடம் -->
+                                <div class="bg-gray-950/95 border-2 border-rose-500/65 rounded-xl p-3 space-y-2">
+                                    <span class="text-[10px] font-black uppercase text-rose-300 block leading-snug">🔴 மேலே (500–1,000+ Pts) முட்டி கீழே திரும்பும் இடம்</span>
+                                    <div id="mdc-far-up-price" class="text-xl sm:text-2xl font-mono font-black text-amber-300 tracking-tight">$--</div>
+                                    <div id="mdc-far-up-meta" class="text-[11px] font-mono font-black text-rose-200">+-- Pts | மேல் தூரத் தடுப்பு</div>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-[10px] font-mono font-black">
+                                            <span id="mdc-far-up-turn-lbl" class="text-rose-300">முட்டித் திரும்ப பலம்: --%</span>
+                                            <span id="mdc-far-up-brk-lbl" class="text-cyan-300">உடைக்க பலவீனம்: --%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex border border-gray-700">
+                                            <div id="mdc-far-up-turn-bar" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                                            <div id="mdc-far-up-brk-bar" class="bg-cyan-400 h-full transition-all duration-500" style="width: 50%"></div>
+                                        </div>
+                                    </div>
+                                    <p id="mdc-far-up-desc" class="text-[10px] font-bold text-gray-200 leading-snug">மேல் தூர எல்லையில் முட்டி கீழே திரும்புமா அல்லது உடைக்குமா.</p>
                                 </div>
 
-                                <div class="bg-gray-950/95 border-2 border-emerald-500/60 rounded-xl p-2.5 space-y-1">
-                                    <span class="text-[9px] font-black uppercase text-emerald-300 block">🟢 கீழே (500–1,000+ Pts) முட்டித் திரும்பும் இடம்</span>
-                                    <div id="mdc-far-dn-price" class="text-lg sm:text-xl font-mono font-black text-amber-300 tracking-wide">$--</div>
-                                    <div id="mdc-far-dn-meta" class="text-[10px] font-mono font-black text-emerald-200">--- Pts | திரும்ப --%</div>
-                                    <p id="mdc-far-dn-desc" class="text-[10px] font-bold text-gray-300 leading-tight">கீழே 500–1,000+ புள்ளிகளில் பலமான ஆதரவு மண்டலம்</p>
+                                <!-- Far Lower: கீழே (500–1,000+ Pts) முட்டி மேலே திரும்பும் இடம் -->
+                                <div class="bg-gray-950/95 border-2 border-emerald-500/65 rounded-xl p-3 space-y-2">
+                                    <span class="text-[10px] font-black uppercase text-emerald-300 block leading-snug">🟢 கீழே (500–1,000+ Pts) முட்டி மேலே திரும்பும் இடம்</span>
+                                    <div id="mdc-far-dn-price" class="text-xl sm:text-2xl font-mono font-black text-amber-300 tracking-tight">$--</div>
+                                    <div id="mdc-far-dn-meta" class="text-[11px] font-mono font-black text-emerald-200">--- Pts | கீழ் தூர ஆதரவு</div>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-[10px] font-mono font-black">
+                                            <span id="mdc-far-dn-turn-lbl" class="text-emerald-300">முட்டித் திரும்ப பலம்: --%</span>
+                                            <span id="mdc-far-dn-brk-lbl" class="text-amber-300">உடைக்க பலவீனம்: --%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex border border-gray-700">
+                                            <div id="mdc-far-dn-turn-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                                            <div id="mdc-far-dn-brk-bar" class="bg-amber-400 h-full transition-all duration-500" style="width: 50%"></div>
+                                        </div>
+                                    </div>
+                                    <p id="mdc-far-dn-desc" class="text-[10px] font-bold text-gray-200 leading-snug">கீழ் தூர எல்லையில் முட்டி மேலே திரும்புமா அல்லது உடைக்குமா.</p>
                                 </div>
                             </div>
                         </div>
@@ -1935,6 +1979,155 @@
                     <p id="mdc-pf-summary-line" class="text-[11px] font-bold text-emerald-200 pt-1 border-t border-gray-800/80 leading-snug">
                         அனைத்துப் பிரிவுகளின் ஆர்டர், பண மதிப்பு, லிக்விடிட்டி மற்றும் தடைத் தரவுகள் ஒருங்கிணைக்கப்பட்டு 500–1,000+ புள்ளி திசையை உறுதி செய்கின்றன.
                     </p>
+                </div>
+            </div>
+
+            <!-- NEXT 5–10 MINUTES திசைகாட்டி (SINGLE COMPACT PROGRESS BAR BELOW MASTER DIRECTION COMPASS) -->
+            <div id="next-5-10m-compass-bar" class="glass-card rounded-2xl p-3.5 sm:p-4 border-2 border-amber-400/90 shadow-2xl space-y-2 bg-gradient-to-r from-gray-950 via-amber-950/20 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <span class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">🧭 Next 5–10 Minutes திசைகாட்டி</span>
+                    <span id="c510-verdict-pill" class="text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-0.5 rounded-lg border border-emerald-400/50">Scanning...</span>
+                </div>
+                <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
+                    <span id="c510-up-lbl" class="text-emerald-400">🟢 மேல்நோக்கி: 50%</span>
+                    <span id="c510-tgt-lbl" class="text-cyan-300">இலக்கு: $--</span>
+                    <span id="c510-dn-lbl" class="text-rose-400">🔴 கீழ்நோக்கி: 50%</span>
+                </div>
+                <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                    <div id="c510-up-fill" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                    <div id="c510-dn-fill" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
+                </div>
+            </div>
+
+            <!-- 1. ALL-ENGINES UNIFIED BAR MATRIX (SINGLE SCREEN CONSOLIDATION OF ALL BARS) -->
+            <div id="all-engines-unified-matrix-card" class="glass-card rounded-2xl p-3.5 sm:p-4 border-2 border-cyan-400/95 shadow-2xl space-y-2.5 bg-gradient-to-r from-gray-950 via-indigo-950/25 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-gradient-to-tr from-cyan-400 to-emerald-400 p-1.5 rounded-lg text-black font-black text-xs"><i class="fa-solid fa-layer-group"></i></span>
+                        <h3 class="text-xs sm:text-sm font-black text-cyan-300 uppercase tracking-wider">ALL-ENGINES UNIFIED BAR MATRIX (ஒரே திரையில் அனைத்து பார்களும்)</h3>
+                    </div>
+                    <span id="aeu-count-badge" class="text-[10px] sm:text-xs font-mono font-black bg-cyan-500/20 text-cyan-200 px-2.5 py-0.5 rounded-lg border border-cyan-400/50">UP --/6 | DN --/6</span>
+                </div>
+
+                <div class="bg-gray-950/90 border border-indigo-500/40 rounded-xl p-2.5 space-y-1.5 text-xs">
+                    <div class="flex flex-wrap justify-between items-center gap-1.5">
+                        <span id="aeu-same-dir-pill" class="text-[10px] font-mono font-black bg-indigo-950 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/40">
+                            ஒற்றுமை நிலை: கணக்கிடப்படுகிறது...
+                        </span>
+                        <span id="aeu-overall-verdict" class="text-xs sm:text-sm font-mono font-black text-emerald-300">
+                            மேல்நோக்கி --% | கீழ்நோக்கி --%
+                        </span>
+                    </div>
+                    <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                        <div id="aeu-tot-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                        <div id="aeu-tot-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono font-black">
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="text-amber-300 truncate">1. Next 5–10m Bar</span>
+                            <span id="aeu-b1-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
+                            <div id="aeu-b1-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="aeu-b1-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="text-emerald-300 truncate">2. 6-Engine Bar</span>
+                            <span id="aeu-b2-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
+                            <div id="aeu-b2-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="aeu-b2-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="text-cyan-300 truncate">3. Precision 500–1,000+</span>
+                            <span id="aeu-b3-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
+                            <div id="aeu-b3-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="aeu-b3-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="text-purple-300 truncate">4. 24H & 7D Bar</span>
+                            <span id="aeu-b4-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
+                            <div id="aeu-b4-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="aeu-b4-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="text-fuchsia-300 truncate">5. 2-Group Bar</span>
+                            <span id="aeu-b5-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
+                            <div id="aeu-b5-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="aeu-b5-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="text-indigo-300 truncate">6. 4-Bar (Big Traders)</span>
+                            <span id="aeu-b6-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
+                            <div id="aeu-b6-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="aeu-b6-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. LOCKED DIRECTION PATH OBSTACLE & FUEL ENGINE (தனி கார்டு: பாதைத் தடை & எரிபொருள்) -->
+            <div id="locked-path-obstacle-fuel-card" class="glass-card rounded-2xl p-3.5 sm:p-4 border-2 border-amber-400/95 shadow-2xl space-y-2.5 bg-gradient-to-r from-gray-950 via-amber-950/20 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-gradient-to-tr from-amber-400 to-rose-500 p-1.5 rounded-lg text-black font-black text-xs"><i class="fa-solid fa-road-barrier"></i></span>
+                        <h3 class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">LOCKED PATH OBSTACLE & FUEL ENGINE (லாக் செய்யப்பட்ட பாதைத் தடை & எரிபொருள்)</h3>
+                    </div>
+                    <span id="lpof-lock-badge" class="text-[10px] sm:text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-lg border border-emerald-400/50">Locked: --</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono font-black">
+                    <div class="bg-gray-900/90 border border-rose-500/40 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] text-rose-300 uppercase block">மேலே முட்டித் திரும்பும் இடம்</span>
+                        <div id="lpof-up-stall" class="text-white text-xs">$-- (+-- Pts)</div>
+                    </div>
+                    <div class="bg-gray-900/90 border border-emerald-500/40 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] text-emerald-300 uppercase block">கீழே முட்டித் திரும்பும் இடம்</span>
+                        <div id="lpof-dn-stall" class="text-white text-xs">$-- (--- Pts)</div>
+                    </div>
+                    <div class="bg-gray-900/90 border border-cyan-500/40 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] text-cyan-300 uppercase block">திசை எரிபொருள் (Fuel)</span>
+                        <div id="lpof-fuel-val" class="text-cyan-300 text-xs">--%</div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5 text-xs">
+                    <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
+                        <span id="lpof-str-txt" class="text-rose-300">தடை பலம்: --%</span>
+                        <span id="lpof-path-txt" class="text-amber-300">பாதைத் தடை: --</span>
+                        <span id="lpof-wk-txt" class="text-emerald-300">உடைக்கும் பலவீனம்: --%</span>
+                    </div>
+                    <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex">
+                        <div id="lpof-str-bar" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+                        <div id="lpof-wk-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                    </div>
                 </div>
             </div>
 
@@ -2103,155 +2296,6 @@
                     <div class="bg-gray-900/90 border border-amber-500/35 rounded-lg px-2.5 py-1.5 text-amber-200" id="pb1k-x3">Wick Sweep: --</div>
                     <div class="bg-gray-900/90 border border-purple-500/35 rounded-lg px-2.5 py-1.5 text-purple-200" id="pb1k-x4">PCR / MaxPain: --</div>
                     <div class="bg-gray-900/90 border border-emerald-500/35 rounded-lg px-2.5 py-1.5 text-emerald-200 col-span-2 sm:col-span-1" id="pb1k-x5">OI Speed: -- BTC/m</div>
-                </div>
-            </div>
-
-            <!-- NEXT 5–10 MINUTES திசைகாட்டி (SINGLE COMPACT PROGRESS BAR BELOW MASTER DIRECTION COMPASS) -->
-            <div id="next-5-10m-compass-bar" class="glass-card rounded-2xl p-3.5 sm:p-4 border-2 border-amber-400/90 shadow-2xl space-y-2 bg-gradient-to-r from-gray-950 via-amber-950/20 to-gray-950">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <span class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">🧭 Next 5–10 Minutes திசைகாட்டி</span>
-                    <span id="c510-verdict-pill" class="text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-0.5 rounded-lg border border-emerald-400/50">Scanning...</span>
-                </div>
-                <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
-                    <span id="c510-up-lbl" class="text-emerald-400">🟢 மேல்நோக்கி: 50%</span>
-                    <span id="c510-tgt-lbl" class="text-cyan-300">இலக்கு: $--</span>
-                    <span id="c510-dn-lbl" class="text-rose-400">🔴 கீழ்நோக்கி: 50%</span>
-                </div>
-                <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
-                    <div id="c510-up-fill" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
-                    <div id="c510-dn-fill" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
-                </div>
-            </div>
-
-            <!-- 1. ALL-ENGINES UNIFIED BAR MATRIX (SINGLE SCREEN CONSOLIDATION OF ALL BARS) -->
-            <div id="all-engines-unified-matrix-card" class="glass-card rounded-2xl p-3.5 sm:p-4 border-2 border-cyan-400/95 shadow-2xl space-y-2.5 bg-gradient-to-r from-gray-950 via-indigo-950/25 to-gray-950">
-                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2">
-                    <div class="flex items-center gap-2">
-                        <span class="bg-gradient-to-tr from-cyan-400 to-emerald-400 p-1.5 rounded-lg text-black font-black text-xs"><i class="fa-solid fa-layer-group"></i></span>
-                        <h3 class="text-xs sm:text-sm font-black text-cyan-300 uppercase tracking-wider">ALL-ENGINES UNIFIED BAR MATRIX (ஒரே திரையில் அனைத்து பார்களும்)</h3>
-                    </div>
-                    <span id="aeu-count-badge" class="text-[10px] sm:text-xs font-mono font-black bg-cyan-500/20 text-cyan-200 px-2.5 py-0.5 rounded-lg border border-cyan-400/50">UP --/6 | DN --/6</span>
-                </div>
-
-                <div class="bg-gray-950/90 border border-indigo-500/40 rounded-xl p-2.5 space-y-1.5 text-xs">
-                    <div class="flex flex-wrap justify-between items-center gap-1.5">
-                        <span id="aeu-same-dir-pill" class="text-[10px] font-mono font-black bg-indigo-950 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/40">
-                            ஒற்றுமை நிலை: கணக்கிடப்படுகிறது...
-                        </span>
-                        <span id="aeu-overall-verdict" class="text-xs sm:text-sm font-mono font-black text-emerald-300">
-                            மேல்நோக்கி --% | கீழ்நோக்கி --%
-                        </span>
-                    </div>
-                    <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
-                        <div id="aeu-tot-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
-                        <div id="aeu-tot-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono font-black">
-                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
-                        <div class="flex justify-between items-center gap-1">
-                            <span class="text-amber-300 truncate">1. Next 5–10m Bar</span>
-                            <span id="aeu-b1-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
-                        </div>
-                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
-                            <div id="aeu-b1-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
-                            <div id="aeu-b1-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
-                        <div class="flex justify-between items-center gap-1">
-                            <span class="text-emerald-300 truncate">2. 6-Engine Bar</span>
-                            <span id="aeu-b2-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
-                        </div>
-                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
-                            <div id="aeu-b2-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
-                            <div id="aeu-b2-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
-                        <div class="flex justify-between items-center gap-1">
-                            <span class="text-cyan-300 truncate">3. Precision 500–1,000+</span>
-                            <span id="aeu-b3-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
-                        </div>
-                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
-                            <div id="aeu-b3-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
-                            <div id="aeu-b3-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
-                        <div class="flex justify-between items-center gap-1">
-                            <span class="text-purple-300 truncate">4. 24H & 7D Bar</span>
-                            <span id="aeu-b4-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
-                        </div>
-                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
-                            <div id="aeu-b4-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
-                            <div id="aeu-b4-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
-                        <div class="flex justify-between items-center gap-1">
-                            <span class="text-fuchsia-300 truncate">5. 2-Group Bar</span>
-                            <span id="aeu-b5-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
-                        </div>
-                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
-                            <div id="aeu-b5-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
-                            <div id="aeu-b5-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl px-2.5 py-1.5 space-y-1">
-                        <div class="flex justify-between items-center gap-1">
-                            <span class="text-indigo-300 truncate">6. 4-Bar (Big Traders)</span>
-                            <span id="aeu-b6-txt" class="text-emerald-300 shrink-0">↑ 50% | ↓ 50%</span>
-                        </div>
-                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
-                            <div id="aeu-b6-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
-                            <div id="aeu-b6-dn" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. LOCKED DIRECTION PATH OBSTACLE & FUEL ENGINE (தனி கார்டு: பாதைத் தடை & எரிபொருள்) -->
-            <div id="locked-path-obstacle-fuel-card" class="glass-card rounded-2xl p-3.5 sm:p-4 border-2 border-amber-400/95 shadow-2xl space-y-2.5 bg-gradient-to-r from-gray-950 via-amber-950/20 to-gray-950">
-                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2">
-                    <div class="flex items-center gap-2">
-                        <span class="bg-gradient-to-tr from-amber-400 to-rose-500 p-1.5 rounded-lg text-black font-black text-xs"><i class="fa-solid fa-road-barrier"></i></span>
-                        <h3 class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">LOCKED PATH OBSTACLE & FUEL ENGINE (லாக் செய்யப்பட்ட பாதைத் தடை & எரிபொருள்)</h3>
-                    </div>
-                    <span id="lpof-lock-badge" class="text-[10px] sm:text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-lg border border-emerald-400/50">Locked: --</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono font-black">
-                    <div class="bg-gray-900/90 border border-rose-500/40 rounded-xl p-2.5 space-y-0.5">
-                        <span class="text-[9px] text-rose-300 uppercase block">மேலே முட்டித் திரும்பும் இடம்</span>
-                        <div id="lpof-up-stall" class="text-white text-xs">$-- (+-- Pts)</div>
-                    </div>
-                    <div class="bg-gray-900/90 border border-emerald-500/40 rounded-xl p-2.5 space-y-0.5">
-                        <span class="text-[9px] text-emerald-300 uppercase block">கீழே முட்டித் திரும்பும் இடம்</span>
-                        <div id="lpof-dn-stall" class="text-white text-xs">$-- (--- Pts)</div>
-                    </div>
-                    <div class="bg-gray-900/90 border border-cyan-500/40 rounded-xl p-2.5 space-y-0.5">
-                        <span class="text-[9px] text-cyan-300 uppercase block">திசை எரிபொருள் (Fuel)</span>
-                        <div id="lpof-fuel-val" class="text-cyan-300 text-xs">--%</div>
-                    </div>
-                </div>
-
-                <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5 text-xs">
-                    <div class="flex flex-wrap justify-between items-center gap-1 font-mono font-black text-[11px]">
-                        <span id="lpof-str-txt" class="text-rose-300">தடை பலம்: --%</span>
-                        <span id="lpof-path-txt" class="text-amber-300">பாதைத் தடை: --</span>
-                        <span id="lpof-wk-txt" class="text-emerald-300">உடைக்கும் பலவீனம்: --%</span>
-                    </div>
-                    <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden flex">
-                        <div id="lpof-str-bar" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
-                        <div id="lpof-wk-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
-                    </div>
                 </div>
             </div>
 
@@ -8012,42 +8056,73 @@
             const rm = realMoney || cachedRealMoney || { buyPct: 50, netUsd: 0 };
             const buyP = typeof rm.buyPct === 'number' ? rm.buyPct : 50;
 
-            const nearUpBouncePct = Math.max(35, Math.min(84, Math.round(52 + (nearUpTouches * 4) + ((50 - buyP) * 0.5))));
-            const nearDnBouncePct = Math.max(35, Math.min(84, Math.round(52 + (nearDnTouches * 4) + ((buyP - 50) * 0.5))));
+            const nearUpTurn = Math.max(25, Math.min(85, Math.round(52 + (nearUpTouches * 4) + ((50 - buyP) * 0.5))));
+            const nearUpBreak = 100 - nearUpTurn;
 
-            const farUpBouncePct = Math.max(40, Math.min(86, Math.round(56 + ((50 - buyP) * 0.45))));
-            const farDnBouncePct = Math.max(40, Math.min(86, Math.round(56 + ((buyP - 50) * 0.45))));
+            const nearDnTurn = Math.max(25, Math.min(85, Math.round(52 + (nearDnTouches * 4) + ((buyP - 50) * 0.5))));
+            const nearDnBreak = 100 - nearDnTurn;
+
+            const farUpTurn = Math.max(30, Math.min(86, Math.round(56 + ((50 - buyP) * 0.45))));
+            const farUpBreak = 100 - farUpTurn;
+
+            const farDnTurn = Math.max(30, Math.min(86, Math.round(56 + ((buyP - 50) * 0.45))));
+            const farDnBreak = 100 - farDnTurn;
 
             const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            const setW = (id, p) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(8, Math.min(92, p))}%`; };
 
             setT('mdc-near-up-price', `$${nearUpPrice.toLocaleString()}`);
-            setT('mdc-near-up-meta', `+${nearUpDist} Pts | திரும்ப ${nearUpBouncePct}% (${nearUpTouches}x தொட்டது)`);
-            setT('mdc-near-up-desc', `$${nearUpPrice.toLocaleString()} முட்டித் திரும்பினால் கீழ்நோக்கி ($${nearDnPrice.toLocaleString()} / $${farDnPrice.toLocaleString()}) செல்ல வாய்ப்பு அதிகம்.`);
+            setT('mdc-near-up-meta', `+${nearUpDist} Pts | ${nearUpTouches}x தொட்டது`);
+            setT('mdc-near-up-turn-lbl', `திரும்ப பலம்: ${nearUpTurn}%`);
+            setT('mdc-near-up-brk-lbl', `உடைக்க பலவீனம்: ${nearUpBreak}%`);
+            setW('mdc-near-up-turn-bar', nearUpTurn);
+            setW('mdc-near-up-brk-bar', nearUpBreak);
+            setT('mdc-near-up-desc', nearUpTurn >= nearUpBreak
+                ? `விலைக்கு மேலிருந்து முட்டி கீழே திரும்ப வாய்ப்பு அதிகம் (${nearUpTurn}%) → கீழ்நோக்கி $${nearDnPrice.toLocaleString()} / $${farDnPrice.toLocaleString()} செல்லலாம்.`
+                : `மேல் தடுப்பு பலவீனமாக உள்ளது (${nearUpBreak}% உடைப்பு) → உடைத்தால் $${farUpPrice.toLocaleString()} நோக்கி முன்னேறும்.`);
 
             setT('mdc-near-dn-price', `$${nearDnPrice.toLocaleString()}`);
-            setT('mdc-near-dn-meta', `-${nearDnDist} Pts | திரும்ப ${nearDnBouncePct}% (${nearDnTouches}x தொட்டது)`);
-            setT('mdc-near-dn-desc', `$${nearDnPrice.toLocaleString()} முட்டித் திரும்பினால் மேல்நோக்கி ($${nearUpPrice.toLocaleString()} / $${farUpPrice.toLocaleString()}) செல்ல வாய்ப்பு அதிகம்.`);
+            setT('mdc-near-dn-meta', `-${nearDnDist} Pts | ${nearDnTouches}x தொட்டது`);
+            setT('mdc-near-dn-turn-lbl', `திரும்ப பலம்: ${nearDnTurn}%`);
+            setT('mdc-near-dn-brk-lbl', `உடைக்க பலவீனம்: ${nearDnBreak}%`);
+            setW('mdc-near-dn-turn-bar', nearDnTurn);
+            setW('mdc-near-dn-brk-bar', nearDnBreak);
+            setT('mdc-near-dn-desc', nearDnTurn >= nearDnBreak
+                ? `விலைக்கு கீழிருந்து முட்டி மேலே திரும்ப வாய்ப்பு அதிகம் (${nearDnTurn}%) → மேல்நோக்கி $${nearUpPrice.toLocaleString()} / $${farUpPrice.toLocaleString()} செல்லலாம்.`
+                : `கீழ் ஆதரவு பலவீனமாக உள்ளது (${nearDnBreak}% உடைப்பு) → உடைத்தால் $${farDnPrice.toLocaleString()} நோக்கி இறங்கும்.`);
 
             setT('mdc-far-up-price', `$${farUpPrice.toLocaleString()}`);
-            setT('mdc-far-up-meta', `+${farUpDist} Pts | திரும்ப ${farUpBouncePct}% | உடைக்க ${100 - farUpBouncePct}%`);
-            setT('mdc-far-up-desc', `மேலே 500–1,000+ புள்ளிகளில் $${farUpPrice.toLocaleString()} பகுதியில் முட்டித் திரும்ப வாய்ப்பு (${farUpBouncePct}%).`);
+            setT('mdc-far-up-meta', `+${farUpDist} Pts | மேல் தூர எல்லை`);
+            setT('mdc-far-up-turn-lbl', `திரும்ப பலம்: ${farUpTurn}%`);
+            setT('mdc-far-up-brk-lbl', `உடைக்க பலவீனம்: ${farUpBreak}%`);
+            setW('mdc-far-up-turn-bar', farUpTurn);
+            setW('mdc-far-up-brk-bar', farUpBreak);
+            setT('mdc-far-up-desc', farUpTurn >= farUpBreak
+                ? `மேலே 500–1,000+ புள்ளிகளில் முட்டி கீழே திரும்ப வாய்ப்பு (${farUpTurn}%) vs உடைத்து முன்னேற (${farUpBreak}%).`
+                : `மேலே 500–1,000+ புள்ளிகளை உடைத்து முன்னேற வாய்ப்பு (${farUpBreak}%) vs முட்டி கீழே திரும்ப (${farUpTurn}%).`);
 
             setT('mdc-far-dn-price', `$${farDnPrice.toLocaleString()}`);
-            setT('mdc-far-dn-meta', `-${farDnDist} Pts | திரும்ப ${farDnBouncePct}% | உடைக்க ${100 - farDnBouncePct}%`);
-            setT('mdc-far-dn-desc', `கீழே 500–1,000+ புள்ளிகளில் $${farDnPrice.toLocaleString()} பகுதியில் முட்டித் திரும்ப வாய்ப்பு (${farDnBouncePct}%).`);
+            setT('mdc-far-dn-meta', `-${farDnDist} Pts | கீழ் தூர எல்லை`);
+            setT('mdc-far-dn-turn-lbl', `திரும்ப பலம்: ${farDnTurn}%`);
+            setT('mdc-far-dn-brk-lbl', `உடைக்க பலவீனம்: ${farDnBreak}%`);
+            setW('mdc-far-dn-turn-bar', farDnTurn);
+            setW('mdc-far-dn-brk-bar', farDnBreak);
+            setT('mdc-far-dn-desc', farDnTurn >= farDnBreak
+                ? `கீழே 500–1,000+ புள்ளிகளில் முட்டி மேலே திரும்ப வாய்ப்பு (${farDnTurn}%) vs உடைத்து இறங்க (${farDnBreak}%).`
+                : `கீழே 500–1,000+ புள்ளிகளை உடைத்து கீழே செல்ல வாய்ப்பு (${farDnBreak}%) vs முட்டி மேலே திரும்ப (${farDnTurn}%).`);
 
             const closerToDn = nearDnDist <= nearUpDist;
             if (closerToDn) {
-                setT('mdc-bounce-winner-pill', `அருகில் கீழ் முட்டு: $${nearDnPrice.toLocaleString()} (${nearDnBouncePct}% திரும்ப)`);
-                setT('mdc-bounce-headline', `📍 நடப்பு விலைக்கு அருகில் $${nearDnPrice.toLocaleString()} (-${nearDnDist} Pts) பகுதியில் முட்டித் திரும்ப வாய்ப்பு அதிகம் (${nearDnBouncePct}%) → அங்கிருந்து மேல்நோக்கி $${nearUpPrice.toLocaleString()} / $${farUpPrice.toLocaleString()} நோக்கிச் செல்ல வாய்ப்பு!`);
-                setT('mdc-bounce-subdesc', `கரண்ட் விலை $${Math.round(currentPrice).toLocaleString()}: அருகில் கீழ் தளம் $${nearDnPrice.toLocaleString()} (${nearDnTouches} முறை தொட்டது) & மேல் வரம்பு $${nearUpPrice.toLocaleString()} | தூரத்தில் 500–1,000+ புள்ளிகளில் மேல் $${farUpPrice.toLocaleString()} & கீழ் $${farDnPrice.toLocaleString()} ஆகிய இடங்களில் முட்டித் திரும்ப வாய்ப்புள்ளது.`);
+                setT('mdc-bounce-winner-pill', `கீழிருந்து மேலே திரும்பும் இடம்: $${nearDnPrice.toLocaleString()} (${nearDnTurn}% பலம்)`);
+                setT('mdc-bounce-headline', `📍 நடப்பு விலைக்கு அருகில் $${nearDnPrice.toLocaleString()} (-${nearDnDist} Pts) பகுதியில் கீழிருந்து முட்டி மேலே திரும்ப வாய்ப்பு அதிகம் (${nearDnTurn}%) → அங்கிருந்து மேல்நோக்கி $${nearUpPrice.toLocaleString()} / $${farUpPrice.toLocaleString()} செல்ல வாய்ப்பு!`);
+                setT('mdc-bounce-subdesc', `விலைக்கு மேலிருந்து முட்டி கீழே திரும்பும் இடம்: $${nearUpPrice.toLocaleString()} (+${nearUpDist} Pts • ${nearUpTurn}% திரும்ப) | 500–1,000+ Pts தூர எல்லைகள்: மேல் $${farUpPrice.toLocaleString()} & கீழ் $${farDnPrice.toLocaleString()}.`);
             } else {
-                setT('mdc-bounce-winner-pill', `அருகில் மேல் முட்டு: $${nearUpPrice.toLocaleString()} (${nearUpBouncePct}% திரும்ப)`);
-                setT('mdc-bounce-headline', `📍 நடப்பு விலைக்கு அருகில் $${nearUpPrice.toLocaleString()} (+${nearUpDist} Pts) பகுதியில் முட்டித் திரும்ப வாய்ப்பு அதிகம் (${nearUpBouncePct}%) → அங்கிருந்து கீழ்நோக்கி $${nearDnPrice.toLocaleString()} / $${farDnPrice.toLocaleString()} நோக்கிச் செல்ல வாய்ப்பு!`);
-                setT('mdc-bounce-subdesc', `கரண்ட் விலை $${Math.round(currentPrice).toLocaleString()}: அருகில் மேல் தடுப்பு $${nearUpPrice.toLocaleString()} (${nearUpTouches} முறை தொட்டது) & கீழ் தளம் $${nearDnPrice.toLocaleString()} | தூரத்தில் 500–1,000+ புள்ளிகளில் மேல் $${farUpPrice.toLocaleString()} & கீழ் $${farDnPrice.toLocaleString()} ஆகிய இடங்களில் முட்டித் திரும்ப வாய்ப்புள்ளது.`);
+                setT('mdc-bounce-winner-pill', `மேலிருந்து கீழே திரும்பும் இடம்: $${nearUpPrice.toLocaleString()} (${nearUpTurn}% பலம்)`);
+                setT('mdc-bounce-headline', `📍 நடப்பு விலைக்கு அருகில் $${nearUpPrice.toLocaleString()} (+${nearUpDist} Pts) பகுதியில் மேலிருந்து முட்டி கீழே திரும்ப வாய்ப்பு அதிகம் (${nearUpTurn}%) → அங்கிருந்து கீழ்நோக்கி $${nearDnPrice.toLocaleString()} / $${farDnPrice.toLocaleString()} செல்ல வாய்ப்பு!`);
+                setT('mdc-bounce-subdesc', `விலைக்கு கீழிருந்து முட்டி மேலே திரும்பும் இடம்: $${nearDnPrice.toLocaleString()} (-${nearDnDist} Pts • ${nearDnTurn}% திரும்ப) | 500–1,000+ Pts தூர எல்லைகள்: மேல் $${farUpPrice.toLocaleString()} & கீழ் $${farDnPrice.toLocaleString()}.`);
             }
 
-            return { nearUpPrice, nearDnPrice, farUpPrice, farDnPrice, nearUpBouncePct, nearDnBouncePct, farUpBouncePct, farDnBouncePct };
+            return { nearUpPrice, nearDnPrice, farUpPrice, farDnPrice, nearUpTurn, nearDnTurn, farUpTurn, farDnTurn };
         }
 
 function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMoney) {
