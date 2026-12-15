@@ -7976,13 +7976,6 @@
             farDn: null
         };
 
-        let lockedBounceZonesState = {
-            nearUp: null,
-            nearDn: null,
-            farUp: null,
-            farDn: null
-        };
-
         function scanDualHorizonBounceZones(currentPrice, currentOI, tfSummary, realMoney) {
             const kl5 = Array.isArray(lastValidKlines5m) ? lastValidKlines5m.slice(-36) : [];
             let nearHighCandidates = [];
