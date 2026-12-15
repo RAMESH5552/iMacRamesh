@@ -7976,6 +7976,13 @@
             farDn: null
         };
 
+        let lockedBounceZonesState = {
+            nearUp: null,
+            nearDn: null,
+            farUp: null,
+            farDn: null
+        };
+
         function scanDualHorizonBounceZones(currentPrice, currentOI, tfSummary, realMoney) {
             const kl5 = Array.isArray(lastValidKlines5m) ? lastValidKlines5m.slice(-36) : [];
             let nearHighCandidates = [];
@@ -8008,13 +8015,40 @@
                 }
             }
 
-            // Build ranked candidate lists (not 500-rounded) for Near Upper, Near Lower, Far Upper, Far Lower
+            // Detect local swing/churn zones from recent 5m candles where price repeatedly tests & rejects
+            function findRepeatedSwingLevel(direction) {
+                let bestLvl = null;
+                let bestScore = 0;
+                for (let i = 2; i < kl5.length; i++) {
+                    const h = parseFloat(kl5[i][2]), l = parseFloat(kl5[i][3]);
+                    if (isNaN(h) || isNaN(l)) continue;
+                    const cand = direction === 'UP' ? Math.round(h) : Math.round(l);
+                    if (direction === 'UP' && cand <= currentPrice + 15) continue;
+                    if (direction === 'DN' && cand >= currentPrice - 15) continue;
+                    let hits = 0;
+                    for (let j = 0; j < kl5.length; j++) {
+                        const jh = parseFloat(kl5[j][2]), jl = parseFloat(kl5[j][3]);
+                        if (!isNaN(jh) && Math.abs(jh - cand) <= 28) hits++;
+                        if (!isNaN(jl) && Math.abs(jl - cand) <= 28) hits++;
+                    }
+                    const distPenalty = Math.abs(cand - currentPrice) * 0.02;
+                    const sc = (hits * 10) - distPenalty;
+                    if (sc > bestScore && hits >= 2) {
+                        bestScore = sc;
+                        bestLvl = cand;
+                    }
+                }
+                return bestLvl;
+            }
+
             let upCandPrices = [];
+            const churnUp = findRepeatedSwingLevel('UP');
+            if (churnUp) upCandPrices.push(churnUp);
             for (const h of nearHighCandidates) {
                 const rp = Math.round(h);
-                if (!upCandPrices.some(x => Math.abs(x - rp) <= 20)) upCandPrices.push(rp);
+                if (!upCandPrices.some(x => Math.abs(x - rp) <= 22)) upCandPrices.push(rp);
             }
-            if (bestNearAsk.price > 0 && !upCandPrices.some(x => Math.abs(x - bestNearAsk.price) <= 20)) {
+            if (bestNearAsk.price > 0 && !upCandPrices.some(x => Math.abs(x - bestNearAsk.price) <= 22)) {
                 upCandPrices.push(bestNearAsk.price);
             }
             upCandPrices.sort((a, b) => a - b);
@@ -8022,18 +8056,19 @@
             if (upCandPrices.length === 1) upCandPrices.push(upCandPrices[0] + 90);
 
             let dnCandPrices = [];
+            const churnDn = findRepeatedSwingLevel('DN');
+            if (churnDn) dnCandPrices.push(churnDn);
             for (const l of nearLowCandidates) {
                 const rp = Math.round(l);
-                if (!dnCandPrices.some(x => Math.abs(x - rp) <= 20)) dnCandPrices.push(rp);
+                if (!dnCandPrices.some(x => Math.abs(x - rp) <= 22)) dnCandPrices.push(rp);
             }
-            if (bestNearBid.price > 0 && !dnCandPrices.some(x => Math.abs(x - bestNearBid.price) <= 20)) {
+            if (bestNearBid.price > 0 && !dnCandPrices.some(x => Math.abs(x - bestNearBid.price) <= 22)) {
                 dnCandPrices.push(bestNearBid.price);
             }
-            dnCandPrices.sort((a, b) => b - a); // descending (closest below currentPrice first)
+            dnCandPrices.sort((a, b) => b - a);
             if (dnCandPrices.length === 0) dnCandPrices = [Math.round(currentPrice - 85), Math.round(currentPrice - 175)];
             if (dnCandPrices.length === 1) dnCandPrices.push(dnCandPrices[0] - 90);
 
-            // Far Upper (500–1,050 Pts above) & Far Lower (500–1,050 Pts below) ranked candidates
             let farUpList = [];
             let farDnList = [];
             for (let off = 500; off <= 1050; off += 50) {
@@ -8049,46 +8084,67 @@
             const farUpCands = [farUpList[0].price, farUpList[1] ? farUpList[1].price : farUpList[0].price + 250];
             const farDnCands = [farDnList[0].price, farDnList[1] ? farDnList[1].price : farDnList[0].price - 250];
 
-            // Helper to lock target until reached/touched or decisively broken, then advance to next target
+            // Smart Lock & Re-Alignment Logic:
+            // 1) Stays locked on the chosen target until reached/touched OR decisively broken/invalidated.
+            // 2) If price never reaches the old locked target and instead keeps trending away / churning repeatedly
+            //    on both sides in a new price zone (e.g. >140 pts drift away from locked target with fresh swing rejections),
+            //    it re-selects a fresh bounce target from the active zone so it never stays stuck on a stale high/low.
             function resolveLockedZone(key, cands, direction, breakBufferPts) {
                 let st = lockedBounceZonesState[key];
                 if (!st) {
-                    st = { targetPrice: cands[0], nextPrice: cands[1] || cands[0], status: 'ACTIVE', touches: 1 };
+                    st = {
+                        targetPrice: cands[0],
+                        nextPrice: cands[1] || cands[0],
+                        status: 'ACTIVE',
+                        touches: 1,
+                        anchorPrice: currentPrice,
+                        lockedAtMs: Date.now()
+                    };
                     lockedBounceZonesState[key] = st;
                     return st;
                 }
 
+                const distToLocked = Math.abs(currentPrice - st.targetPrice);
+                const driftedFarWithoutReaching = (direction === 'UP' && currentPrice < st.targetPrice - 180 && distToLocked > 220) ||
+                                                  (direction === 'DN' && currentPrice > st.targetPrice + 180 && distToLocked > 220);
+
                 if (direction === 'UP') {
-                    // Reached/touched locked upper zone (within 15 pts)
                     if (currentPrice >= st.targetPrice - 15 && currentPrice <= st.targetPrice + breakBufferPts) {
                         st.status = 'TOUCHED_AT_ZONE';
-                    }
-                    // Decisively broken above target + buffer -> advance sequentially to next upper target
-                    if (currentPrice > st.targetPrice + breakBufferPts) {
-                        const nextUp = cands.find(p => p > currentPrice + 35) || (Math.round(currentPrice) + 140);
-                        const afterNext = cands.find(p => p > nextUp + 35) || (nextUp + 120);
+                        st.nextPrice = cands.find(p => p > st.targetPrice + 25) || (st.targetPrice + 120);
+                    } else if (currentPrice > st.targetPrice + breakBufferPts) {
+                        const nextUp = cands.find(p => p > currentPrice + 30) || (Math.round(currentPrice) + 120);
                         st.targetPrice = nextUp;
-                        st.nextPrice = afterNext;
+                        st.nextPrice = cands.find(p => p > nextUp + 25) || (nextUp + 120);
                         st.status = 'ADVANCED_AFTER_BREAK';
+                        st.anchorPrice = currentPrice;
+                    } else if (driftedFarWithoutReaching && cands.length > 0) {
+                        // Market moved far away without hitting old locked target -> pick fresh active upper bounce level
+                        const freshUp = cands.find(p => p > currentPrice + 20) || cands[0];
+                        st.targetPrice = freshUp;
+                        st.nextPrice = cands.find(p => p > freshUp + 25) || (freshUp + 120);
+                        st.status = 'FRESH_ZONE_REALIGN';
+                        st.anchorPrice = currentPrice;
                     }
-                    st.nextPrice = cands.find(p => p > st.targetPrice + 25) || (st.targetPrice + 120);
                 } else {
-                    // Reached/touched locked lower zone (within 15 pts)
                     if (currentPrice <= st.targetPrice + 15 && currentPrice >= st.targetPrice - breakBufferPts) {
                         st.status = 'TOUCHED_AT_ZONE';
-                    }
-                    // Decisively broken below target - buffer -> advance sequentially to next lower target
-                    if (currentPrice < st.targetPrice - breakBufferPts) {
-                        const nextDn = cands.find(p => p < currentPrice - 35) || (Math.round(currentPrice) - 140);
-                        const afterNext = cands.find(p => p < nextDn - 35) || (nextDn - 120);
+                        st.nextPrice = cands.find(p => p < st.targetPrice - 25) || (st.targetPrice - 120);
+                    } else if (currentPrice < st.targetPrice - breakBufferPts) {
+                        const nextDn = cands.find(p => p < currentPrice - 30) || (Math.round(currentPrice) - 120);
                         st.targetPrice = nextDn;
-                        st.nextPrice = afterNext;
+                        st.nextPrice = cands.find(p => p < nextDn - 25) || (nextDn - 120);
                         st.status = 'ADVANCED_AFTER_BREAK';
+                        st.anchorPrice = currentPrice;
+                    } else if (driftedFarWithoutReaching && cands.length > 0) {
+                        const freshDn = cands.find(p => p < currentPrice - 20) || cands[0];
+                        st.targetPrice = freshDn;
+                        st.nextPrice = cands.find(p => p < freshDn - 25) || (freshDn - 120);
+                        st.status = 'FRESH_ZONE_REALIGN';
+                        st.anchorPrice = currentPrice;
                     }
-                    st.nextPrice = cands.find(p => p < st.targetPrice - 25) || (st.targetPrice - 120);
                 }
 
-                // Count real candle touches near st.targetPrice
                 let tCnt = 0;
                 for (const kl of kl5) {
                     const h = parseFloat(kl[2]), l = parseFloat(kl[3]);
@@ -8132,8 +8188,14 @@
             const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
             const setW = (id, p) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(8, Math.min(92, p))}%`; };
 
-            const upTagPrefix = zNearUp.status === 'TOUCHED_AT_ZONE' ? '🎯 இலக்கு தொடப்பட்டது' : (zNearUp.status === 'ADVANCED_AFTER_BREAK' ? '🔓 உடைத்து அடுத்த இலக்கு' : '🔒 லாக் இலக்கு');
-            const dnTagPrefix = zNearDn.status === 'TOUCHED_AT_ZONE' ? '🎯 இலக்கு தொடப்பட்டது' : (zNearDn.status === 'ADVANCED_AFTER_BREAK' ? '🔓 உடைத்து அடுத்த இலக்கு' : '🔒 லாக் இலக்கு');
+            const fmtStatusTag = (st) => {
+                if (st.status === 'TOUCHED_AT_ZONE') return '🎯 இலக்கு தொடப்பட்டது';
+                if (st.status === 'ADVANCED_AFTER_BREAK') return '🔓 உடைத்து அடுத்த இலக்கு';
+                if (st.status === 'FRESH_ZONE_REALIGN') return '🔄 புதிய மண்டல இலக்கு';
+                return '🔒 லாக் இலக்கு';
+            };
+            const upTagPrefix = fmtStatusTag(zNearUp);
+            const dnTagPrefix = fmtStatusTag(zNearDn);
 
             // 1. Near Upper (விலைக்கு மேலிருந்து முட்டி கீழே திரும்பும் இடம்)
             setT('mdc-near-up-price', `$${nearUpPrice.toLocaleString()}`);
@@ -8142,7 +8204,7 @@
             setT('mdc-near-up-brk-lbl', `உடைக்க பலவீனம்: ${nearUpBreak}%`);
             setW('mdc-near-up-turn-bar', nearUpTurn);
             setW('mdc-near-up-brk-bar', nearUpBreak);
-            setT('mdc-near-up-desc', `இலக்கு $${nearUpPrice.toLocaleString()} (${nearUpTurn >= nearUpBreak ? 'திரும்ப பலம் ' + nearUpTurn + '%' : 'உடைக்க பலவீனம் ' + nearUpBreak + '%'}) | இதற்கு அடுத்த இலக்கு: $${zNearUp.nextPrice.toLocaleString()}.`);
+            setT('mdc-near-up-desc', `இலக்கு $${nearUpPrice.toLocaleString()} (${nearUpTurn >= nearUpBreak ? 'திரும்ப பலம் ' + nearUpTurn + '%' : 'உடைக்க பலவீனம் ' + nearUpBreak + '%'}) | தொடப்பட்டால் அல்லது உடைந்தால் அடுத்த இலக்கு: $${zNearUp.nextPrice.toLocaleString()}.`);
 
             // 2. Near Lower (விலைக்கு கீழிருந்து முட்டி மேலே திரும்பும் இடம்)
             setT('mdc-near-dn-price', `$${nearDnPrice.toLocaleString()}`);
@@ -8151,7 +8213,7 @@
             setT('mdc-near-dn-brk-lbl', `உடைக்க பலவீனம்: ${nearDnBreak}%`);
             setW('mdc-near-dn-turn-bar', nearDnTurn);
             setW('mdc-near-dn-brk-bar', nearDnBreak);
-            setT('mdc-near-dn-desc', `இலக்கு $${nearDnPrice.toLocaleString()} (${nearDnTurn >= nearDnBreak ? 'திரும்ப பலம் ' + nearDnTurn + '%' : 'உடைக்க பலவீனம் ' + nearDnBreak + '%'}) | இதற்கு அடுத்த இலக்கு: $${zNearDn.nextPrice.toLocaleString()}.`);
+            setT('mdc-near-dn-desc', `இலக்கு $${nearDnPrice.toLocaleString()} (${nearDnTurn >= nearDnBreak ? 'திரும்ப பலம் ' + nearDnTurn + '%' : 'உடைக்க பலவீனம் ' + nearDnBreak + '%'}) | தொடப்பட்டால் அல்லது உடைந்தால் அடுத்த இலக்கு: $${zNearDn.nextPrice.toLocaleString()}.`);
 
             // 3. Far Upper (மேலே 500–1,000+ Pts முட்டி கீழே திரும்பும் இடம்)
             setT('mdc-far-up-price', `$${farUpPrice.toLocaleString()}`);
