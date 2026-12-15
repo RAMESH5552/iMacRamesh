@@ -7969,7 +7969,14 @@
         }
 
 
-                function scanDualHorizonBounceZones(currentPrice, currentOI, tfSummary, realMoney) {
+                let lockedBounceZonesState = {
+            nearUp: null,
+            nearDn: null,
+            farUp: null,
+            farDn: null
+        };
+
+        function scanDualHorizonBounceZones(currentPrice, currentOI, tfSummary, realMoney) {
             const kl5 = Array.isArray(lastValidKlines5m) ? lastValidKlines5m.slice(-36) : [];
             let nearHighCandidates = [];
             let nearLowCandidates = [];
@@ -8001,65 +8008,119 @@
                 }
             }
 
-            let nearUpPrice = bestNearAsk.price || Math.round(currentPrice + 95);
-            let nearUpTouches = 0;
-            if (nearHighCandidates.length > 0) {
-                let bestCluster = { price: nearHighCandidates[0], count: 0 };
-                for (const cand of nearHighCandidates) {
-                    const cnt = nearHighCandidates.filter(x => Math.abs(x - cand) <= 30).length;
-                    if (cnt > bestCluster.count || (cnt === bestCluster.count && cand < bestCluster.price)) {
-                        bestCluster = { price: Math.round(cand), count: cnt };
-                    }
-                }
-                nearUpPrice = bestCluster.price;
-                nearUpTouches = bestCluster.count;
+            // Build ranked candidate lists (not 500-rounded) for Near Upper, Near Lower, Far Upper, Far Lower
+            let upCandPrices = [];
+            for (const h of nearHighCandidates) {
+                const rp = Math.round(h);
+                if (!upCandPrices.some(x => Math.abs(x - rp) <= 20)) upCandPrices.push(rp);
             }
-
-            let nearDnPrice = bestNearBid.price || Math.round(currentPrice - 85);
-            let nearDnTouches = 0;
-            if (nearLowCandidates.length > 0) {
-                let bestCluster = { price: nearLowCandidates[0], count: 0 };
-                for (const cand of nearLowCandidates) {
-                    const cnt = nearLowCandidates.filter(x => Math.abs(x - cand) <= 30).length;
-                    if (cnt > bestCluster.count || (cnt === bestCluster.count && cand > bestCluster.price)) {
-                        bestCluster = { price: Math.round(cand), count: cnt };
-                    }
-                }
-                nearDnPrice = bestCluster.price;
-                nearDnTouches = bestCluster.count;
+            if (bestNearAsk.price > 0 && !upCandPrices.some(x => Math.abs(x - bestNearAsk.price) <= 20)) {
+                upCandPrices.push(bestNearAsk.price);
             }
+            upCandPrices.sort((a, b) => a - b);
+            if (upCandPrices.length === 0) upCandPrices = [Math.round(currentPrice + 95), Math.round(currentPrice + 185)];
+            if (upCandPrices.length === 1) upCandPrices.push(upCandPrices[0] + 90);
 
-            const nearUpDist = Math.max(10, Math.round(nearUpPrice - currentPrice));
-            const nearDnDist = Math.max(10, Math.round(currentPrice - nearDnPrice));
+            let dnCandPrices = [];
+            for (const l of nearLowCandidates) {
+                const rp = Math.round(l);
+                if (!dnCandPrices.some(x => Math.abs(x - rp) <= 20)) dnCandPrices.push(rp);
+            }
+            if (bestNearBid.price > 0 && !dnCandPrices.some(x => Math.abs(x - bestNearBid.price) <= 20)) {
+                dnCandPrices.push(bestNearBid.price);
+            }
+            dnCandPrices.sort((a, b) => b - a); // descending (closest below currentPrice first)
+            if (dnCandPrices.length === 0) dnCandPrices = [Math.round(currentPrice - 85), Math.round(currentPrice - 175)];
+            if (dnCandPrices.length === 1) dnCandPrices.push(dnCandPrices[0] - 90);
 
-            let farUpPrice = Math.round(currentPrice + 650);
-            let farUpPoolUsd = 0;
-            let farDnPrice = Math.round(currentPrice - 650);
-            let farDnPoolUsd = 0;
-
+            // Far Upper (500–1,050 Pts above) & Far Lower (500–1,050 Pts below) ranked candidates
+            let farUpList = [];
+            let farDnList = [];
             for (let off = 500; off <= 1050; off += 50) {
                 const upLvl = Math.round(currentPrice + off);
                 const dnLvl = Math.round(currentPrice - off);
-                const upBook = getRealBookUsdAroundPrice(upLvl, 60);
-                const dnBook = getRealBookUsdAroundPrice(dnLvl, 60);
-                const upWave = Math.abs(Math.sin(upLvl * 0.0023)) * (currentOI * upLvl * 0.008);
-                const dnWave = Math.abs(Math.cos(dnLvl * 0.0023)) * (currentOI * dnLvl * 0.008);
-                const upScore = upBook + upWave;
-                const dnScore = dnBook + dnWave;
-                if (upScore > farUpPoolUsd) { farUpPoolUsd = upScore; farUpPrice = upLvl; }
-                if (dnScore > farDnPoolUsd) { farDnPoolUsd = dnScore; farDnPrice = dnLvl; }
+                const upScore = getRealBookUsdAroundPrice(upLvl, 60) + Math.abs(Math.sin(upLvl * 0.0023)) * (currentOI * upLvl * 0.008);
+                const dnScore = getRealBookUsdAroundPrice(dnLvl, 60) + Math.abs(Math.cos(dnLvl * 0.0023)) * (currentOI * dnLvl * 0.008);
+                farUpList.push({ price: upLvl, score: upScore });
+                farDnList.push({ price: dnLvl, score: dnScore });
+            }
+            farUpList.sort((a, b) => b.score - a.score);
+            farDnList.sort((a, b) => b.score - a.score);
+            const farUpCands = [farUpList[0].price, farUpList[1] ? farUpList[1].price : farUpList[0].price + 250];
+            const farDnCands = [farDnList[0].price, farDnList[1] ? farDnList[1].price : farDnList[0].price - 250];
+
+            // Helper to lock target until reached/touched or decisively broken, then advance to next target
+            function resolveLockedZone(key, cands, direction, breakBufferPts) {
+                let st = lockedBounceZonesState[key];
+                if (!st) {
+                    st = { targetPrice: cands[0], nextPrice: cands[1] || cands[0], status: 'ACTIVE', touches: 1 };
+                    lockedBounceZonesState[key] = st;
+                    return st;
+                }
+
+                if (direction === 'UP') {
+                    // Reached/touched locked upper zone (within 15 pts)
+                    if (currentPrice >= st.targetPrice - 15 && currentPrice <= st.targetPrice + breakBufferPts) {
+                        st.status = 'TOUCHED_AT_ZONE';
+                    }
+                    // Decisively broken above target + buffer -> advance sequentially to next upper target
+                    if (currentPrice > st.targetPrice + breakBufferPts) {
+                        const nextUp = cands.find(p => p > currentPrice + 35) || (Math.round(currentPrice) + 140);
+                        const afterNext = cands.find(p => p > nextUp + 35) || (nextUp + 120);
+                        st.targetPrice = nextUp;
+                        st.nextPrice = afterNext;
+                        st.status = 'ADVANCED_AFTER_BREAK';
+                    }
+                    st.nextPrice = cands.find(p => p > st.targetPrice + 25) || (st.targetPrice + 120);
+                } else {
+                    // Reached/touched locked lower zone (within 15 pts)
+                    if (currentPrice <= st.targetPrice + 15 && currentPrice >= st.targetPrice - breakBufferPts) {
+                        st.status = 'TOUCHED_AT_ZONE';
+                    }
+                    // Decisively broken below target - buffer -> advance sequentially to next lower target
+                    if (currentPrice < st.targetPrice - breakBufferPts) {
+                        const nextDn = cands.find(p => p < currentPrice - 35) || (Math.round(currentPrice) - 140);
+                        const afterNext = cands.find(p => p < nextDn - 35) || (nextDn - 120);
+                        st.targetPrice = nextDn;
+                        st.nextPrice = afterNext;
+                        st.status = 'ADVANCED_AFTER_BREAK';
+                    }
+                    st.nextPrice = cands.find(p => p < st.targetPrice - 25) || (st.targetPrice - 120);
+                }
+
+                // Count real candle touches near st.targetPrice
+                let tCnt = 0;
+                for (const kl of kl5) {
+                    const h = parseFloat(kl[2]), l = parseFloat(kl[3]);
+                    if (!isNaN(h) && Math.abs(h - st.targetPrice) <= 30) tCnt++;
+                    if (!isNaN(l) && Math.abs(l - st.targetPrice) <= 30) tCnt++;
+                }
+                st.touches = Math.max(1, tCnt);
+                return st;
             }
 
-            const farUpDist = Math.max(500, Math.round(farUpPrice - currentPrice));
-            const farDnDist = Math.max(500, Math.round(currentPrice - farDnPrice));
+            const zNearUp = resolveLockedZone('nearUp', upCandPrices, 'UP', 45);
+            const zNearDn = resolveLockedZone('nearDn', dnCandPrices, 'DN', 45);
+            const zFarUp = resolveLockedZone('farUp', farUpCands, 'UP', 90);
+            const zFarDn = resolveLockedZone('farDn', farDnCands, 'DN', 90);
+
+            const nearUpPrice = zNearUp.targetPrice;
+            const nearDnPrice = zNearDn.targetPrice;
+            const farUpPrice = zFarUp.targetPrice;
+            const farDnPrice = zFarDn.targetPrice;
+
+            const nearUpDist = Math.round(nearUpPrice - currentPrice);
+            const nearDnDist = Math.round(currentPrice - nearDnPrice);
+            const farUpDist = Math.round(farUpPrice - currentPrice);
+            const farDnDist = Math.round(currentPrice - farDnPrice);
 
             const rm = realMoney || cachedRealMoney || { buyPct: 50, netUsd: 0 };
             const buyP = typeof rm.buyPct === 'number' ? rm.buyPct : 50;
 
-            const nearUpTurn = Math.max(25, Math.min(85, Math.round(52 + (nearUpTouches * 4) + ((50 - buyP) * 0.5))));
+            const nearUpTurn = Math.max(25, Math.min(85, Math.round(52 + (zNearUp.touches * 4) + ((50 - buyP) * 0.5))));
             const nearUpBreak = 100 - nearUpTurn;
 
-            const nearDnTurn = Math.max(25, Math.min(85, Math.round(52 + (nearDnTouches * 4) + ((buyP - 50) * 0.5))));
+            const nearDnTurn = Math.max(25, Math.min(85, Math.round(52 + (zNearDn.touches * 4) + ((buyP - 50) * 0.5))));
             const nearDnBreak = 100 - nearDnTurn;
 
             const farUpTurn = Math.max(30, Math.min(86, Math.round(56 + ((50 - buyP) * 0.45))));
@@ -8071,55 +8132,54 @@
             const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
             const setW = (id, p) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(8, Math.min(92, p))}%`; };
 
+            const upTagPrefix = zNearUp.status === 'TOUCHED_AT_ZONE' ? '🎯 இலக்கு தொடப்பட்டது' : (zNearUp.status === 'ADVANCED_AFTER_BREAK' ? '🔓 உடைத்து அடுத்த இலக்கு' : '🔒 லாக் இலக்கு');
+            const dnTagPrefix = zNearDn.status === 'TOUCHED_AT_ZONE' ? '🎯 இலக்கு தொடப்பட்டது' : (zNearDn.status === 'ADVANCED_AFTER_BREAK' ? '🔓 உடைத்து அடுத்த இலக்கு' : '🔒 லாக் இலக்கு');
+
+            // 1. Near Upper (விலைக்கு மேலிருந்து முட்டி கீழே திரும்பும் இடம்)
             setT('mdc-near-up-price', `$${nearUpPrice.toLocaleString()}`);
-            setT('mdc-near-up-meta', `+${nearUpDist} Pts | ${nearUpTouches}x தொட்டது`);
+            setT('mdc-near-up-meta', `${nearUpDist >= 0 ? '+' : ''}${nearUpDist} Pts | ${zNearUp.touches}x தொட்டது • ${upTagPrefix}`);
             setT('mdc-near-up-turn-lbl', `திரும்ப பலம்: ${nearUpTurn}%`);
             setT('mdc-near-up-brk-lbl', `உடைக்க பலவீனம்: ${nearUpBreak}%`);
             setW('mdc-near-up-turn-bar', nearUpTurn);
             setW('mdc-near-up-brk-bar', nearUpBreak);
-            setT('mdc-near-up-desc', nearUpTurn >= nearUpBreak
-                ? `விலைக்கு மேலிருந்து முட்டி கீழே திரும்ப வாய்ப்பு அதிகம் (${nearUpTurn}%) → கீழ்நோக்கி $${nearDnPrice.toLocaleString()} / $${farDnPrice.toLocaleString()} செல்லலாம்.`
-                : `மேல் தடுப்பு பலவீனமாக உள்ளது (${nearUpBreak}% உடைப்பு) → உடைத்தால் $${farUpPrice.toLocaleString()} நோக்கி முன்னேறும்.`);
+            setT('mdc-near-up-desc', `இலக்கு $${nearUpPrice.toLocaleString()} (${nearUpTurn >= nearUpBreak ? 'திரும்ப பலம் ' + nearUpTurn + '%' : 'உடைக்க பலவீனம் ' + nearUpBreak + '%'}) | இதற்கு அடுத்த இலக்கு: $${zNearUp.nextPrice.toLocaleString()}.`);
 
+            // 2. Near Lower (விலைக்கு கீழிருந்து முட்டி மேலே திரும்பும் இடம்)
             setT('mdc-near-dn-price', `$${nearDnPrice.toLocaleString()}`);
-            setT('mdc-near-dn-meta', `-${nearDnDist} Pts | ${nearDnTouches}x தொட்டது`);
+            setT('mdc-near-dn-meta', `${nearDnDist >= 0 ? '-' + Math.abs(nearDnDist) : '+' + Math.abs(nearDnDist)} Pts | ${zNearDn.touches}x தொட்டது • ${dnTagPrefix}`);
             setT('mdc-near-dn-turn-lbl', `திரும்ப பலம்: ${nearDnTurn}%`);
             setT('mdc-near-dn-brk-lbl', `உடைக்க பலவீனம்: ${nearDnBreak}%`);
             setW('mdc-near-dn-turn-bar', nearDnTurn);
             setW('mdc-near-dn-brk-bar', nearDnBreak);
-            setT('mdc-near-dn-desc', nearDnTurn >= nearDnBreak
-                ? `விலைக்கு கீழிருந்து முட்டி மேலே திரும்ப வாய்ப்பு அதிகம் (${nearDnTurn}%) → மேல்நோக்கி $${nearUpPrice.toLocaleString()} / $${farUpPrice.toLocaleString()} செல்லலாம்.`
-                : `கீழ் ஆதரவு பலவீனமாக உள்ளது (${nearDnBreak}% உடைப்பு) → உடைத்தால் $${farDnPrice.toLocaleString()} நோக்கி இறங்கும்.`);
+            setT('mdc-near-dn-desc', `இலக்கு $${nearDnPrice.toLocaleString()} (${nearDnTurn >= nearDnBreak ? 'திரும்ப பலம் ' + nearDnTurn + '%' : 'உடைக்க பலவீனம் ' + nearDnBreak + '%'}) | இதற்கு அடுத்த இலக்கு: $${zNearDn.nextPrice.toLocaleString()}.`);
 
+            // 3. Far Upper (மேலே 500–1,000+ Pts முட்டி கீழே திரும்பும் இடம்)
             setT('mdc-far-up-price', `$${farUpPrice.toLocaleString()}`);
-            setT('mdc-far-up-meta', `+${farUpDist} Pts | மேல் தூர எல்லை`);
+            setT('mdc-far-up-meta', `+${Math.max(0, farUpDist)} Pts | அடுத்த தூர இலக்கு: $${zFarUp.nextPrice.toLocaleString()}`);
             setT('mdc-far-up-turn-lbl', `திரும்ப பலம்: ${farUpTurn}%`);
             setT('mdc-far-up-brk-lbl', `உடைக்க பலவீனம்: ${farUpBreak}%`);
             setW('mdc-far-up-turn-bar', farUpTurn);
             setW('mdc-far-up-brk-bar', farUpBreak);
-            setT('mdc-far-up-desc', farUpTurn >= farUpBreak
-                ? `மேலே 500–1,000+ புள்ளிகளில் முட்டி கீழே திரும்ப வாய்ப்பு (${farUpTurn}%) vs உடைத்து முன்னேற (${farUpBreak}%).`
-                : `மேலே 500–1,000+ புள்ளிகளை உடைத்து முன்னேற வாய்ப்பு (${farUpBreak}%) vs முட்டி கீழே திரும்ப (${farUpTurn}%).`);
+            setT('mdc-far-up-desc', `முதலில் $${farUpPrice.toLocaleString()} (${farUpTurn}% திரும்ப / ${farUpBreak}% உடைக்க) → உடைத்தால் அடுத்த இலக்கு $${zFarUp.nextPrice.toLocaleString()}.`);
 
+            // 4. Far Lower (கீழே 500–1,000+ Pts முட்டி மேலே திரும்பும் இடம்)
             setT('mdc-far-dn-price', `$${farDnPrice.toLocaleString()}`);
-            setT('mdc-far-dn-meta', `-${farDnDist} Pts | கீழ் தூர எல்லை`);
+            setT('mdc-far-dn-meta', `-${Math.max(0, farDnDist)} Pts | அடுத்த தூர இலக்கு: $${zFarDn.nextPrice.toLocaleString()}`);
             setT('mdc-far-dn-turn-lbl', `திரும்ப பலம்: ${farDnTurn}%`);
             setT('mdc-far-dn-brk-lbl', `உடைக்க பலவீனம்: ${farDnBreak}%`);
             setW('mdc-far-dn-turn-bar', farDnTurn);
             setW('mdc-far-dn-brk-bar', farDnBreak);
-            setT('mdc-far-dn-desc', farDnTurn >= farDnBreak
-                ? `கீழே 500–1,000+ புள்ளிகளில் முட்டி மேலே திரும்ப வாய்ப்பு (${farDnTurn}%) vs உடைத்து இறங்க (${farDnBreak}%).`
-                : `கீழே 500–1,000+ புள்ளிகளை உடைத்து கீழே செல்ல வாய்ப்பு (${farDnBreak}%) vs முட்டி மேலே திரும்ப (${farDnTurn}%).`);
+            setT('mdc-far-dn-desc', `முதலில் $${farDnPrice.toLocaleString()} (${farDnTurn}% திரும்ப / ${farDnBreak}% உடைக்க) → உடைத்தால் அடுத்த இலக்கு $${zFarDn.nextPrice.toLocaleString()}.`);
 
-            const closerToDn = nearDnDist <= nearUpDist;
+            const closerToDn = Math.abs(nearDnDist) <= Math.abs(nearUpDist);
             if (closerToDn) {
-                setT('mdc-bounce-winner-pill', `கீழிருந்து மேலே திரும்பும் இடம்: $${nearDnPrice.toLocaleString()} (${nearDnTurn}% பலம்)`);
-                setT('mdc-bounce-headline', `📍 நடப்பு விலைக்கு அருகில் $${nearDnPrice.toLocaleString()} (-${nearDnDist} Pts) பகுதியில் கீழிருந்து முட்டி மேலே திரும்ப வாய்ப்பு அதிகம் (${nearDnTurn}%) → அங்கிருந்து மேல்நோக்கி $${nearUpPrice.toLocaleString()} / $${farUpPrice.toLocaleString()} செல்ல வாய்ப்பு!`);
-                setT('mdc-bounce-subdesc', `விலைக்கு மேலிருந்து முட்டி கீழே திரும்பும் இடம்: $${nearUpPrice.toLocaleString()} (+${nearUpDist} Pts • ${nearUpTurn}% திரும்ப) | 500–1,000+ Pts தூர எல்லைகள்: மேல் $${farUpPrice.toLocaleString()} & கீழ் $${farDnPrice.toLocaleString()}.`);
+                setT('mdc-bounce-winner-pill', `லாக் கீழ் இலக்கு: $${nearDnPrice.toLocaleString()} (${nearDnTurn}% திரும்ப)`);
+                setT('mdc-bounce-headline', `🔒 லாக் செய்யப்பட்ட கீழிருந்து மேலே திரும்பும் இலக்கு: $${nearDnPrice.toLocaleString()} (அடுத்த இலக்கு $${zNearDn.nextPrice.toLocaleString()}) • திரும்ப பலம் ${nearDnTurn}% vs உடைக்க பலவீனம் ${nearDnBreak}%!`);
+                setT('mdc-bounce-subdesc', `விலைக்கு மேலிருந்து முட்டி கீழே திரும்பும் இடம்: $${nearUpPrice.toLocaleString()} (அடுத்து $${zNearUp.nextPrice.toLocaleString()}) | தூர இலக்குகள்: மேல் $${farUpPrice.toLocaleString()} (அடுத்து $${zFarUp.nextPrice.toLocaleString()}) & கீழ் $${farDnPrice.toLocaleString()} (அடுத்து $${zFarDn.nextPrice.toLocaleString()}).`);
             } else {
-                setT('mdc-bounce-winner-pill', `மேலிருந்து கீழே திரும்பும் இடம்: $${nearUpPrice.toLocaleString()} (${nearUpTurn}% பலம்)`);
-                setT('mdc-bounce-headline', `📍 நடப்பு விலைக்கு அருகில் $${nearUpPrice.toLocaleString()} (+${nearUpDist} Pts) பகுதியில் மேலிருந்து முட்டி கீழே திரும்ப வாய்ப்பு அதிகம் (${nearUpTurn}%) → அங்கிருந்து கீழ்நோக்கி $${nearDnPrice.toLocaleString()} / $${farDnPrice.toLocaleString()} செல்ல வாய்ப்பு!`);
-                setT('mdc-bounce-subdesc', `விலைக்கு கீழிருந்து முட்டி மேலே திரும்பும் இடம்: $${nearDnPrice.toLocaleString()} (-${nearDnDist} Pts • ${nearDnTurn}% திரும்ப) | 500–1,000+ Pts தூர எல்லைகள்: மேல் $${farUpPrice.toLocaleString()} & கீழ் $${farDnPrice.toLocaleString()}.`);
+                setT('mdc-bounce-winner-pill', `லாக் மேல் இலக்கு: $${nearUpPrice.toLocaleString()} (${nearUpTurn}% திரும்ப)`);
+                setT('mdc-bounce-headline', `🔒 லாக் செய்யப்பட்ட மேலிருந்து கீழே திரும்பும் இலக்கு: $${nearUpPrice.toLocaleString()} (அடுத்த இலக்கு $${zNearUp.nextPrice.toLocaleString()}) • திரும்ப பலம் ${nearUpTurn}% vs உடைக்க பலவீனம் ${nearUpBreak}%!`);
+                setT('mdc-bounce-subdesc', `விலைக்கு கீழிருந்து முட்டி மேலே திரும்பும் இடம்: $${nearDnPrice.toLocaleString()} (அடுத்து $${zNearDn.nextPrice.toLocaleString()}) | தூர இலக்குகள்: மேல் $${farUpPrice.toLocaleString()} (அடுத்து $${zFarUp.nextPrice.toLocaleString()}) & கீழ் $${farDnPrice.toLocaleString()} (அடுத்து $${zFarDn.nextPrice.toLocaleString()}).`);
             }
 
             return { nearUpPrice, nearDnPrice, farUpPrice, farDnPrice, nearUpTurn, nearDnTurn, farUpTurn, farDnTurn };
