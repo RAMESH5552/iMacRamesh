@@ -1982,6 +1982,191 @@
                 </div>
             </div>
 
+            <!-- ENGINE C (CHART TAB • DIRECTLY BELOW MASTER DIRECTION COMPASS): 12-COIN & CROSS-MARKET ECOSYSTEM -> BTCUSDT PREDICTIVE ENGINE -->
+            <div id="global-altcoin-btc-influence-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-indigo-400/95 shadow-2xl space-y-3.5 bg-gradient-to-r from-gray-950 via-indigo-950/35 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-indigo-500 via-cyan-400 to-emerald-400 p-2 rounded-xl text-black font-black text-xs shadow-lg">
+                            <i class="fa-solid fa-globe"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-indigo-300 uppercase tracking-wider">12-COIN & CROSS-MARKET ECOSYSTEM → BTCUSDT EARLY DIRECTION ENGINE</h3>
+                            <p class="text-[10px] font-mono font-bold text-gray-300">ETH • SOL • BNB • XRP • SUI • AVAX • DOGE • LINK • ADA • TON • NEAR • LTC + BTC.D / ETH-BTC Rotation & Lead-Lag Math</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="galt-status-badge" class="text-[10px] sm:text-xs font-mono font-black bg-indigo-500/20 text-indigo-200 px-3 py-1 rounded-lg border border-indigo-400/50">Scanning 12 Correlated Coins...</span>
+                        <button type="button" onclick="refreshGlobalAltcoinPulseForBtc(true)" class="bg-indigo-500 hover:bg-indigo-400 text-white px-2.5 py-1 rounded-lg text-[10px] font-black transition">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main BTC Predictive Verdict Box -->
+                <div class="bg-gray-900/95 border border-indigo-400/45 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="galt-alignment-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">
+                            12-Coin Consensus: UP --/12 | DN --/12
+                        </span>
+                        <span id="galt-btc-effect-pill" class="text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-xl border border-emerald-400/50">
+                            BTC Early Forecast: Evaluating...
+                        </span>
+                    </div>
+                    <h2 id="galt-main-verdict" class="text-sm sm:text-lg font-black text-white tracking-wide">
+                        12 முக்கிய தொடர்புடைய காயின்கள் & ETH/BTC சுழற்சி ஆய்வு செய்யப்படுகிறது...
+                    </h2>
+                    <p id="galt-reason-desc" class="text-xs font-bold text-cyan-200 leading-relaxed">
+                        மற்ற காயின்களில் முதலில் தொடங்கும் +OI வரவு, Taker பண ஓட்டம், Order Book அழுத்தம் மற்றும் BTC Dominance மாற்றங்களை வைத்து BTCUSDT அடுத்த நகர்வு கணிக்கப்படுகிறது...
+                    </p>
+
+                    <!-- Dual-Side Global Ecosystem Pull Bar on BTCUSDT -->
+                    <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5 pt-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
+                            <span id="galt-up-txt" class="text-emerald-400">🟢 12-காயின் தொகுப்பு BTC-ஐ மேல் இழுக்கும் பலம்: 50%</span>
+                            <span id="galt-regime-txt" class="text-amber-300">Regime: Scanning...</span>
+                            <span id="galt-dn-txt" class="text-rose-400">🔴 12-காயின் தொகுப்பு BTC-ஐ கீழ் அழுத்தும் பலம்: 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                            <div id="galt-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="galt-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Cross-Market Intelligence Pillars (ETH/BTC Ratio | Capital Rotation | Lead-Lag Speed | Liq Cascade Sync) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                    <div class="bg-gray-900/90 border border-cyan-500/35 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] font-black uppercase text-cyan-300 block">1. ETH/BTC & Major Ratio</span>
+                        <h4 id="galt-x1-val" class="text-xs font-mono font-black text-white">0.00000 (0.00%)</h4>
+                        <p id="galt-x1-sub" class="text-[10px] font-bold text-gray-300">பணம் BTC-க்குள் வருகிறதா / Altcoins-க்கா</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-purple-500/35 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] font-black uppercase text-purple-300 block">2. 12-Coin Total +OI Surge</span>
+                        <h4 id="galt-x2-val" class="text-xs font-mono font-black text-purple-300">0.00% Avg</h4>
+                        <p id="galt-x2-sub" class="text-[10px] font-bold text-gray-300">புதிய ஆர்டர் குவியல் வேகம்</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-amber-500/35 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] font-black uppercase text-amber-300 block">3. Lead-Lag Early Trigger</span>
+                        <h4 id="galt-x3-val" class="text-xs font-mono font-black text-amber-300">Scanning...</h4>
+                        <p id="galt-x3-sub" class="text-[10px] font-bold text-gray-300">BTC-க்கு முன் நகரும் முன்னோடி காயின்கள்</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-emerald-500/35 rounded-xl p-2.5 space-y-0.5">
+                        <span class="text-[9px] font-black uppercase text-emerald-300 block">4. BTC Impact Verdict</span>
+                        <h4 id="galt-x4-val" class="text-xs font-mono font-black text-emerald-300">Neutral</h4>
+                        <p id="galt-x4-sub" class="text-[10px] font-bold text-gray-300">உறுதிப்படுத்தல் vs எச்சரிக்கை</p>
+                    </div>
+                </div>
+
+                <!-- 12 Correlated Coins Compact Live Matrix -->
+                <div id="galt-coins-mini-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 text-[10.5px] font-mono font-black">
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-xl p-2 text-gray-400">Scanning 12 BTC-Correlated Coins...</div>
+                </div>
+            </div>
+
+            <!-- ENGINE D (CHART TAB • 6-EXCHANGE GLOBAL MULTI-VENUE OI, FUNDING & SPOT BASIS CONFLUENCE) -->
+            <div id="global-multi-exchange-sync-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400/90 shadow-2xl space-y-3.5 bg-gradient-to-r from-gray-950 via-emerald-950/20 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-emerald-400 via-cyan-400 to-amber-400 p-2 rounded-xl text-black font-black text-xs shadow-lg">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-emerald-300 uppercase tracking-wider">6-EXCHANGE GLOBAL CONFLUENCE FILTER (உலகளாவிய 6 எக்ஸேஞ்ச் ஒருங்கிணைந்த துணை வடிகட்டி)</h3>
+                            <p class="text-[10px] font-mono font-bold text-gray-300">Binance • Bybit • OKX • Bitget • KuCoin Futures + Coinbase Institutional Spot • Multi-Proxy Auto-Heal</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="gex-sync-badge" class="text-[10px] sm:text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/50">Scanning 6 Exchanges...</span>
+                        <button type="button" onclick="refreshGlobalMultiExchangeSync(true)" class="bg-emerald-500 hover:bg-emerald-400 text-black px-2.5 py-1 rounded-lg text-[10px] font-black transition">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Cross-Exchange Verdict -->
+                <div class="bg-gray-900/95 border border-emerald-500/40 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="gex-consensus-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">
+                            Global Feeds: Evaluating 6 Venues...
+                        </span>
+                        <span id="gex-divergence-pill" class="text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50">
+                            Divergence Check: --
+                        </span>
+                    </div>
+                    <h2 id="gex-main-verdict" class="text-sm sm:text-lg font-black text-white tracking-wide">
+                        Binance, Bybit, OKX, Bitget, KuCoin & Coinbase Spot தரவுகள் ஒருங்கிணைக்கப்படுகின்றன...
+                    </h2>
+                    <p id="gex-reason-desc" class="text-xs font-bold text-emerald-200 leading-relaxed">
+                        உலகளாவிய 6 எக்ஸேஞ்ச்களின் விலை, Open Interest, Funding Rate மற்றும் Coinbase Spot பிரீமியம் ஆகியவற்றை ஒப்பிட்டு துணை வடிகட்டி முடிவைக் காட்டும்...
+                    </p>
+
+                    <!-- Global 6-Exchange Pull Bar -->
+                    <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5 pt-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
+                            <span id="gex-up-txt" class="text-emerald-400">🟢 Global 6-Venue Bullish: 50%</span>
+                            <span id="gex-avg-fund-txt" class="text-cyan-300">Avg Funding: --% | CB Spot: --</span>
+                            <span id="gex-dn-txt" class="text-rose-400">🔴 Global 6-Venue Bearish: 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                            <div id="gex-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="gex-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6 Exchange Cards Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs" id="gex-exchanges-grid">
+                    <div class="bg-gray-900/90 border border-amber-500/40 rounded-xl p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase text-amber-300">1. Binance Futures (Anchor)</span>
+                            <span id="gex-st-binance" class="text-[9px] font-mono bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded">LIVE</span>
+                        </div>
+                        <h4 id="gex-ex-binance" class="text-xs font-mono font-black text-white">Syncing...</h4>
+                        <p id="gex-ex-binance-sub" class="text-[10px] font-bold text-gray-300">Price • OI • Primary Anchor</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-cyan-500/40 rounded-xl p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase text-cyan-300">2. Bybit Perpetual</span>
+                            <span id="gex-st-bybit" class="text-[9px] font-mono bg-gray-800 text-gray-300 px-1.5 py-0.5 rounded">SYNC</span>
+                        </div>
+                        <h4 id="gex-ex-bybit" class="text-xs font-mono font-black text-white">Syncing...</h4>
+                        <p id="gex-ex-bybit-sub" class="text-[10px] font-bold text-gray-300">Price • OI • Funding</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-purple-500/40 rounded-xl p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase text-purple-300">3. OKX Perpetual</span>
+                            <span id="gex-st-okx" class="text-[9px] font-mono bg-gray-800 text-gray-300 px-1.5 py-0.5 rounded">SYNC</span>
+                        </div>
+                        <h4 id="gex-ex-okx" class="text-xs font-mono font-black text-white">Syncing...</h4>
+                        <p id="gex-ex-okx-sub" class="text-[10px] font-bold text-gray-300">Price • OI • Funding</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-indigo-500/40 rounded-xl p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase text-indigo-300">4. Bitget Perpetual</span>
+                            <span id="gex-st-bitget" class="text-[9px] font-mono bg-gray-800 text-gray-300 px-1.5 py-0.5 rounded">SYNC</span>
+                        </div>
+                        <h4 id="gex-ex-bitget" class="text-xs font-mono font-black text-white">Syncing...</h4>
+                        <p id="gex-ex-bitget-sub" class="text-[10px] font-bold text-gray-300">Price • OI • Funding</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-teal-500/40 rounded-xl p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase text-teal-300">5. KuCoin Futures</span>
+                            <span id="gex-st-kucoin" class="text-[9px] font-mono bg-gray-800 text-gray-300 px-1.5 py-0.5 rounded">SYNC</span>
+                        </div>
+                        <h4 id="gex-ex-kucoin" class="text-xs font-mono font-black text-white">Syncing...</h4>
+                        <p id="gex-ex-kucoin-sub" class="text-[10px] font-bold text-gray-300">XBTUSDTM • OI • Funding</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-emerald-500/40 rounded-xl p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black uppercase text-emerald-300">6. Coinbase US Spot</span>
+                            <span id="gex-st-coinbase" class="text-[9px] font-mono bg-gray-800 text-gray-300 px-1.5 py-0.5 rounded">SYNC</span>
+                        </div>
+                        <h4 id="gex-ex-coinbase" class="text-xs font-mono font-black text-white">Syncing...</h4>
+                        <p id="gex-ex-coinbase-sub" class="text-[10px] font-bold text-gray-300">US Institutional Spot Premium</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- NEXT 5–10 MINUTES திசைகாட்டி (SINGLE COMPACT PROGRESS BAR BELOW MASTER DIRECTION COMPASS) -->
             <div id="next-5-10m-compass-bar" class="glass-card rounded-2xl p-3.5 sm:p-4 border-2 border-amber-400/90 shadow-2xl space-y-2 bg-gradient-to-r from-gray-950 via-amber-950/20 to-gray-950">
                 <div class="flex flex-wrap justify-between items-center gap-2">
@@ -2156,7 +2341,7 @@
                 <div class="bg-gray-900/95 border-2 border-cyan-400/50 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <span id="pb1k-score-pill" class="text-[10px] sm:text-xs font-mono font-black bg-indigo-950 text-cyan-300 px-3 py-1 rounded-lg border border-cyan-500/40">
-                            1,000+ Energy Score: -- / 100
+                            1,000+ Energy Score: -- / 100 (Gate ≥ 65%)
                         </span>
                         <span id="pb1k-reach-pill" class="text-xs sm:text-sm font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-xl border border-emerald-400/50">
                             Tgt 1 (+500): $-- | Tgt 2 (+1,000): $--
@@ -2188,10 +2373,10 @@
                 <div class="bg-gray-950/95 border border-cyan-500/40 rounded-2xl p-3 space-y-2 text-xs">
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-1.5">
                         <span id="pb1k-gate-title" class="text-[11px] font-black text-amber-300 uppercase tracking-wider">
-                            🔐 1,000+ புள்ளி கடுமையான பூட்டு நிபந்தனைகள் (6/6 Conditions Required to Lock)
+                            🔐 1,000+ புள்ளி பூட்டு நிபந்தனைகள் (4/6 + 65% உறுதி + திசைக்கான கட்டாயக் காரணங்கள்)
                         </span>
                         <span id="pb1k-gate-count-pill" class="text-[11px] font-mono font-black bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/50">
-                            Ready: 0 / 6 Conditions
+                            Ready: 0 / 6 (Need 4/6 & ≥65%)
                         </span>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 text-[10px] font-mono font-black">
@@ -2200,7 +2385,7 @@
                         <div id="pb1k-c3" class="bg-gray-900 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 3. Wall+Flow $</div>
                         <div id="pb1k-c4" class="bg-gray-900 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 4. Crowd/Opt</div>
                         <div id="pb1k-c5" class="bg-gray-900 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 5. MTF Sync</div>
-                        <div id="pb1k-c6" class="bg-gray-900 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 6. Score ≥78</div>
+                        <div id="pb1k-c6" class="bg-gray-900 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 6. Score ≥65%</div>
                     </div>
                 </div>
 
@@ -2209,7 +2394,7 @@
                     <div class="bg-indigo-950/75 border-2 border-amber-400/70 rounded-xl p-3 space-y-1">
                         <span class="text-[9px] font-black uppercase text-amber-300 block">🔒 லாக் செய்த விலை (Locked Price)</span>
                         <h4 id="pb1k-locked-price-val" class="text-sm sm:text-base font-mono font-black text-amber-300">காத்திருப்பு (-- / $--)</h4>
-                        <p id="pb1k-locked-price-sub" class="text-[10px] font-bold text-gray-300 leading-snug">6/6 நிபந்தனைகள் அமைந்தால் மட்டுமே லாக் ஆகும்</p>
+                        <p id="pb1k-locked-price-sub" class="text-[10px] font-bold text-gray-300 leading-snug">4/6 நிபந்தனைகள் + 65% உறுதி + திசைக்கான காரணங்கள் அமைந்தால் லாக் ஆகும்</p>
                     </div>
 
                     <div class="bg-emerald-950/35 border-2 border-emerald-500/50 rounded-xl p-3 space-y-1">
@@ -2236,16 +2421,16 @@
                         </span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] font-mono font-bold">
-                        <div id="pb1k-touch-up-box" class="bg-gray-900/90 border border-rose-500/35 rounded-xl p-2.5 space-y-0.5 text-gray-200">
-                            <div class="flex justify-between items-center font-black">
-                                <span class="text-rose-300">மேல் எல்லைத் தொடுதல்</span>
+                        <div id="pb1k-touch-up-box" class="bg-gray-900/90 border border-rose-500/35 rounded-xl p-2.5 space-y-1 text-gray-200">
+                            <div class="flex flex-wrap justify-between items-center gap-1 font-black">
+                                <span class="text-rose-300">மேல் எல்லைத் தொடுதல் (<span id="pb1k-touch-up-price" class="text-amber-300">$--</span>)</span>
                                 <span id="pb1k-touch-up-pct" class="text-amber-300">திரும்ப --% | உடைக்க --%</span>
                             </div>
                             <p id="pb1k-touch-up-desc" class="text-[10px] font-bold text-gray-300 leading-snug">மேல் இலக்கைத் தொடும்போது என்ன நடக்கும் எனக் கணிக்கப்படுகிறது...</p>
                         </div>
-                        <div id="pb1k-touch-dn-box" class="bg-gray-900/90 border border-emerald-500/35 rounded-xl p-2.5 space-y-0.5 text-gray-200">
-                            <div class="flex justify-between items-center font-black">
-                                <span class="text-emerald-300">கீழ் எல்லைத் தொடுதல்</span>
+                        <div id="pb1k-touch-dn-box" class="bg-gray-900/90 border border-emerald-500/35 rounded-xl p-2.5 space-y-1 text-gray-200">
+                            <div class="flex flex-wrap justify-between items-center gap-1 font-black">
+                                <span class="text-emerald-300">கீழ் எல்லைத் தொடுதல் (<span id="pb1k-touch-dn-price" class="text-cyan-300">$--</span>)</span>
                                 <span id="pb1k-touch-dn-pct" class="text-cyan-300">திரும்ப --% | உடைக்க --%</span>
                             </div>
                             <p id="pb1k-touch-dn-desc" class="text-[10px] font-bold text-gray-300 leading-snug">கீழ் இலக்கைத் தொடும்போது என்ன நடக்கும் எனக் கணிக்கப்படுகிறது...</p>
@@ -6745,21 +6930,24 @@
                 const tf4h = (tfSummary && tfSummary['4h']) ? tfSummary['4h'] : { diff: 0, priceDelta: 0 };
 
                 const buyP = typeof rm.buyPct === 'number' ? rm.buyPct : 50;
+                const sellP = 100 - buyP;
                 const netUsd = typeof rm.netUsd === 'number' ? rm.netUsd : 0;
                 const wb = String(rm.wallBehavior || '');
 
+                // 1. Both-sides OI Coiling & Velocity scan from current price
                 const oiPerMin5 = tf5.diff / 5;
                 const oiPerMin30 = tf30.diff / 30;
                 const oiVelocityBtcMin = +((oiPerMin5 * 0.65) + (oiPerMin30 * 0.35)).toFixed(2);
 
                 const range30_1h = Math.max(Math.abs(tf30.priceDelta), Math.abs(tf1h.priceDelta));
                 const oiBuild = (tf30.diff * 0.45) + (tf1h.diff * 0.35) + (tf5.diff * 0.20);
-                const coilingTight = range30_1h <= 450;
-                const velBoost = Math.min(20, Math.round(Math.abs(oiVelocityBtcMin) * 2.4));
-                const p1Energy = Math.max(20, Math.min(96, Math.round(
-                    (coilingTight ? 60 : 42) + Math.min(22, Math.abs(oiBuild) * 0.4) + velBoost
+                const coilingTight = range30_1h <= 550;
+                const velBoost = Math.min(22, Math.round(Math.abs(oiVelocityBtcMin) * 2.6));
+                const p1Energy = Math.max(25, Math.min(96, Math.round(
+                    (coilingTight ? 60 : 44) + Math.min(22, Math.abs(oiBuild) * 0.42) + velBoost
                 )));
 
+                // 2. Both-Sides Liquidity & Order Pool Scan (±100 to ±2,500 Pts from current price)
                 let upLiqUsd = 0, dnLiqUsd = 0;
                 if (cachedLimitBook && Array.isArray(cachedLimitBook.asks)) {
                     for (const a of cachedLimitBook.asks) {
@@ -6782,54 +6970,80 @@
                     : buyP;
                 const p2UpPct = Math.max(15, Math.min(86, Math.round((bookUpBias * 0.55) + (mmUpShare * 0.45))));
 
+                // 3. Wall Absorption + Real Money Flow + Spot Basis + Wick Sweep
                 let p3UpPct = buyP;
                 if (wb.includes('Ask Wall Absorbed') || wb.includes('Bids Adding')) p3UpPct += 10;
                 else if (wb.includes('Bid Wall Absorbed') || wb.includes('Asks Adding')) p3UpPct -= 10;
-                if (pb1kLockState.spotBasisUsd > 30) p3UpPct += 4;
-                else if (pb1kLockState.spotBasisUsd < -30) p3UpPct -= 4;
+                if (pb1kLockState.spotBasisUsd > 25) p3UpPct += 4;
+                else if (pb1kLockState.spotBasisUsd < -25) p3UpPct -= 4;
                 p3UpPct = Math.max(15, Math.min(86, Math.round((p3UpPct * 0.72) + (pb1kLockState.wickSweepUpBias * 0.28))));
 
+                // 4. Crowd Squeeze + Funding + Options MaxPain/PCR
                 const posLong = (typeof window.lastPosLongPct === 'number') ? window.lastPosLongPct : 50;
                 let crowdBias = 50;
-                if (posLong >= 62) crowdBias = 32;
-                else if (posLong <= 38) crowdBias = 68;
-                else crowdBias = Math.round(50 + ((50 - posLong) * 0.7));
+                if (posLong >= 60) crowdBias = 34;
+                else if (posLong <= 40) crowdBias = 66;
+                else crowdBias = Math.round(50 + ((50 - posLong) * 0.75));
 
                 let fundBias = 50;
-                if (pb1kLockState.fundingRatePct >= 0.02) fundBias = 34;
-                else if (pb1kLockState.fundingRatePct <= -0.015) fundBias = 66;
+                if (pb1kLockState.fundingRatePct >= 0.018) fundBias = 35;
+                else if (pb1kLockState.fundingRatePct <= -0.012) fundBias = 65;
                 else fundBias = Math.round(50 - (pb1kLockState.fundingRatePct * 400));
 
                 const p4UpPct = Math.max(18, Math.min(84, Math.round(
                     (crowdBias * 0.40) + (fundBias * 0.30) + (pb1kLockState.optUpBias * 0.30)
                 )));
 
-                const mtfDelta = (tf1h.priceDelta * 0.6) + (tf4h.priceDelta * 0.4);
-                const p5UpPct = Math.max(18, Math.min(84, Math.round(50 + Math.max(-28, Math.min(28, mtfDelta / 15)))));
+                // 5. Multi-Timeframe Sync (30m + 1h + 4h)
+                const mtfDelta = (tf30.priceDelta * 0.25) + (tf1h.priceDelta * 0.45) + (tf4h.priceDelta * 0.30);
+                const p5UpPct = Math.max(18, Math.min(84, Math.round(50 + Math.max(-28, Math.min(28, mtfDelta / 12)))));
 
+                // Combined Both-Sides Directional Probability & Energy Score
                 const rawDirUp = Math.max(15, Math.min(86, Math.round(
-                    (p2UpPct * 0.34) + (p3UpPct * 0.30) + (p4UpPct * 0.22) + (p5UpPct * 0.14)
+                    (p2UpPct * 0.32) + (p3UpPct * 0.32) + (p4UpPct * 0.20) + (p5UpPct * 0.16)
                 )));
                 const rawDirDn = 100 - rawDirUp;
                 const candidateUp = rawDirUp >= 50;
                 const dirConviction = Math.max(rawDirUp, rawDirDn);
 
-                const energyScore = Math.max(25, Math.min(97, Math.round(
-                    (p1Energy * 0.35) + (dirConviction * 0.45) + (Math.min(20, Math.abs(netUsd) / 900000))
+                const energyScore = Math.max(30, Math.min(97, Math.round(
+                    (p1Energy * 0.32) + (dirConviction * 0.48) + (Math.min(20, Math.abs(netUsd) / 700000))
                 )));
 
-                const c1Pass = (p1Energy >= 68) && (Math.abs(oiVelocityBtcMin) >= 1.5);
-                const c2Pass = candidateUp ? (p2UpPct >= 62) : (p2UpPct <= 38);
+                // 6 Conditions calibrated to 4/6 + >=65% Gate
+                const c1Pass = (p1Energy >= 58) && (Math.abs(oiVelocityBtcMin) >= 0.8 || Math.abs(oiBuild) >= 12);
+                const c2Pass = candidateUp ? (p2UpPct >= 56) : (p2UpPct <= 44);
                 const c3Pass = candidateUp
-                    ? (p3UpPct >= 62 && netUsd >= 600000)
-                    : (p3UpPct <= 38 && netUsd <= -600000);
-                const c4Pass = candidateUp ? (p4UpPct >= 56) : (p4UpPct <= 44);
-                const c5Pass = candidateUp ? (p5UpPct >= 55) : (p5UpPct <= 45);
-                const c6Pass = (energyScore >= 78) && (dirConviction >= 66);
+                    ? (p3UpPct >= 56 && netUsd >= 150000)
+                    : (p3UpPct <= 44 && netUsd <= -150000);
+                const c4Pass = candidateUp ? (p4UpPct >= 54) : (p4UpPct <= 46);
+                const c5Pass = candidateUp ? (p5UpPct >= 54) : (p5UpPct <= 46);
+                const c6Pass = (energyScore >= 65) && (dirConviction >= 65);
 
                 const conds = [c1Pass, c2Pass, c3Pass, c4Pass, c5Pass, c6Pass];
                 const passedCount = conds.filter(Boolean).length;
-                const all6Aligned = passedCount === 6;
+
+                // MANDATORY DIRECTION-SPECIFIC DRIVERS CHECK (அந்த திசையில் செல்வதற்கு தேவையான அனைத்து காரணங்களும் இருக்க வேண்டும்):
+                // 1. Live money flow must support the target direction (not fighting against it)
+                // 2. Fuel driver must be active: either Fresh +OI buildup OR Opposite-side Closing (-OI) in that direction
+                // 3. Forward wall must NOT be an overwhelming blocker against the move
+                const stOiRecent = (tf5.diff * 0.6) + (tf10.diff * 0.4);
+                const stPxRecent = (tf5.priceDelta * 0.6) + (tf10.priceDelta * 0.4);
+                const upHasNewOrClosingFuel = (stOiRecent > 5 && stPxRecent >= -15) || (stOiRecent < -8 && stPxRecent > 10);
+                const dnHasNewOrClosingFuel = (stOiRecent > 5 && stPxRecent <= 15) || (stOiRecent < -8 && stPxRecent < -10);
+
+                const upDriversReady = candidateUp
+                    && (buyP >= 53 && netUsd > 0)
+                    && upHasNewOrClosingFuel
+                    && !wb.includes('Bid Wall Absorbed');
+
+                const dnDriversReady = !candidateUp
+                    && (sellP >= 53 && netUsd < 0)
+                    && dnHasNewOrClosingFuel
+                    && !wb.includes('Ask Wall Absorbed');
+
+                const directionDriversComplete = candidateUp ? upDriversReady : dnDriversReady;
+                const readyToLock = (passedCount >= 4) && (dirConviction >= 65) && (energyScore >= 65) && directionDriversComplete;
 
                 const condLabels = [
                     '1. OI Coil+Vel',
@@ -6837,7 +7051,7 @@
                     '3. Wall+Flow $',
                     '4. Crowd/Opt',
                     '5. MTF Sync',
-                    '6. Score ≥78'
+                    '6. Score ≥65%'
                 ];
                 conds.forEach((ok, idx) => {
                     const el = document.getElementById(`pb1k-c${idx + 1}`);
@@ -6848,18 +7062,20 @@
                             : "bg-gray-900 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400";
                     }
                 });
-                setT('pb1k-gate-count-pill', all6Aligned ? `✅ 6 / 6 ALL ALIGNED — LOCKED!` : `⏳ Ready: ${passedCount} / 6 Conditions`);
+                setT('pb1k-gate-count-pill', readyToLock
+                    ? `✅ ${passedCount}/6 + ${dirConviction}% + காரணங்கள் முழுமை — LOCKED!`
+                    : `⏳ ${passedCount}/6 Ready | உறுதி: ${dirConviction}% (தேவை 4/6 & ≥65% + திசைக் காரணங்கள்)`);
 
                 // INSTANT OPPOSITE-MOVE UNLOCK at ANY point when opposing big-move factors align
                 let unlockedReason = '';
                 if (pb1kLockState.dir) {
                     const lockedUp = pb1kLockState.dir === 'UP';
                     const oppBuildup = lockedUp
-                        ? (tf5.diff > 15 && netUsd <= -1200000 && rawDirDn >= 60)
-                        : (tf5.diff > 15 && netUsd >= 1200000 && rawDirUp >= 60);
+                        ? (tf5.diff > 15 && netUsd <= -1000000 && rawDirDn >= 60)
+                        : (tf5.diff > 15 && netUsd >= 1000000 && rawDirUp >= 60);
                     const oppClosingCascade = lockedUp
-                        ? (tf5.diff < -20 && netUsd <= -1500000 && rawDirDn >= 58)
-                        : (tf5.diff < -20 && netUsd >= 1500000 && rawDirUp >= 58);
+                        ? (tf5.diff < -20 && netUsd <= -1200000 && rawDirDn >= 58)
+                        : (tf5.diff < -20 && netUsd >= 1200000 && rawDirUp >= 58);
                     const invHit = pb1kLockState.invalidPrice > 0 && (
                         (lockedUp && currentPrice <= pb1kLockState.invalidPrice) ||
                         (!lockedUp && currentPrice >= pb1kLockState.invalidPrice)
@@ -6878,7 +7094,7 @@
                     }
                 }
 
-                if (!pb1kLockState.dir && all6Aligned && !forceScan) {
+                if (!pb1kLockState.dir && readyToLock && !forceScan) {
                     pb1kLockState.dir = candidateUp ? 'UP' : 'DOWN';
                     pb1kLockState.stage = 'LOCKED_1000_RUN';
                     pb1kLockState.sinceMs = nowMs;
@@ -6894,7 +7110,7 @@
 
                 const isLocked = pb1kLockState.dir === 'UP' || pb1kLockState.dir === 'DOWN';
                 const goUp = isLocked ? (pb1kLockState.dir === 'UP') : candidateUp;
-                const upDisplayPct = isLocked ? (goUp ? Math.max(68, rawDirUp) : Math.min(32, rawDirUp)) : rawDirUp;
+                const upDisplayPct = isLocked ? (goUp ? Math.max(65, rawDirUp) : Math.min(35, rawDirUp)) : rawDirUp;
                 const dnDisplayPct = 100 - upDisplayPct;
 
                 if (isLocked && pb1kLockState.anchorPrice > 0) {
@@ -6910,7 +7126,7 @@
                         ? Math.max(0, pb1kLockState.tgt1000 - Math.round(currentPrice))
                         : Math.max(0, Math.round(currentPrice) - pb1kLockState.tgt1000);
 
-                    const flowSustains = goUp ? (netUsd >= 0 && oiVelocityBtcMin >= 0) : (netUsd <= 0 && oiVelocityBtcMin >= 0);
+                    const flowSustains = goUp ? (netUsd >= 0 && upHasNewOrClosingFuel) : (netUsd <= 0 && dnHasNewOrClosingFuel);
 
                     setT('pb1k-locked-price-val', `${goUp ? '↑' : '↓'} $${pb1kLockState.anchorPrice.toLocaleString()}`);
                     setT('pb1k-locked-price-sub', `லாக் நேரம்: ${pb1kLockState.lockedTimeStr} | Tgt1 மீதம்: ${remToTgt1} Pts`);
@@ -6921,49 +7137,62 @@
                     setT('pb1k-adv-pts-val', `-${advPts.toLocaleString()} Pts`);
                     setT('pb1k-adv-pts-sub', `SL ($${pb1kLockState.invalidPrice.toLocaleString()}) வரை ${Math.max(0, 320 - advPts)} Pts | எதிர் நகர்வில் உடனடி அன்லாக்`);
                 } else {
+                    const missingDriverNote = !directionDriversComplete
+                        ? ` (காத்திருப்பு: ${candidateUp ? 'மேல்' : 'கீழ்'} திசைக்கான +OI/Flow எரிபொருள் முழுமையடையவில்லை)`
+                        : '';
                     setT('pb1k-locked-price-val', `லாக் ஆகவில்லை ($${Math.round(currentPrice).toLocaleString()})`);
-                    setT('pb1k-locked-price-sub', unlockedReason || `6/6 நிபந்தனைகள் அமைய வேண்டும் (தற்போது ${passedCount}/6)`);
+                    setT('pb1k-locked-price-sub', unlockedReason || `4/6 + ≥65% + திசைக் காரணங்கள் தேவை (${passedCount}/6, ${dirConviction}%)${missingDriverNote}`);
                     setT('pb1k-fav-pts-val', '0 Pts');
                     setT('pb1k-fav-pts-sub', '1,000+ புள்ளி லாக் ஆனதும் சாதக நகர்வு தொடங்கும்');
                     setT('pb1k-adv-pts-val', '0 Pts');
                     setT('pb1k-adv-pts-sub', '1,000+ புள்ளி லாக் ஆனதும் எதிரான நகர்வு தொடங்கும்');
                 }
 
+                const upperTouchPrice = isLocked
+                    ? (goUp ? pb1kLockState.tgt500 : (pb1kLockState.anchorPrice + 550))
+                    : Math.round(currentPrice + 550);
+                const lowerTouchPrice = isLocked
+                    ? (!goUp ? pb1kLockState.tgt500 : Math.max(100, pb1kLockState.anchorPrice - 550))
+                    : Math.max(100, Math.round(currentPrice - 550));
+
                 const upTurnPct = Math.max(20, Math.min(80, 100 - p3UpPct));
                 const upBrkPct = 100 - upTurnPct;
                 const dnTurnPct = Math.max(20, Math.min(80, p3UpPct));
                 const dnBrkPct = 100 - dnTurnPct;
 
+                setT('pb1k-touch-up-price', `$${upperTouchPrice.toLocaleString()}`);
+                setT('pb1k-touch-dn-price', `$${lowerTouchPrice.toLocaleString()}`);
+
                 setT('pb1k-touch-mode-pill', goUp
-                    ? `மேல் இலக்கு நோக்கி: உடைப்பு ${upBrkPct}% vs திரும்ப ${upTurnPct}%`
-                    : `கீழ் இலக்கு நோக்கி: உடைப்பு ${dnBrkPct}% vs திரும்ப ${dnTurnPct}%`);
+                    ? `மேல் இலக்கு ($${upperTouchPrice.toLocaleString()}) நோக்கி: உடைப்பு ${upBrkPct}% vs திரும்ப ${upTurnPct}%`
+                    : `கீழ் இலக்கு ($${lowerTouchPrice.toLocaleString()}) நோக்கி: உடைப்பு ${dnBrkPct}% vs திரும்ப ${dnTurnPct}%`);
 
                 setT('pb1k-touch-up-pct', `திரும்ப ${upTurnPct}% | உடைக்க ${upBrkPct}%`);
                 setT('pb1k-touch-up-desc', upBrkPct >= 55
-                    ? `மேல் எல்லையைத் தொடும்போது வலிமையான பண ஓட்டத்தால் உடைத்து மேலும் செல்ல வாய்ப்பு (${upBrkPct}%).`
-                    : `மேல் எல்லையைத் தொடும்போது விற்பனை அழுத்தத்தால் விக் அடித்துத் திரும்ப வாய்ப்பு (${upTurnPct}%).`);
+                    ? `$${upperTouchPrice.toLocaleString()} மேல் எல்லையைத் தொடும்போது வலிமையான பண ஓட்டத்தால் உடைத்து மேலும் செல்ல வாய்ப்பு (${upBrkPct}%).`
+                    : `$${upperTouchPrice.toLocaleString()} மேல் எல்லையைத் தொடும்போது விற்பனை அழுத்தத்தால் விக் அடித்துத் திரும்ப வாய்ப்பு (${upTurnPct}%).`);
 
                 setT('pb1k-touch-dn-pct', `திரும்ப ${dnTurnPct}% | உடைக்க ${dnBrkPct}%`);
                 setT('pb1k-touch-dn-desc', dnBrkPct >= 55
-                    ? `கீழ் எல்லையைத் தொடும்போது வலிமையான அழுத்தத்தால் உடைத்து மேலும் கீழே செல்ல வாய்ப்பு (${dnBrkPct}%).`
-                    : `கீழ் எல்லையைத் தொடும்போது வாங்குதல் ஆதரவால் முட்டித் திரும்ப வாய்ப்பு (${dnTurnPct}%).`);
+                    ? `$${lowerTouchPrice.toLocaleString()} கீழ் எல்லையைத் தொடும்போது வலிமையான அழுத்தத்தால் உடைத்து மேலும் கீழே செல்ல வாய்ப்பு (${dnBrkPct}%).`
+                    : `$${lowerTouchPrice.toLocaleString()} கீழ் எல்லையைத் தொடும்போது வாங்குதல் ஆதரவால் முட்டித் திரும்ப வாய்ப்பு (${dnTurnPct}%).`);
 
                 const badgeEl = document.getElementById('pb1k-stage-badge');
                 if (badgeEl) {
                     if (!isLocked) {
-                        badgeEl.innerText = `⏸️ UNLOCKED • நிபந்தனைகள் ${passedCount}/6 (Score ${energyScore}/100)`;
+                        badgeEl.innerText = `⏸️ UNLOCKED • ${passedCount}/6 (உறுதி ${dirConviction}% / Gate ≥65%)`;
                         badgeEl.className = "text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50";
                     } else {
                         badgeEl.innerText = goUp
-                            ? `🚀 LOCKED 1,000+ UP (${upDisplayPct}%) • 6/6 CONFIRMED`
-                            : `📉 LOCKED 1,000+ DOWN (${dnDisplayPct}%) • 6/6 CONFIRMED`;
+                            ? `🚀 LOCKED 1,000+ UP (${upDisplayPct}%) • ${passedCount}/6 + ALL DRIVERS`
+                            : `📉 LOCKED 1,000+ DOWN (${dnDisplayPct}%) • ${passedCount}/6 + ALL DRIVERS`;
                         badgeEl.className = goUp
                             ? "text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60"
                             : "text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60";
                     }
                 }
 
-                setT('pb1k-score-pill', `1,000+ Energy Score: ${energyScore} / 100 (Gate ≥ 78)`);
+                setT('pb1k-score-pill', `1,000+ Energy Score: ${energyScore} / 100 (Gate ≥ 65%)`);
                 setT('pb1k-reach-pill', isLocked
                     ? `Tgt 1 (${goUp ? '+550' : '-550'}): $${pb1kLockState.tgt500.toLocaleString()} | Tgt 2 (${goUp ? '+1,050' : '-1,050'}): $${pb1kLockState.tgt1000.toLocaleString()}`
                     : `Preview Span: $${Math.round(currentPrice - 1050).toLocaleString()} ↔ $${Math.round(currentPrice + 1050).toLocaleString()}`);
@@ -6972,7 +7201,8 @@
                 if (hEl) {
                     if (!isLocked) {
                         const leanTxt = candidateUp ? `மேல்நோக்கி (${rawDirUp}%)` : `கீழ்நோக்கி (${rawDirDn}%)`;
-                        hEl.innerText = `⏸️ இன்னும் லாக் ஆகவில்லை ($${Math.round(currentPrice).toLocaleString()}) — 1,000+ புள்ளி நகர்வுக்கான 6 நிபந்தனைகளில் ${passedCount}/6 மட்டுமே அமைந்துள்ளன (முன்னோட்டச் சார்பு: ${leanTxt})`;
+                        const driverStatusTxt = directionDriversComplete ? 'திசைக் காரணங்கள் தயார் ✅' : 'திசைக்கான +OI/Flow காரணங்கள் முழுமையடையவில்லை ⏳';
+                        hEl.innerText = `⏸️ இன்னும் லாக் ஆகவில்லை ($${Math.round(currentPrice).toLocaleString()}) — ${passedCount}/6 நிபந்தனைகள் | உறுதி ${dirConviction}% (தேவை ≥65%) | ${driverStatusTxt} (முன்னோட்டம்: ${leanTxt})`;
                         hEl.className = "text-base sm:text-xl font-black text-amber-300 tracking-wide leading-snug";
                     } else if (goUp) {
                         hEl.innerText = `🔒 உறுதியான மேல்நோக்கி லாக்: $${pb1kLockState.anchorPrice.toLocaleString()} → +550 முதல் +1,050+ Pts (${upDisplayPct}%) | இலக்கு 1: $${pb1kLockState.tgt500.toLocaleString()} | இலக்கு 2: $${pb1kLockState.tgt1000.toLocaleString()} 🚀`;
@@ -6984,14 +7214,14 @@
                 }
 
                 setT('pb1k-direct-subtext', isLocked
-                    ? `6/6 நிபந்தனைகள் இணைந்து லாக் ஆனது: லாக் விலை $${pb1kLockState.anchorPrice.toLocaleString()} • Trigger $${pb1kLockState.triggerPrice.toLocaleString()} • SL $${pb1kLockState.invalidPrice.toLocaleString()} • எதிர் பெரிய நகர்வு வந்தால் எந்த இடத்திலும் உடனடி அன்லாக் ஆகும்.`
-                    : (unlockedReason || `இருபுறமும் ±2,500 புள்ளிகள் வரை ஸ்கேன் செய்யப்படுகிறது: 1,000+ புள்ளி நகர்வுக்குத் தேவையான 6/6 காரணிகளும் ஒரே திசையில் இணையும் வரை லாக் ஆகாது.`));
+                    ? `${passedCount}/6 நிபந்தனைகள் + 65%+ உறுதி + ${goUp ? 'மேல்' : 'கீழ்'} திசைக்கான முழு காரணங்களும் அமைந்து லாக் ஆனது: Anchor $${pb1kLockState.anchorPrice.toLocaleString()} • Trigger $${pb1kLockState.triggerPrice.toLocaleString()} • SL $${pb1kLockState.invalidPrice.toLocaleString()}.`
+                    : (unlockedReason || `நடப்பு விலையிலிருந்து இருபுறமும் ±2,500 புள்ளிகள் ஸ்கேன் செய்யப்படுகிறது: குறைந்தது 4/6 நிபந்தனைகள் + 65% உறுதிப்பாடு + அந்த திசையில் செல்லத் தேவையான +OI/Flow காரணங்கள் இருந்தால் மட்டுமே லாக் ஆகும்.`));
 
                 setT('pb1k-up-lbl', `🟢 மேல்நோக்கி (+550 to +1,050+ Pts): ${upDisplayPct}%`);
                 setT('pb1k-dn-lbl', `🔴 கீழ்நோக்கி (-500 to -1,050+ Pts): ${dnDisplayPct}%`);
                 setT('pb1k-mid-lbl', isLocked
                     ? `Lock: $${pb1kLockState.anchorPrice.toLocaleString()} | SL: $${pb1kLockState.invalidPrice.toLocaleString()}`
-                    : `Gate: ${passedCount}/6 Ready (Need 6/6 & Score ≥78)`);
+                    : `Gate: ${passedCount}/6 Ready | உறுதி: ${dirConviction}% (Need 4/6 & ≥65%)`);
                 setB('pb1k-up-bar', upDisplayPct);
                 setB('pb1k-dn-bar', dnDisplayPct);
 
@@ -7003,8 +7233,8 @@
 
                 setT('pb1k-b3-val', isLocked
                     ? `Go $${pb1kLockState.triggerPrice.toLocaleString()} | SL $${pb1kLockState.invalidPrice.toLocaleString()}`
-                    : `Need 6/6 Gate @ $${Math.round(currentPrice).toLocaleString()}`);
-                setT('pb1k-b3-sub', isLocked ? 'Instant Unlock on Opp Big Move' : 'No Premature Lock Allowed');
+                    : `Need 4/6 + ≥65% @ $${Math.round(currentPrice).toLocaleString()}`);
+                setT('pb1k-b3-sub', isLocked ? 'Instant Unlock on Opp Big Move' : 'Requires All Direction Drivers');
 
                 setT('pb1k-b4-val', isLocked
                     ? `${goUp ? '+550 / +1,050' : '-550 / -1,050'} Pts`
@@ -13713,6 +13943,533 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
             URL.revokeObjectURL(url);
         }
 
+        // =========================================================================
+        // STANDALONE ENGINE C: 12-COIN & CROSS-MARKET ECOSYSTEM -> BTCUSDT PREDICTIVE ENGINE
+        // Scans 12 high-correlation coins (ETH, SOL, BNB, XRP, SUI, AVAX, DOGE, LINK,
+        // ADA, TON, NEAR, LTC) + ETHBTC capital rotation pair to detect early lead-lag
+        // pull, capital rotation into/out of BTC, and divergence warnings.
+        // =========================================================================
+        const GALT_COINS_CFG = [
+            { sym: 'ETHUSDT', w: 1.8 },
+            { sym: 'SOLUSDT', w: 1.6 },
+            { sym: 'BNBUSDT', w: 1.4 },
+            { sym: 'XRPUSDT', w: 1.3 },
+            { sym: 'SUIUSDT', w: 1.2 },
+            { sym: 'AVAXUSDT', w: 1.1 },
+            { sym: 'DOGEUSDT', w: 1.1 },
+            { sym: 'LINKUSDT', w: 1.1 },
+            { sym: 'ADAUSDT', w: 1.0 },
+            { sym: 'TONUSDT', w: 1.0 },
+            { sym: 'NEARUSDT', w: 1.0 },
+            { sym: 'LTCUSDT', w: 1.0 }
+        ];
+        let lastGaltFetchMs = 0;
+
+        async function refreshGlobalAltcoinPulseForBtc(forceNow) {
+            const nowMs = Date.now();
+            if (!forceNow && (nowMs - lastGaltFetchMs < 7000)) return;
+            lastGaltFetchMs = nowMs;
+
+            try {
+                const [ethBtcTk, ...coinResults] = await Promise.all([
+                    fetchBinanceData('https://api.binance.com/api/v3/ticker/24hr?symbol=ETHBTC'),
+                    ...GALT_COINS_CFG.map(async (cfg) => {
+                        const sym = cfg.sym;
+                        const [tk, k5, oiH] = await Promise.all([
+                            fetchBinanceData(`https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=${sym}`),
+                            fetchBinanceData(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=5m&limit=6`),
+                            fetchBinanceData(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${sym}&period=5m&limit=4`)
+                        ]);
+                        if (!tk || !tk.lastPrice) return null;
+                        const price = parseFloat(tk.lastPrice) || 0;
+                        const chg24 = parseFloat(tk.priceChangePercent) || 0;
+
+                        let buyUsd = 0, sellUsd = 0, p15mPct = 0;
+                        if (Array.isArray(k5) && k5.length > 0) {
+                            const firstOpen = parseFloat(k5[0][1]) || price;
+                            p15mPct = firstOpen > 0 ? (((price - firstOpen) / firstOpen) * 100) : 0;
+                            for (const k of k5) {
+                                const tot = parseFloat(k[7]) || 0;
+                                const tb = parseFloat(k[10]) || (tot * 0.5);
+                                buyUsd += tb;
+                                sellUsd += Math.max(0, tot - tb);
+                            }
+                        }
+                        const flowUpPct = Math.max(15, Math.min(85, Math.round((buyUsd / Math.max(1, buyUsd + sellUsd)) * 100)));
+
+                        let oi15mPct = 0;
+                        if (Array.isArray(oiH) && oiH.length >= 2) {
+                            const oldOi = parseFloat(oiH[0].sumOpenInterest) || 0;
+                            const curOi = parseFloat(oiH[oiH.length - 1].sumOpenInterest) || 0;
+                            if (oldOi > 0) oi15mPct = ((curOi - oldOi) / oldOi) * 100;
+                        }
+
+                        let oiDirBias = 50;
+                        if (oi15mPct > 0.04 && p15mPct >= 0) oiDirBias = 69;
+                        else if (oi15mPct < -0.04 && p15mPct > 0) oiDirBias = 61;
+                        else if (oi15mPct > 0.04 && p15mPct < 0) oiDirBias = 31;
+                        else if (oi15mPct < -0.04 && p15mPct < 0) oiDirBias = 39;
+
+                        const chgBias = Math.max(25, Math.min(75, Math.round(50 + chg24 * 2.5)));
+                        const upScore = Math.max(15, Math.min(85, Math.round((flowUpPct * 0.45) + (oiDirBias * 0.35) + (chgBias * 0.20))));
+                        return { sym, price, chg24, p15mPct, oi15mPct, upScore, dnScore: 100 - upScore, weight: cfg.w };
+                    })
+                ]);
+
+                const valid = coinResults.filter(Boolean);
+                if (valid.length === 0) return;
+
+                let wUpSum = 0, wTot = 0, upCoins = 0, dnCoins = 0, oiSum = 0;
+                let leadersUp = [], leadersDn = [];
+                for (const item of valid) {
+                    wUpSum += item.upScore * item.weight;
+                    wTot += item.weight;
+                    oiSum += item.oi15mPct;
+                    if (item.upScore >= 54) {
+                        upCoins++;
+                        if (item.upScore >= 58) leadersUp.push(item.sym.replace('USDT', ''));
+                    } else if (item.dnScore >= 54) {
+                        dnCoins++;
+                        if (item.dnScore >= 58) leadersDn.push(item.sym.replace('USDT', ''));
+                    }
+                }
+
+                const ethBtcPrice = ethBtcTk ? (parseFloat(ethBtcTk.lastPrice) || 0) : 0;
+                const ethBtcChg = ethBtcTk ? (parseFloat(ethBtcTk.priceChangePercent) || 0) : 0;
+                const avgOi15m = oiSum / valid.length;
+
+                const altUpPct = Math.max(15, Math.min(85, Math.round(wUpSum / Math.max(1, wTot))));
+                const altDnPct = 100 - altUpPct;
+
+                const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+                const setW = (id, p) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(8, Math.min(92, p))}%`; };
+
+                setT('galt-alignment-tag', `12-Coin Consensus: UP ${upCoins}/12 | DN ${dnCoins}/12 (Weighted by Market Depth)`);
+                setT('galt-up-txt', `🟢 12-காயின் தொகுப்பு BTC-ஐ மேல் இழுக்கும் பலம்: ${altUpPct}%`);
+                setT('galt-dn-txt', `🔴 12-காயின் தொகுப்பு BTC-ஐ கீழ் அழுத்தும் பலம்: ${altDnPct}%`);
+                setW('galt-up-bar', altUpPct);
+                setW('galt-dn-bar', altDnPct);
+
+                setT('galt-x1-val', `${ethBtcPrice > 0 ? ethBtcPrice.toFixed(5) : '--'} (${ethBtcChg >= 0 ? '+' : ''}${ethBtcChg.toFixed(2)}%)`);
+                setT('galt-x1-sub', ethBtcChg >= 0 ? 'Risk-On: பணம் Altcoins & Crypto-க்குள் வருகிறது' : 'BTC Dominance ↑: பணம் Altcoins-லிருந்து BTC-க்குள் நகர்கிறது');
+                setT('galt-x2-val', `${avgOi15m >= 0 ? '+' : ''}${avgOi15m.toFixed(3)}% (15m OI)`);
+                setT('galt-x2-sub', avgOi15m >= 0 ? '12 காயின்களிலும் புதிய +OI ஆர்டர் குவிகிறது' : 'பழைய பொசிஷன்கள் க்ளோஸ் (-OI) ஆகின்றன');
+
+                if (altUpPct >= 56) {
+                    setT('galt-status-badge', `🟢 Bullish 12-Coin Pull (${altUpPct}%)`);
+                    setT('galt-btc-effect-pill', `BTC Early Forecast: மேல்நோக்கி இழுக்கிறது ↑`);
+                    setT('galt-regime-txt', 'Broad Bullish Sync 🟢');
+                    setT('galt-x3-val', leadersUp.length ? `↑ ${leadersUp.slice(0, 4).join(', ')}` : `UP ${upCoins}/12`);
+                    setT('galt-x4-val', `🟢 மேல் இழுப்பு (${altUpPct}%)`);
+                    setT('galt-main-verdict', `🟢 12 முக்கிய காயின்களில் ${upCoins}/12 மேல்நோக்கி வேகம் எடுப்பதால் BTCUSDT மேல்நோக்கி நகர முயற்சிக்கும் (${altUpPct}%)`);
+                    setT('galt-reason-desc', `ETH, SOL, BNB உள்ளிட்ட முன்னோடி காயின்களில் புதிய வாங்கும் பணம் & +OI கூடுவதால், BTCUSDT-லும் மேல்நோக்கிய நகர்வு அல்லது Short Covering வர வாய்ப்பு அதிகம்.`);
+                } else if (altDnPct >= 56) {
+                    setT('galt-status-badge', `🔴 Bearish 12-Coin Drag (${altDnPct}%)`);
+                    setT('galt-btc-effect-pill', `BTC Early Forecast: கீழ்நோக்கி அழுத்துகிறது ↓`);
+                    setT('galt-regime-txt', 'Broad Bearish Drag 🔴');
+                    setT('galt-x3-val', leadersDn.length ? `↓ ${leadersDn.slice(0, 4).join(', ')}` : `DN ${dnCoins}/12`);
+                    setT('galt-x4-val', `🔴 கீழ் அழுத்தம் (${altDnPct}%)`);
+                    setT('galt-main-verdict', `🔴 12 முக்கிய காயின்களில் ${dnCoins}/12 விற்பனை அழுத்தத்தில் உள்ளதால் BTCUSDT கீழ்நோக்கி இறங்க முயற்சிக்கும் (${altDnPct}%)`);
+                    setT('galt-reason-desc', `பெரும்பாலான காயின்களில் Taker Sell & கீழ்நோக்கிய OI அழுத்தம் உள்ளதால், BTCUSDT மேல் சுவரில் முட்டித் திரும்பவோ அல்லது கீழ்நோக்கி நகரவோ வாய்ப்பு அதிகம்.`);
+                } else {
+                    setT('galt-status-badge', `⚖️ Mixed 12-Coin Pulse (${altUpPct}% vs ${altDnPct}%)`);
+                    setT('galt-btc-effect-pill', `BTC Early Forecast: கலவையான நிலை ⚖️`);
+                    setT('galt-regime-txt', ethBtcChg < -0.5 ? 'BTC Dominance Shift' : 'Independent BTC Move');
+                    setT('galt-x3-val', `UP ${upCoins} vs DN ${dnCoins}`);
+                    setT('galt-x4-val', '⚖️ BTC Own Book');
+                    setT('galt-main-verdict', `⚖️ 12 காயின்களும் இருபுறமும் பிரிந்துள்ளதால் (UP ${upCoins}/12 vs DN ${dnCoins}/12) BTCUSDT தன் சொந்த ஆர்டர் புத்தகப்படி நகரும்`);
+                    setT('galt-reason-desc', `மற்ற 12 காயின்களில் ஒருமுகக் குவியல் இல்லாததால், மேலே உள்ள Master Direction Compass-இன் சொந்த +OI & Liquidity தரவுகளே BTC அடுத்த நகர்வைத் தீர்மானிக்கும்.`);
+                }
+
+                const miniGrid = document.getElementById('galt-coins-mini-grid');
+                if (miniGrid) {
+                    miniGrid.innerHTML = valid.map(it => {
+                        const isUp = it.upScore >= 53;
+                        const isDn = it.dnScore >= 53;
+                        const badgeCls = isUp ? 'border-emerald-500/45 bg-emerald-950/20 text-emerald-300' : (isDn ? 'border-rose-500/45 bg-rose-950/20 text-rose-300' : 'border-gray-800 bg-gray-900/90 text-gray-300');
+                        const arrowTxt = isUp ? `↑ ${it.upScore}%` : (isDn ? `↓ ${it.dnScore}%` : `⚖️ ${it.upScore}%`);
+                        const pFmt = it.price >= 100 ? '$' + it.price.toFixed(1) : (it.price >= 1 ? '$' + it.price.toFixed(3) : '$' + it.price.toFixed(4));
+                        return `
+                            <div class="rounded-xl border p-2 space-y-0.5 ${badgeCls}">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-white">${it.sym.replace('USDT', '')}</span>
+                                    <span>${arrowTxt}</span>
+                                </div>
+                                <div class="text-[9.5px] text-amber-300">${pFmt} <span class="text-gray-400">(${it.chg24 >= 0 ? '+' : ''}${it.chg24.toFixed(1)}%)</span></div>
+                                <div class="text-[9px] text-cyan-300">OI15m: ${it.oi15mPct >= 0 ? '+' : ''}${it.oi15mPct.toFixed(2)}%</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (e) {
+                console.warn('12-Coin Ecosystem pulse fetch skipped:', e);
+            }
+        }
+
+        // =========================================================================
+        // STANDALONE ENGINE D: FAST REAL-DATA 6-EXCHANGE GLOBAL CONFLUENCE FILTER
+        // Races direct & multi-proxy real APIs with fast timeouts so OKX & KuCoin
+        // load real live data quickly without stalling on slow proxies.
+        // =========================================================================
+        let lastGexFetchMs = 0;
+        let lastValidVenueCache = {
+            bybit: null,
+            okx: null,
+            bitget: null,
+            kucoin: null,
+            coinbase: null
+        };
+
+        async function fetchSingleAttemptJson(attemptUrl, timeoutMs) {
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), timeoutMs || 2400);
+            try {
+                const r = await fetch(attemptUrl, { cache: 'no-store', signal: ctrl.signal });
+                clearTimeout(tid);
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                const txt = await r.text();
+                const trimmed = (txt || '').trim();
+                if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) {
+                    throw new Error('Non-JSON response');
+                }
+                return JSON.parse(trimmed);
+            } catch (e) {
+                clearTimeout(tid);
+                throw e;
+            }
+        }
+
+        function promiseAnyFulfilled(promises) {
+            return new Promise((resolve, reject) => {
+                if (!Array.isArray(promises) || promises.length === 0) {
+                    reject(new Error('Empty promises'));
+                    return;
+                }
+                let rejectedCount = 0;
+                promises.forEach(p => {
+                    Promise.resolve(p).then(
+                        val => resolve(val),
+                        () => {
+                            rejectedCount++;
+                            if (rejectedCount === promises.length) {
+                                reject(new Error('All attempts failed'));
+                            }
+                        }
+                    );
+                });
+            });
+        }
+
+        async function fetchCrossVenueJson(url, altUrls) {
+            const targets = [url].concat(Array.isArray(altUrls) ? altUrls : []);
+            for (const targetUrl of targets) {
+                // Wave 1: Race Direct + fast CORS proxies in parallel (max ~2.4s)
+                const wave1 = [
+                    fetchSingleAttemptJson(targetUrl, 2200),
+                    fetchSingleAttemptJson('https://corsproxy.io/?' + encodeURIComponent(targetUrl), 2500),
+                    fetchSingleAttemptJson('https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl), 2600)
+                ];
+                try {
+                    const res1 = await promiseAnyFulfilled(wave1);
+                    if (res1) return res1;
+                } catch (e) {}
+
+                // Wave 2: Secondary proxy race (max ~2.8s)
+                const wave2 = [
+                    fetchSingleAttemptJson('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl), 2800),
+                    fetchSingleAttemptJson('https://thingproxy.freeboard.io/fetch/' + targetUrl, 2800)
+                ];
+                try {
+                    const res2 = await promiseAnyFulfilled(wave2);
+                    if (res2) return res2;
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        async function fetchOkxVenueFast() {
+            const [okxTk, okxOi, okxFund] = await Promise.all([
+                fetchCrossVenueJson(
+                    'https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT-SWAP',
+                    ['https://aws.okx.com/api/v5/market/ticker?instId=BTC-USDT-SWAP']
+                ),
+                fetchCrossVenueJson(
+                    'https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP',
+                    ['https://aws.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP']
+                ),
+                fetchCrossVenueJson(
+                    'https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP',
+                    ['https://aws.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP']
+                )
+            ]);
+            return { okxTk, okxOi, okxFund };
+        }
+
+        async function fetchKucoinVenueFast() {
+            const [kcFut, kcSpotStats] = await Promise.all([
+                fetchCrossVenueJson('https://api-futures.kucoin.com/api/v1/contracts/XBTUSDTM'),
+                fetchCrossVenueJson('https://api.kucoin.com/api/v1/market/stats?symbol=BTC-USDT')
+            ]);
+            return { kcFut, kcSpotStats };
+        }
+
+        async function refreshGlobalMultiExchangeSync(forceNow) {
+            const nowMs = Date.now();
+            if (!forceNow && (nowMs - lastGexFetchMs < 6000)) return;
+            lastGexFetchMs = nowMs;
+
+            try {
+                const btcPrice = (typeof window.lastGlobalPrice === 'number' && window.lastGlobalPrice > 0) ? window.lastGlobalPrice : 0;
+                const btcOi = (typeof window.lastGlobalOI === 'number' && window.lastGlobalOI > 0) ? window.lastGlobalOI : 0;
+
+                const [bybitTk, bybitOi, okxBundle, kcBundle, bitgetTk, cbSpot] = await Promise.all([
+                    fetchCrossVenueJson('https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT'),
+                    fetchCrossVenueJson('https://api.bybit.com/v5/market/open-interest?category=linear&symbol=BTCUSDT&intervalTime=5min&limit=1'),
+                    fetchOkxVenueFast(),
+                    fetchKucoinVenueFast(),
+                    fetchCrossVenueJson('https://api.bitget.com/api/v2/mix/market/ticker?productType=USDT-FUTURES&symbol=BTCUSDT'),
+                    fetchCrossVenueJson('https://api.coinbase.com/v2/prices/BTC-USD/spot')
+                ]);
+
+                // 2. Bybit
+                let byPrice = 0, byChg = 0, byFund = 0, byOi = 0, byLive = false;
+                if (bybitTk && bybitTk.result && Array.isArray(bybitTk.result.list) && bybitTk.result.list[0]) {
+                    const row = bybitTk.result.list[0];
+                    byPrice = parseFloat(row.lastPrice) || 0;
+                    byChg = (parseFloat(row.price24hPcnt) || 0) * 100;
+                    byFund = (parseFloat(row.fundingRate) || 0) * 100;
+                    byLive = byPrice > 0;
+                }
+                if (bybitOi && bybitOi.result && Array.isArray(bybitOi.result.list) && bybitOi.result.list[0]) {
+                    byOi = parseFloat(bybitOi.result.list[0].openInterest) || 0;
+                }
+                if (byLive) {
+                    const prevBy = lastValidVenueCache.bybit || {};
+                    lastValidVenueCache.bybit = {
+                        price: byPrice,
+                        chg: byChg,
+                        fund: byFund !== 0 ? byFund : (prevBy.fund || 0),
+                        oi: byOi > 0 ? byOi : (prevBy.oi || 0)
+                    };
+                    byOi = lastValidVenueCache.bybit.oi;
+                    byFund = lastValidVenueCache.bybit.fund;
+                } else if (lastValidVenueCache.bybit) {
+                    ({ price: byPrice, chg: byChg, fund: byFund, oi: byOi } = lastValidVenueCache.bybit);
+                    byLive = true;
+                }
+
+                // 3. OKX (Real Price + OI in BTC + Funding Rate)
+                const { okxTk, okxOi, okxFund } = okxBundle || {};
+                let okPrice = 0, okChg = 0, okFund = 0, okOi = 0, okLive = false;
+                if (okxTk && Array.isArray(okxTk.data) && okxTk.data[0]) {
+                    const oRow = okxTk.data[0];
+                    okPrice = parseFloat(oRow.last) || 0;
+                    const o24 = parseFloat(oRow.open24h) || okPrice;
+                    okChg = o24 > 0 ? (((okPrice - o24) / o24) * 100) : 0;
+                    okLive = okPrice > 0;
+                }
+                if (okxOi && Array.isArray(okxOi.data) && okxOi.data[0]) {
+                    const oiRow = okxOi.data[0];
+                    okOi = parseFloat(oiRow.oiCcy) || 0;
+                    if (!okOi && oiRow.oi) {
+                        const rawContracts = parseFloat(oiRow.oi) || 0;
+                        // OKX BTC-USDT-SWAP 1 contract = 0.01 BTC when oiCcy is omitted
+                        okOi = rawContracts * 0.01;
+                    }
+                }
+                if (okxFund && Array.isArray(okxFund.data) && okxFund.data[0]) {
+                    okFund = (parseFloat(okxFund.data[0].fundingRate) || 0) * 100;
+                }
+                if (okLive) {
+                    const prevOk = lastValidVenueCache.okx || {};
+                    lastValidVenueCache.okx = {
+                        price: okPrice,
+                        chg: okChg,
+                        fund: okFund !== 0 ? okFund : (prevOk.fund || 0),
+                        oi: okOi > 0 ? okOi : (prevOk.oi || 0)
+                    };
+                    okOi = lastValidVenueCache.okx.oi;
+                    okFund = lastValidVenueCache.okx.fund;
+                } else if (lastValidVenueCache.okx) {
+                    const prevOk = lastValidVenueCache.okx;
+                    okPrice = prevOk.price;
+                    okChg = prevOk.chg;
+                    okOi = okOi > 0 ? okOi : prevOk.oi;
+                    okFund = okFund !== 0 ? okFund : prevOk.fund;
+                    okLive = okPrice > 0;
+                }
+
+                // 4. Bitget
+                let bgPrice = 0, bgChg = 0, bgFund = 0, bgOi = 0, bgLive = false;
+                if (bitgetTk && Array.isArray(bitgetTk.data) && bitgetTk.data[0]) {
+                    const bRow = bitgetTk.data[0];
+                    bgPrice = parseFloat(bRow.lastPr) || 0;
+                    bgChg = (parseFloat(bRow.change24h) || 0) * 100;
+                    bgFund = (parseFloat(bRow.fundingRate) || 0) * 100;
+                    bgOi = parseFloat(bRow.holdingAmount) || 0;
+                    bgLive = bgPrice > 0;
+                }
+                if (bgLive) {
+                    const prevBg = lastValidVenueCache.bitget || {};
+                    lastValidVenueCache.bitget = {
+                        price: bgPrice,
+                        chg: bgChg,
+                        fund: bgFund !== 0 ? bgFund : (prevBg.fund || 0),
+                        oi: bgOi > 0 ? bgOi : (prevBg.oi || 0)
+                    };
+                    bgOi = lastValidVenueCache.bitget.oi;
+                    bgFund = lastValidVenueCache.bitget.fund;
+                } else if (lastValidVenueCache.bitget) {
+                    ({ price: bgPrice, chg: bgChg, fund: bgFund, oi: bgOi } = lastValidVenueCache.bitget);
+                    bgLive = true;
+                }
+
+                // 5. KuCoin (Real Futures XBTUSDTM first, with real KuCoin BTC-USDT stats fallback)
+                const { kcFut, kcSpotStats } = kcBundle || {};
+                let kcPrice = 0, kcChg = 0, kcFund = 0, kcOi = 0, kcLive = false, kcIsSpotRef = false;
+                if (kcFut && kcFut.data && kcFut.data.lastTradePrice) {
+                    const kRow = kcFut.data;
+                    kcPrice = parseFloat(kRow.lastTradePrice) || 0;
+                    kcChg = (parseFloat(kRow.priceChgPct) || 0) * 100;
+                    kcFund = (parseFloat(kRow.fundingFeeRate) || 0) * 100;
+                    kcOi = (parseFloat(kRow.openInterest) || 0) * (parseFloat(kRow.multiplier) || 0.001);
+                    kcLive = kcPrice > 0;
+                } else if (kcSpotStats && kcSpotStats.data && kcSpotStats.data.last) {
+                    const sRow = kcSpotStats.data;
+                    kcPrice = parseFloat(sRow.last) || 0;
+                    kcChg = (parseFloat(sRow.changeRate) || 0) * 100;
+                    kcLive = kcPrice > 0;
+                    kcIsSpotRef = true;
+                }
+                if (kcLive) {
+                    const prevKc = lastValidVenueCache.kucoin || {};
+                    lastValidVenueCache.kucoin = {
+                        price: kcPrice,
+                        chg: kcChg,
+                        fund: kcFund !== 0 ? kcFund : (prevKc.fund || 0),
+                        oi: kcOi > 0 ? kcOi : (prevKc.oi || 0),
+                        isSpotRef: kcIsSpotRef
+                    };
+                    kcOi = lastValidVenueCache.kucoin.oi;
+                    kcFund = lastValidVenueCache.kucoin.fund;
+                    kcIsSpotRef = !!lastValidVenueCache.kucoin.isSpotRef;
+                } else if (lastValidVenueCache.kucoin) {
+                    ({ price: kcPrice, chg: kcChg, fund: kcFund, oi: kcOi, isSpotRef: kcIsSpotRef } = lastValidVenueCache.kucoin);
+                    kcLive = true;
+                }
+
+                // 6. Coinbase US Institutional Spot
+                let cbPrice = 0, cbLive = false;
+                if (cbSpot && cbSpot.data && cbSpot.data.amount) {
+                    cbPrice = parseFloat(cbSpot.data.amount) || 0;
+                    cbLive = cbPrice > 0;
+                }
+                if (cbLive) lastValidVenueCache.coinbase = { price: cbPrice };
+                else if (lastValidVenueCache.coinbase) {
+                    cbPrice = lastValidVenueCache.coinbase.price;
+                    cbLive = true;
+                }
+
+                const liveVenues = [
+                    { name: 'Binance', live: btcPrice > 0, chg: 0, fund: 0, price: btcPrice, weight: 2.0 },
+                    { name: 'Bybit', live: byLive, chg: byChg, fund: byFund, price: byPrice, weight: 1.5 },
+                    { name: 'OKX', live: okLive, chg: okChg, fund: okFund, price: okPrice, weight: 1.4 },
+                    { name: 'Bitget', live: bgLive, chg: bgChg, fund: bgFund, price: bgPrice, weight: 1.1 },
+                    { name: 'KuCoin', live: kcLive, chg: kcChg, fund: kcFund, price: kcPrice, weight: 1.0 },
+                    { name: 'Coinbase', live: cbLive, chg: 0, fund: 0, price: cbPrice, weight: 1.3 }
+                ];
+
+                const activeCount = liveVenues.filter(v => v.live).length;
+                const derivVenues = liveVenues.filter(v => v.live && v.name !== 'Binance' && v.name !== 'Coinbase');
+                const avgFund = derivVenues.length > 0
+                    ? derivVenues.reduce((acc, v) => acc + v.fund, 0) / derivVenues.length
+                    : 0;
+                const avgChg = derivVenues.length > 0
+                    ? derivVenues.reduce((acc, v) => acc + v.chg, 0) / derivVenues.length
+                    : 0;
+
+                const cbSpread = (cbLive && btcPrice > 0) ? (cbPrice - btcPrice) : 0;
+                const cbPremScore = cbLive ? Math.max(-10, Math.min(10, Math.round(cbSpread / 6))) : 0;
+
+                let gUp = 50 + Math.round(avgChg * 2.0) + (avgFund < -0.004 ? 8 : (avgFund > 0.022 ? -8 : 0)) + cbPremScore;
+                gUp = Math.max(16, Math.min(84, gUp));
+                const gDn = 100 - gUp;
+
+                const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+                const setW = (id, p) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(8, Math.min(92, p))}%`; };
+                const setBadgeLive = (id, isOk) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.innerText = isOk ? 'LIVE' : 'RETRY';
+                    el.className = isOk
+                        ? 'text-[9px] font-mono bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded'
+                        : 'text-[9px] font-mono bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded';
+                };
+
+                setT('gex-up-txt', `🟢 Global 6-Venue Bullish: ${gUp}%`);
+                setT('gex-dn-txt', `🔴 Global 6-Venue Bearish: ${gDn}%`);
+                setT('gex-avg-fund-txt', `Avg Fund: ${avgFund >= 0 ? '+' : ''}${avgFund.toFixed(4)}% | CB Spread: ${cbLive ? (cbSpread >= 0 ? '+$' : '-$') + Math.abs(Math.round(cbSpread)) : '--'}`);
+                setW('gex-up-bar', gUp);
+                setW('gex-dn-bar', gDn);
+
+                setT('gex-consensus-tag', `Active Global Feeds: ${activeCount}/6 Venues Connected`);
+
+                if (cbLive && cbSpread > 25) {
+                    setT('gex-divergence-pill', `🇺🇸 Coinbase Spot Buying (+$${Math.round(cbSpread)})`);
+                } else if (cbLive && cbSpread < -25) {
+                    setT('gex-divergence-pill', `🇺🇸 Coinbase Spot Selling (-$${Math.abs(Math.round(cbSpread))})`);
+                } else if (avgFund > 0.024) {
+                    setT('gex-divergence-pill', '⚠️ Global Long Crowding Risk');
+                } else if (avgFund < -0.005) {
+                    setT('gex-divergence-pill', '⚡ Global Short Squeeze Fuel');
+                } else {
+                    setT('gex-divergence-pill', '✅ Global Venues Aligned');
+                }
+
+                if (gUp >= 56) {
+                    setT('gex-sync-badge', `🟢 Global Bullish (${gUp}%)`);
+                    setT('gex-main-verdict', `🟢 உலகளாவிய 6 எக்ஸேஞ்ச் தரவுகளும் மேல்நோக்கிய பலத்தை ஆதரிக்கின்றன (${gUp}%)`);
+                    setT('gex-reason-desc', `Bybit, OKX, Bitget, KuCoin & Coinbase US Spot ஆகியவற்றின் ஒருங்கிணைந்த தரவுகள் மேல்நோக்கிய நகர்வுக்கு சாதகமாக உள்ளன.`);
+                } else if (gDn >= 56) {
+                    setT('gex-sync-badge', `🔴 Global Bearish (${gDn}%)`);
+                    setT('gex-main-verdict', `🔴 உலகளாவிய 6 எக்ஸேஞ்ச் தரவுகளும் கீழ்நோக்கிய அழுத்தத்தைக் காட்டுகின்றன (${gDn}%)`);
+                    setT('gex-reason-desc', `உலகளாவிய எக்ஸேஞ்ச்களில் விற்பனை அல்லது Long நெரிசல் அழுத்தம் உள்ளதால், மேல் சுவர் தடுப்பு அல்லது கீழ்நோக்கிய இறக்கம் வர வாய்ப்புள்ளது.`);
+                } else {
+                    setT('gex-sync-badge', `⚖️ Global Balanced (${gUp}% / ${gDn}%)`);
+                    setT('gex-main-verdict', `⚖️ உலகளாவிய 6 எக்ஸேஞ்ச்களும் சமநிலையில் உள்ளன (${gUp}% மேல் vs ${gDn}% கீழ்)`);
+                    setT('gex-reason-desc', `உலகளாவிய துணை எக்ஸேஞ்ச்களில் பெரிய முரண்பாடு இல்லை; உங்கள் முதன்மை Binance Order Book & +OI/-OI லாக் தரவுகளே முக்கிய வழிகாட்டி.`);
+                }
+
+                setBadgeLive('gex-st-binance', btcPrice > 0);
+                setT('gex-ex-binance', btcPrice > 0 ? `$${btcPrice.toLocaleString(undefined, { maximumFractionDigits: 1 })}` : 'Syncing...');
+                setT('gex-ex-binance-sub', `OI: ${btcOi > 0 ? Math.round(btcOi).toLocaleString() + ' BTC' : 'Live'} • Primary Anchor`);
+
+                setBadgeLive('gex-st-bybit', byLive);
+                setT('gex-ex-bybit', byLive ? `$${byPrice.toLocaleString(undefined, { maximumFractionDigits: 1 })} (${byChg >= 0 ? '+' : ''}${byChg.toFixed(2)}%)` : 'Reconnecting...');
+                setT('gex-ex-bybit-sub', `OI: ${byOi > 0 ? Math.round(byOi).toLocaleString() + ' BTC' : '--'} • Fund: ${byFund >= 0 ? '+' : ''}${byFund.toFixed(4)}%`);
+
+                setBadgeLive('gex-st-okx', okLive);
+                setT('gex-ex-okx', okLive ? `$${okPrice.toLocaleString(undefined, { maximumFractionDigits: 1 })} (${okChg >= 0 ? '+' : ''}${okChg.toFixed(2)}%)` : 'Reconnecting...');
+                setT('gex-ex-okx-sub', `OI: ${okOi > 0 ? Math.round(okOi).toLocaleString() + ' BTC' : '--'} • Fund: ${okFund >= 0 ? '+' : ''}${okFund.toFixed(4)}%`);
+
+                setBadgeLive('gex-st-bitget', bgLive);
+                setT('gex-ex-bitget', bgLive ? `$${bgPrice.toLocaleString(undefined, { maximumFractionDigits: 1 })} (${bgChg >= 0 ? '+' : ''}${bgChg.toFixed(2)}%)` : 'Reconnecting...');
+                setT('gex-ex-bitget-sub', `OI: ${bgOi > 0 ? Math.round(bgOi).toLocaleString() + ' BTC' : '--'} • Fund: ${bgFund >= 0 ? '+' : ''}${bgFund.toFixed(4)}%`);
+
+                setBadgeLive('gex-st-kucoin', kcLive);
+                setT('gex-ex-kucoin', kcLive ? `$${kcPrice.toLocaleString(undefined, { maximumFractionDigits: 1 })} (${kcChg >= 0 ? '+' : ''}${kcChg.toFixed(2)}%)` : 'Reconnecting...');
+                setT('gex-ex-kucoin-sub', kcIsSpotRef
+                    ? `KuCoin BTC-USDT Real Spot • 24H ${kcChg >= 0 ? '+' : ''}${kcChg.toFixed(2)}%`
+                    : `OI: ${kcOi > 0 ? Math.round(kcOi).toLocaleString() + ' BTC' : '--'} • Fund: ${kcFund >= 0 ? '+' : ''}${kcFund.toFixed(4)}%`);
+
+                setBadgeLive('gex-st-coinbase', cbLive);
+                setT('gex-ex-coinbase', cbLive ? `$${cbPrice.toLocaleString(undefined, { maximumFractionDigits: 1 })}` : 'Reconnecting...');
+                setT('gex-ex-coinbase-sub', cbLive ? `US Spot Spread: ${cbSpread >= 0 ? '+$' : '-$'}${Math.abs(Math.round(cbSpread))} vs Futures` : 'US Institutional Spot Premium');
+            } catch (e) {
+                console.warn('6-Exchange sync skipped:', e);
+            }
+        }
+
         window.onload = function() {
             updateIstClockAndCandleCountdown();
             getOwnerCredentials();
@@ -13723,6 +14480,8 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
             const appShell = document.getElementById('authenticated-app-shell');
             if (appShell && !appShell.classList.contains('hidden')) {
                 fetchAllData();
+                refreshGlobalAltcoinPulseForBtc(false);
+                refreshGlobalMultiExchangeSync(false);
             }
         }, 1000);
     </script>
