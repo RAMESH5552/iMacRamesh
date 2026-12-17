@@ -1678,8 +1678,8 @@
                 </div>
             </div>
 
-            <!-- MASTER ENTRY / EXIT GURU ENGINE V2 (ROLLING TARGETS + MAX PEAK/PULLBACK + TIGHTEN TRAIL) -->
-            <div id="master-entry-exit-guru-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/25 to-gray-950 glow-green">
+            <!-- MASTER ENTRY / EXIT GURU ENGINE V3 (OPTIONS/MM + 24H/7D STRUCTURE + TARGET PROXIMITY ALERT) -->
+            <div id="master-entry-exit-guru-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-yellow-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-yellow-950/25 to-gray-950 glow-yellow">
                 <!-- Header & Controls -->
                 <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
                     <div class="flex items-center gap-2.5">
@@ -1687,8 +1687,8 @@
                             <i class="fa-solid fa-crown"></i>
                         </div>
                         <div>
-                            <h3 class="text-xs sm:text-sm font-black text-emerald-300 uppercase tracking-wider">MASTER ENTRY / EXIT GURU ENGINE V2 (தொடர் இலக்கு • PEAK/PULLBACK • எக்ஸிட் குரு)</h3>
-                            <p class="text-[10px] font-mono font-bold text-gray-300">Rolling Targets (Tgt 1→2→3...) • Peak & Max Pullback • Trailing SL • All-Engine Confluence</p>
+                            <h3 class="text-xs sm:text-sm font-black text-emerald-300 uppercase tracking-wider">MASTER ENTRY / EXIT GURU ENGINE V4 (Green LONG • Red SHORT • Yellow WAIT)</h3>
+                            <p class="text-[10px] font-mono font-bold text-gray-300">Rolling Targets • Peak/Pullback • Options/MM ±10k • 24h/7D Alignment • Target Proximity Alert</p>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -1703,7 +1703,7 @@
                 <div class="bg-gray-900/95 border-2 border-emerald-400/50 rounded-2xl p-4 space-y-2.5">
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <span id="guru-mode-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">
-                            Guru Filter: Strict Confluence Gate (≥4/6 Engines + ≥63% Conviction + Rolling Target Expansion)
+                            V3 Filter: 8-Engine Confluence (≥5/8 or ≥4/6 + ≥63% Conviction) • Rolling Target
                         </span>
                         <span id="guru-live-pnl-pill" class="text-xs font-mono font-black bg-gray-950 text-amber-300 px-3 py-1 rounded-xl border border-amber-400/40">
                             Move from Entry: -- Pts
@@ -1716,6 +1716,12 @@
                     <p id="guru-main-guidance" class="text-xs sm:text-sm font-bold text-gray-200 leading-relaxed">
                         அனைத்து இன்ஜின்களும் ஒரே திசையில் தெளிவான பாதையுடன் இணையும் வரை அவசர என்ட்ரி சிக்னல் காட்டப்படாது. சிறு புல்பேக்குகளில் (Noise) குழப்பமடையாமல் நிலையாகச் செயல்படுகிறது.
                     </p>
+
+                    <!-- Target Proximity & Structural Alert Strip -->
+                    <div id="guru-proximity-alert" class="bg-indigo-950/60 border border-cyan-500/40 rounded-xl px-3 py-2 text-[11px] font-mono font-black text-cyan-200 flex flex-wrap items-center justify-between gap-2">
+                        <span id="guru-prox-text">🎯 Target Proximity: Scanning distance to next wall...</span>
+                        <span id="guru-struct-tag" class="text-amber-300">24h/7D: --</span>
+                    </div>
 
                     <!-- Peak & Max Pullback Strip -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs font-mono font-black">
@@ -1733,7 +1739,7 @@
                     <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5 pt-1">
                         <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
                             <span id="guru-up-txt" class="text-emerald-400">🟢 LONG ஒருங்கிணைப்பு பலம்: 50%</span>
-                            <span id="guru-vote-txt" class="text-amber-300">Confluence: UP --/6 | DN --/6</span>
+                            <span id="guru-vote-txt" class="text-amber-300">Confluence: UP --/8 | DN --/8</span>
                             <span id="guru-dn-txt" class="text-rose-400">🔴 SHORT ஒருங்கிணைப்பு பலம்: 50%</span>
                         </div>
                         <div class="w-full bg-gray-800 h-3.5 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
@@ -1767,14 +1773,16 @@
                     </div>
                 </div>
 
-                <!-- 6-Engine Vote Matrix Strip -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 text-[10px] font-mono font-black">
+                <!-- 8-Engine Vote Matrix Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 text-[10px] font-mono font-black">
                     <div id="guru-v1" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 1. Compass</div>
                     <div id="guru-v2" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 2. Regime</div>
                     <div id="guru-v3" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 3. +OI/-OI</div>
                     <div id="guru-v4" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 4. Taker $</div>
                     <div id="guru-v5" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 5. Book Walls</div>
                     <div id="guru-v6" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 6. 12C / 6Ex</div>
+                    <div id="guru-v7" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 7. Opt / MM</div>
+                    <div id="guru-v8" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 8. 24h/7D</div>
                 </div>
 
                 <p class="text-[10px] font-bold text-gray-400 border-t border-gray-800/80 pt-2">
@@ -14927,6 +14935,20 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
                 const gexUp = parsePctFromText('gex-up-txt', 50);
                 const crossUp = Math.round((altUp * 0.5) + (gexUp * 0.5));
 
+                // Options Data & MM Intel (+-10,000 pts)
+                const optBelowShare = parsePctFromText('opt10k-below-share', 50);
+                const optAboveShare = parsePctFromText('opt10k-above-share', 50);
+                const mmBelowShare = parsePctFromText('mm10k-below-share', 50);
+                const mmAboveShare = parsePctFromText('mm10k-above-share', 50);
+                const optMmUp = Math.max(20, Math.min(80, Math.round(
+                    ((optBelowShare * 0.5) + (mmBelowShare * 0.5))
+                )));
+
+                // 24h & 7D Structural Trend
+                const structUp = parsePctFromText('m247-bull-txt', 50);
+                const structLabel = structUp >= 56 ? 'Bullish Structure' : (structUp <= 44 ? 'Bearish Structure' : 'Neutral Structure');
+                setT('guru-struct-tag', `24h/7D: ${structUp}% (${structLabel})`);
+
                 const tf5 = (tfSummary && tfSummary['5m']) || { oiDiff: 0, priceDelta: 0, reaction: '' };
                 const tf15 = (tfSummary && tfSummary['15m']) || (tfSummary && tfSummary['10m']) || tf5;
                 const tf1h = (tfSummary && tfSummary['1h']) || { oiDiff: 0, priceDelta: 0, reaction: '' };
@@ -14978,13 +15000,16 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
                 const bookTot = upBookUsd + dnBookUsd;
                 const bookUp = bookTot > 0 ? Math.round((dnBookUsd / bookTot) * 100) : 50;
 
+                // 8-Engine Weighted Score
                 const upScore = Math.max(15, Math.min(85, Math.round(
-                    (compassUp * 0.25) +
-                    (regimeUp * 0.20) +
-                    (oiUp * 0.20) +
-                    (flowUp * 0.15) +
-                    (bookUp * 0.10) +
-                    (crossUp * 0.10)
+                    (compassUp * 0.22) +
+                    (regimeUp * 0.16) +
+                    (oiUp * 0.16) +
+                    (flowUp * 0.12) +
+                    (bookUp * 0.08) +
+                    (crossUp * 0.08) +
+                    (optMmUp * 0.08) +
+                    (structUp * 0.10)
                 )));
                 const dnScore = 100 - upScore;
 
@@ -14994,7 +15019,9 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
                     { id: 'guru-v3', lbl: '+OI/-OI', side: oiUp >= 56 ? 'UP' : (oiUp <= 44 ? 'DN' : 'WAIT') },
                     { id: 'guru-v4', lbl: 'Taker $', side: flowUp >= 55 ? 'UP' : (flowUp <= 45 ? 'DN' : 'WAIT') },
                     { id: 'guru-v5', lbl: 'Book', side: bookUp >= 54 ? 'UP' : (bookUp <= 46 ? 'DN' : 'WAIT') },
-                    { id: 'guru-v6', lbl: '12C/6Ex', side: crossUp >= 54 ? 'UP' : (crossUp <= 46 ? 'DN' : 'WAIT') }
+                    { id: 'guru-v6', lbl: '12C/6Ex', side: crossUp >= 54 ? 'UP' : (crossUp <= 46 ? 'DN' : 'WAIT') },
+                    { id: 'guru-v7', lbl: 'Opt/MM', side: optMmUp >= 54 ? 'UP' : (optMmUp <= 46 ? 'DN' : 'WAIT') },
+                    { id: 'guru-v8', lbl: '24h/7D', side: structUp >= 55 ? 'UP' : (structUp <= 45 ? 'DN' : 'WAIT') }
                 ];
                 let upVotes = 0, dnVotes = 0;
                 votes.forEach(v => {
@@ -15005,7 +15032,7 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
 
                 setT('guru-up-txt', `🟢 LONG ஒருங்கிணைப்பு பலம்: ${upScore}%`);
                 setT('guru-dn-txt', `🔴 SHORT ஒருங்கிணைப்பு பலம்: ${dnScore}%`);
-                setT('guru-vote-txt', `Confluence: UP ${upVotes}/6 | DN ${dnVotes}/6`);
+                setT('guru-vote-txt', `Confluence: UP ${upVotes}/8 | DN ${dnVotes}/8`);
                 setW('guru-up-bar', upScore);
                 setW('guru-dn-bar', dnScore);
 
@@ -15016,6 +15043,7 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
                 if (masterGuruState.mode === 'WAIT' || masterGuruState.mode === 'EXIT') {
                     setT('guru-max-peak-val', '-- Pts');
                     setT('guru-max-pullback-val', '-- Pts');
+                    setT('guru-prox-text', `🎯 மேல் சுவர்: $${nearUpWall.price.toLocaleString()} (+${Math.max(0, Math.round(nearUpWall.price - currentPrice))} Pts) | கீழ் சுவர்: $${nearDnWall.price.toLocaleString()} (-${Math.max(0, Math.round(currentPrice - nearDnWall.price))} Pts)`);
 
                     if (masterGuruState.mode === 'EXIT' && (nowMs - masterGuruState.exitAtMs) < 45000) {
                         setT('guru-main-headline', `🛑 EXIT முடிந்தது — அடுத்த தெளிவான பாதைக்குக் காத்திருப்பு`);
@@ -15026,11 +15054,14 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
                         setT('guru-status-val', `EXITED / COOL`);
                         setT('guru-live-pnl-pill', `Move from Entry: Closed`);
                         if (badge) { badge.innerText = '🛑 EXIT — Cooling Down'; badge.className = 'text-[10px] sm:text-xs font-mono font-black bg-rose-500/20 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/50'; }
+                        if (card) card.className = 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-500 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-rose-950/25 to-gray-950 glow-red';
+                        const hlCool = document.getElementById('guru-main-headline');
+                        if (hlCool) hlCool.className = 'text-lg sm:text-2xl font-black text-rose-400 tracking-wide';
                         return;
                     }
 
-                    const clearLong = (upVotes >= 4 && upScore >= 63);
-                    const clearShort = (dnVotes >= 4 && dnScore >= 63);
+                    const clearLong = (upVotes >= 5 && upScore >= 62);
+                    const clearShort = (dnVotes >= 5 && dnScore >= 62);
                     const want = clearLong ? 'LONG' : (clearShort ? 'SHORT' : null);
 
                     if (want) {
@@ -15059,20 +15090,24 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
 
                     if (masterGuruState.mode !== 'LONG' && masterGuruState.mode !== 'SHORT') {
                         setT('guru-main-headline', `⏳ காத்திருப்பு (WAIT): தெளிவான பாதை இன்னும் அமையவில்லை`);
-                        setT('guru-main-guidance', `தற்போது UP ${upVotes}/6 (${upScore}%) vs DN ${dnVotes}/6 (${dnScore}%). குறைந்தது 4/6 இன்ஜின்கள் + 63% உறுதிப்பாடு ஒரே திசையில் இணையும் வரை என்ட்ரி எடுக்க வேண்டாம்.`);
+                        setT('guru-main-guidance', `தற்போது UP ${upVotes}/8 (${upScore}%) vs DN ${dnVotes}/8 (${dnScore}%). குறைந்தது 5/8 இன்ஜின்கள் + 62% உறுதிப்பாடு ஒரே திசையில் இணையும் வரை என்ட்ரி எடுக்க வேண்டாம்.`);
                         setT('guru-entry-price', `WAIT ($${Math.round(currentPrice).toLocaleString()})`);
-                        setT('guru-entry-sub', masterGuruState.pendingSignal ? `Confirming ${masterGuruState.pendingSignal}...` : '4/6 + ≥63% இணைப்பைக் காத்திருக்கிறது');
+                        setT('guru-entry-sub', masterGuruState.pendingSignal ? `Confirming ${masterGuruState.pendingSignal}...` : '5/8 + ≥62% இணைப்பைக் காத்திருக்கிறது');
                         setT('guru-target-price', `↑$${nearUpWall.price.toLocaleString()} | ↓$${nearDnWall.price.toLocaleString()}`);
                         setT('guru-exit-price', `$--`);
                         setT('guru-status-val', `WAIT / SCAN`);
                         setT('guru-live-pnl-pill', `Move from Entry: -- Pts`);
-                        if (badge) { badge.innerText = '⏳ WAIT — Scanning Clear Path...'; badge.className = 'text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50'; }
-                        if (card) card.className = 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400/80 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-amber-950/15 to-gray-950';
+                        if (badge) { badge.innerText = '⏳ WAIT — Scanning Clear Path...'; badge.className = 'text-[10px] sm:text-xs font-mono font-black bg-yellow-500/25 text-yellow-300 px-3 py-1 rounded-lg border border-yellow-400/70'; }
+                        if (card) card.className = 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-yellow-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-yellow-950/25 to-gray-950 glow-yellow';
+                        const hlWait = document.getElementById('guru-main-headline');
+                        if (hlWait) hlWait.className = 'text-lg sm:text-2xl font-black text-yellow-300 tracking-wide';
+                        const epWait = document.getElementById('guru-entry-price');
+                        if (epWait) epWait.className = 'text-sm sm:text-base font-mono font-black text-yellow-300';
                         return;
                     }
                 }
 
-                // ACTIVE HOLD / ROLLING TARGET / EXIT MONITORING
+                // ACTIVE HOLD / ROLLING TARGET / PROXIMITY ALERT / EXIT MONITORING
                 const isLong = masterGuruState.mode === 'LONG';
                 const movePts = isLong
                     ? Math.round(currentPrice - masterGuruState.entryPrice)
@@ -15084,8 +15119,21 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
                 setT('guru-max-peak-val', `+${Math.max(0, masterGuruState.peakFavPts).toLocaleString()} Pts`);
                 setT('guru-max-pullback-val', `-${masterGuruState.maxAdversePts.toLocaleString()} Pts`);
 
-                // Rolling Target Expansion: whenever target is reached and direction has NOT reversed, expand target (+600, +1000, +1500, +2000...) & trail SL up
-                const sameSideStrong = isLong ? (upScore >= 52 && dnVotes < 4) : (dnScore >= 52 && upVotes < 4);
+                // Target Proximity Alert
+                const distToTarget = isLong
+                    ? Math.max(0, Math.round(masterGuruState.targetPrice - currentPrice))
+                    : Math.max(0, Math.round(currentPrice - masterGuruState.targetPrice));
+                const isCounterTrend = isLong ? (structUp <= 44) : (structUp >= 56);
+                if (distToTarget <= 150) {
+                    setT('guru-prox-text', `⚠️ இலக்கிற்கு மிக அருகில் (${distToTarget} Pts)! சுவர் உடைப்பு vs திருப்பத்தை கவனிக்கவும்`);
+                } else if (isCounterTrend) {
+                    setT('guru-prox-text', `⚠️ 24h/7D பெரிய கட்டமைப்பிற்கு எதிரான நகர்வு (Counter-Trend) — Trailing SL-ஐ கவனமாகப் பின்பற்றவும் | மீதம்: ${distToTarget} Pts`);
+                } else {
+                    setT('guru-prox-text', `🎯 Target #${masterGuruState.targetStage} ($${masterGuruState.targetPrice.toLocaleString()}) அடைய மீதம்: ${distToTarget} Pts`);
+                }
+
+                // Rolling Target Expansion
+                const sameSideStrong = isLong ? (upScore >= 52 && dnVotes < 5) : (dnScore >= 52 && upVotes < 5);
                 const reachedTarget = isLong ? (currentPrice >= masterGuruState.targetPrice) : (currentPrice <= masterGuruState.targetPrice);
 
                 if (reachedTarget && sameSideStrong) {
@@ -15103,27 +15151,26 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
                     }
                 }
 
-                // Trailing protection once 300+ favorable points achieved (and tighten if counter pressure rises)
-                const counterRising = isLong ? (dnVotes >= 2 || crossUp <= 46) : (upVotes >= 2 || crossUp >= 54);
+                const counterRising = isLong ? (dnVotes >= 3 || crossUp <= 46 || isCounterTrend) : (upVotes >= 3 || crossUp >= 54 || isCounterTrend);
                 if (isLong && masterGuruState.peakFavPts >= 300) {
-                    const cushion = counterRising ? 160 : 220;
+                    const cushion = counterRising ? 150 : 220;
                     const trail = Math.round(masterGuruState.entryPrice + Math.max(100, masterGuruState.peakFavPts - cushion));
                     if (trail > masterGuruState.exitSlPrice) masterGuruState.exitSlPrice = trail;
                 } else if (!isLong && masterGuruState.peakFavPts >= 300) {
-                    const cushion = counterRising ? 160 : 220;
+                    const cushion = counterRising ? 150 : 220;
                     const trail = Math.round(masterGuruState.entryPrice - Math.max(100, masterGuruState.peakFavPts - cushion));
                     if (trail < masterGuruState.exitSlPrice) masterGuruState.exitSlPrice = trail;
                 }
 
                 const slHit = isLong ? (currentPrice <= masterGuruState.exitSlPrice) : (currentPrice >= masterGuruState.exitSlPrice);
-                const strongReversal = isLong ? (dnVotes >= 4 && dnScore >= 62) : (upVotes >= 4 && upScore >= 62);
+                const strongReversal = isLong ? (dnVotes >= 5 && dnScore >= 60) : (upVotes >= 5 && upScore >= 60);
                 const finalTargetHitWithWeak = reachedTarget && !sameSideStrong;
 
                 if (slHit || strongReversal || finalTargetHitWithWeak) {
                     const reason = finalTargetHitWithWeak
                         ? `🎯 தொடர் இலக்கு $${masterGuruState.targetPrice.toLocaleString()} எட்டப்பட்டது & திசை வேகம் குறைந்ததால் EXIT (${movePts >= 0 ? '+' : ''}${movePts} Pts).`
                         : (strongReversal
-                            ? `⚠️ எதிர் திசையில் ${isLong ? dnVotes : upVotes}/6 இன்ஜின்கள் திரும்பியுள்ளன (${isLong ? dnScore : upScore}%). ட்ரெண்ட் மாற்றம் காரணமாக EXIT.`
+                            ? `⚠️ எதிர் திசையில் ${isLong ? dnVotes : upVotes}/8 இன்ஜின்கள் திரும்பியுள்ளன (${isLong ? dnScore : upScore}%). ட்ரெண்ட் மாற்றம் காரணமாக EXIT.`
                             : `🛑 பாதுகாப்பு எல்லை (SL) $${masterGuruState.exitSlPrice.toLocaleString()} எட்டப்பட்டது. லாபம்/நஷ்டத்தைக் கட்டுப்படுத்த EXIT.`);
                     masterGuruState.mode = 'EXIT';
                     masterGuruState.exitAtMs = nowMs;
@@ -15153,13 +15200,25 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
                         ? 'text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60'
                         : 'text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60';
                 }
+                const hlActive = document.getElementById('guru-main-headline');
+                if (hlActive) {
+                    hlActive.className = isLong
+                        ? 'text-lg sm:text-2xl font-black text-emerald-400 tracking-wide'
+                        : 'text-lg sm:text-2xl font-black text-rose-400 tracking-wide';
+                }
+                const epActive = document.getElementById('guru-entry-price');
+                if (epActive) {
+                    epActive.className = isLong
+                        ? 'text-sm sm:text-base font-mono font-black text-emerald-300'
+                        : 'text-sm sm:text-base font-mono font-black text-rose-300';
+                }
                 if (card) {
                     card.className = isLong
-                        ? 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/25 to-gray-950 glow-green'
-                        : 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-500 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-rose-950/25 to-gray-950 glow-red';
+                        ? 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/30 to-gray-950 glow-green'
+                        : 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-500 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-rose-950/30 to-gray-950 glow-red';
                 }
             } catch (e) {
-                console.warn('Master Guru Engine skipped:', e);
+                console.warn('Master Guru Engine V3 skipped:', e);
             }
         }
 
