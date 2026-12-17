@@ -1678,6 +1678,110 @@
                 </div>
             </div>
 
+            <!-- MASTER ENTRY / EXIT GURU ENGINE V2 (ROLLING TARGETS + MAX PEAK/PULLBACK + TIGHTEN TRAIL) -->
+            <div id="master-entry-exit-guru-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/25 to-gray-950 glow-green">
+                <!-- Header & Controls -->
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-emerald-400 via-amber-400 to-cyan-400 p-2.5 rounded-xl text-black font-black text-sm shadow-lg">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-emerald-300 uppercase tracking-wider">MASTER ENTRY / EXIT GURU ENGINE V2 (தொடர் இலக்கு • PEAK/PULLBACK • எக்ஸிட் குரு)</h3>
+                            <p class="text-[10px] font-mono font-bold text-gray-300">Rolling Targets (Tgt 1→2→3...) • Peak & Max Pullback • Trailing SL • All-Engine Confluence</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="guru-state-badge" class="text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50">⏳ WAIT — Scanning Clear Path...</span>
+                        <button type="button" onclick="resetMasterGuruState()" title="Reset Guru State" class="bg-emerald-500 hover:bg-emerald-400 text-black px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-black transition shadow-md flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i> <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Primary Signal Banner -->
+                <div class="bg-gray-900/95 border-2 border-emerald-400/50 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="guru-mode-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">
+                            Guru Filter: Strict Confluence Gate (≥4/6 Engines + ≥63% Conviction + Rolling Target Expansion)
+                        </span>
+                        <span id="guru-live-pnl-pill" class="text-xs font-mono font-black bg-gray-950 text-amber-300 px-3 py-1 rounded-xl border border-amber-400/40">
+                            Move from Entry: -- Pts
+                        </span>
+                    </div>
+
+                    <h2 id="guru-main-headline" class="text-lg sm:text-2xl font-black text-amber-300 tracking-wide">
+                        ⏳ காத்திருப்பு (WAIT): தெளிவான பாதை மற்றும் ஒருங்கிணைந்த உறுதிப்பாடு இன்னும் அமையவில்லை
+                    </h2>
+                    <p id="guru-main-guidance" class="text-xs sm:text-sm font-bold text-gray-200 leading-relaxed">
+                        அனைத்து இன்ஜின்களும் ஒரே திசையில் தெளிவான பாதையுடன் இணையும் வரை அவசர என்ட்ரி சிக்னல் காட்டப்படாது. சிறு புல்பேக்குகளில் (Noise) குழப்பமடையாமல் நிலையாகச் செயல்படுகிறது.
+                    </p>
+
+                    <!-- Peak & Max Pullback Strip -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs font-mono font-black">
+                        <div class="bg-emerald-950/35 border border-emerald-500/40 rounded-xl px-3 py-2 flex items-center justify-between">
+                            <span class="text-emerald-300 text-[11px]">📈 அதிகபட்ச சாதக நகர்வு (Max Peak):</span>
+                            <span id="guru-max-peak-val" class="text-emerald-400 text-sm">-- Pts</span>
+                        </div>
+                        <div class="bg-rose-950/35 border border-rose-500/40 rounded-xl px-3 py-2 flex items-center justify-between">
+                            <span class="text-rose-300 text-[11px]">📉 அதிகபட்ச பின்வாங்கல் (Max Pullback):</span>
+                            <span id="guru-max-pullback-val" class="text-rose-400 text-sm">-- Pts</span>
+                        </div>
+                    </div>
+
+                    <!-- Dual-Side Overall Guru Conviction Bar -->
+                    <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5 pt-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
+                            <span id="guru-up-txt" class="text-emerald-400">🟢 LONG ஒருங்கிணைப்பு பலம்: 50%</span>
+                            <span id="guru-vote-txt" class="text-amber-300">Confluence: UP --/6 | DN --/6</span>
+                            <span id="guru-dn-txt" class="text-rose-400">🔴 SHORT ஒருங்கிணைப்பு பலம்: 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-3.5 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                            <div id="guru-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="guru-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Clear Execution Boxes: Entry | Rolling Target | Exit / SL | Status -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                    <div class="bg-emerald-950/30 border border-emerald-500/45 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-emerald-300 block">1. என்ட்ரி விலை (ENTRY PRICE)</span>
+                        <h4 id="guru-entry-price" class="text-sm sm:text-base font-mono font-black text-white">WAIT ($--)</h4>
+                        <p id="guru-entry-sub" class="text-[10px] font-bold text-gray-300 leading-snug">உறுதிப்பாடு கிடைக்கும்போது என்ட்ரி பூட்டப்படும்</p>
+                    </div>
+                    <div class="bg-cyan-950/30 border border-cyan-500/45 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-cyan-300 block">2. தொடர் இலக்கு (ROLLING TARGET)</span>
+                        <h4 id="guru-target-price" class="text-sm sm:text-base font-mono font-black text-cyan-300">$--</h4>
+                        <p id="guru-target-sub" class="text-[10px] font-bold text-gray-300 leading-snug">இலக்கு எட்டப்படும்போது அடுத்த நிலைக்கு விரிவாக்கும்</p>
+                    </div>
+                    <div class="bg-rose-950/30 border border-rose-500/45 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-rose-300 block">3. எக்ஸிட் / பாதுகாப்பு (EXIT / SL)</span>
+                        <h4 id="guru-exit-price" class="text-sm sm:text-base font-mono font-black text-rose-300">$--</h4>
+                        <p id="guru-exit-sub" class="text-[10px] font-bold text-gray-300 leading-snug">திசை மாறும்போது வெளியேறும் எல்லை</p>
+                    </div>
+                    <div class="bg-amber-950/30 border border-amber-500/45 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-amber-300 block">4. குருவின் நிலை (STATUS)</span>
+                        <h4 id="guru-status-val" class="text-sm sm:text-base font-mono font-black text-amber-300">WAIT / SCAN</h4>
+                        <p id="guru-status-sub" class="text-[10px] font-bold text-gray-300 leading-snug">Rolling Target & Noise Filter Active</p>
+                    </div>
+                </div>
+
+                <!-- 6-Engine Vote Matrix Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 text-[10px] font-mono font-black">
+                    <div id="guru-v1" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 1. Compass</div>
+                    <div id="guru-v2" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 2. Regime</div>
+                    <div id="guru-v3" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 3. +OI/-OI</div>
+                    <div id="guru-v4" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 4. Taker $</div>
+                    <div id="guru-v5" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 5. Book Walls</div>
+                    <div id="guru-v6" class="bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400">⏳ 6. 12C / 6Ex</div>
+                </div>
+
+                <p class="text-[10px] font-bold text-gray-400 border-t border-gray-800/80 pt-2">
+                    குறிப்பு: இது அனைத்து டெர்மினல் தரவுகளையும் ஒருங்கிணைக்கும் தொழில்நுட்ப வழிகாட்டி மட்டுமே; சோதனை மற்றும் ஆய்வுக்குப் பயன்படுத்தவும்.
+                </p>
+            </div>
+
             <div id="master-direction-compass-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-indigo-950/35 to-gray-950 glow-yellow">
                 <!-- Header & Controls -->
                 <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
@@ -1979,6 +2083,85 @@
                     <p id="mdc-pf-summary-line" class="text-[11px] font-bold text-emerald-200 pt-1 border-t border-gray-800/80 leading-snug">
                         அனைத்துப் பிரிவுகளின் ஆர்டர், பண மதிப்பு, லிக்விடிட்டி மற்றும் தடைத் தரவுகள் ஒருங்கிணைக்கப்பட்டு 500–1,000+ புள்ளி திசையை உறுதி செய்கின்றன.
                     </p>
+                </div>
+            </div>
+
+            <!-- REAL-DATA LIVE MARKET REGIME & TURN-DIRECTION ENGINE (STABILIZED: RANGE BUFFER + 60s LOCK + 15m/1h ANCHOR) -->
+            <div id="live-regime-turn-engine-card" class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-2xl space-y-3.5 bg-gradient-to-r from-gray-950 via-indigo-950/30 to-gray-950">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-gradient-to-tr from-amber-400 via-orange-500 to-cyan-400 p-2 rounded-xl text-black font-black text-xs shadow-lg">
+                            <i class="fa-solid fa-compass-drafting"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wider">LIVE MARKET REGIME & TURN-DIRECTION ENGINE (நடப்பு சூழல் & திருப்ப திசை இன்ஜின்)</h3>
+                            <p class="text-[10px] font-mono font-bold text-gray-300">Stabilized: Range Buffer (40–60%) • 60s Hysteresis Lock • 15m/1h Anchor • Real +OI/-OI & Taker Flow</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="lrte-regime-badge" class="text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50">Evaluating Live Regime...</span>
+                        <button type="button" onclick="resetLiveRegimeLock()" title="Reset Lock" class="bg-amber-500 hover:bg-amber-400 text-black px-2.5 py-1 rounded-lg text-[10px] font-black transition">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-gray-900/95 border border-amber-400/45 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="lrte-context-tag" class="text-[10px] font-mono font-black bg-indigo-950 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/40">
+                            சூழல்: கணக்கிடப்படுகிறது...
+                        </span>
+                        <span id="lrte-lock-pill" class="text-[10px] font-mono font-black bg-gray-950 text-amber-300 px-2.5 py-0.5 rounded border border-amber-400/40">
+                            Lock: Scanning...
+                        </span>
+                        <span id="lrte-turn-levels-pill" class="text-xs font-mono font-black bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-xl border border-emerald-400/50">
+                            மேல் எல்லை: $-- | கீழ் எல்லை: $--
+                        </span>
+                    </div>
+                    <h2 id="lrte-main-verdict" class="text-base sm:text-lg font-black text-white tracking-wide">
+                        நடப்பு சந்தைச் சூழல் மற்றும் திருப்ப திசை கணக்கிடப்படுகிறது...
+                    </h2>
+                    <p id="lrte-reason-desc" class="text-xs font-bold text-cyan-200 leading-relaxed">
+                        15m/1h OI மாற்றம், நேரடி வாங்கும்/விற்கும் பண ஓட்டம், ஆர்டர் புத்தகச் சுவர்கள் மற்றும் ரீடெய்ல் நிலைகள் ஆகியவை ஒப்பிடப்படுகின்றன...
+                    </p>
+                    <div id="lrte-action-strip" class="bg-gray-950/95 border border-amber-400/40 rounded-xl px-3 py-2 text-xs font-mono font-black text-amber-300">
+                        Action: WAIT — Scanning Breakout / Breakdown levels...
+                    </div>
+
+                    <div class="bg-gray-950/90 border border-gray-800 rounded-xl p-2.5 space-y-1.5 pt-1">
+                        <div class="flex flex-wrap justify-between items-center gap-1 text-[11px] font-mono font-black">
+                            <span id="lrte-up-txt" class="text-emerald-400">🟢 மேல்நோக்கி நகர/திரும்ப வாய்ப்பு: 50%</span>
+                            <span id="lrte-mid-txt" class="text-amber-300">100% Real Market Data • 40–60% Sideways Buffer</span>
+                            <span id="lrte-dn-txt" class="text-rose-400">🔴 கீழ்நோக்கி நகர/திரும்ப வாய்ப்பு: 50%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden flex p-0.5 border border-gray-700">
+                            <div id="lrte-up-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-l-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="lrte-dn-bar" class="bg-gradient-to-r from-rose-500 to-rose-600 h-full rounded-r-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                    <div class="bg-gray-900/90 border border-purple-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-purple-300 block">1. OI & பொசிஷன் நிலை (15m/1h)</span>
+                        <h4 id="lrte-c1-val" class="text-xs font-mono font-black text-white">Scanning...</h4>
+                        <p id="lrte-c1-sub" class="text-[10px] font-bold text-gray-300 leading-snug">புதிய ஆர்டரா அல்லது க்ளோசிங்கா</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-emerald-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-emerald-300 block">2. நேரடி பண ஓட்டம் (Taker $)</span>
+                        <h4 id="lrte-c2-val" class="text-xs font-mono font-black text-white">Scanning...</h4>
+                        <p id="lrte-c2-sub" class="text-[10px] font-bold text-gray-300 leading-snug">உண்மையான Buy vs Sell பணம்</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-cyan-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-cyan-300 block">3. ஆர்டர் புத்தகச் சுவர்கள் (Book)</span>
+                        <h4 id="lrte-c3-val" class="text-xs font-mono font-black text-white">Scanning...</h4>
+                        <p id="lrte-c3-sub" class="text-[10px] font-bold text-gray-300 leading-snug">மேல்/கீழ் Bid & Ask சுவர் அழுத்தம்</p>
+                    </div>
+                    <div class="bg-gray-900/90 border border-amber-500/35 rounded-xl p-3 space-y-1">
+                        <span class="text-[9px] font-black uppercase text-amber-300 block">4. கூட்டம் & Funding நிலை</span>
+                        <h4 id="lrte-c4-val" class="text-xs font-mono font-black text-amber-300">Scanning...</h4>
+                        <p id="lrte-c4-sub" class="text-[10px] font-bold text-gray-300 leading-snug">Retail Long/Short & Funding</p>
+                    </div>
                 </div>
             </div>
 
@@ -7538,6 +7721,8 @@
 
                 updateAllEnginesUnifiedAndPathObstacle(currentPrice, currentOI, tfSummary, rm, upProb, window._lastSixAvgUpPct);
                 updatePreBreakout1000Radar(currentPrice, currentOI, tfSummary, rm);
+                updateLiveRegimeAndTurnEngine(currentPrice, currentOI, tfSummary, rm, window._lastRetailLs, window._lastFundingRate);
+                updateMasterEntryExitGuruEngine(currentPrice, currentOI, tfSummary, rm);
 
                 setT('ign-m1-val', `Up ${fmtUsdCompact(fwdUpUsd)} | Dn ${fmtUsdCompact(fwdDnUsd)}`);
                 setT('ign-m1-sub', `Forward +150..+1500 vs -150..-1500`);
@@ -14467,6 +14652,514 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
                 setT('gex-ex-coinbase-sub', cbLive ? `US Spot Spread: ${cbSpread >= 0 ? '+$' : '-$'}${Math.abs(Math.round(cbSpread))} vs Futures` : 'US Institutional Spot Premium');
             } catch (e) {
                 console.warn('6-Exchange sync skipped:', e);
+            }
+        }
+
+        let lrteLockState = {
+            side: 'RANGE', // 'UP', 'DN', 'RANGE'
+            lockedAtMs: 0,
+            smoothedUp: 50,
+            pendingSide: null,
+            pendingSinceMs: 0
+        };
+
+        window.resetLiveRegimeLock = function() {
+            lrteLockState = {
+                side: 'RANGE',
+                lockedAtMs: 0,
+                smoothedUp: 50,
+                pendingSide: null,
+                pendingSinceMs: 0
+            };
+        };
+
+        function updateLiveRegimeAndTurnEngine(currentPrice, currentOI, tfSummary, realMoney, retailLs, fundingRate) {
+            try {
+                if (!currentPrice || isNaN(currentPrice) || currentPrice <= 0) return;
+
+                const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+                const setW = (id, p) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(8, Math.min(92, p))}%`; };
+
+                const tf5 = (tfSummary && tfSummary['5m']) || { oiDiff: 0, priceDelta: 0, reaction: '' };
+                const tf15 = (tfSummary && tfSummary['15m']) || (tfSummary && tfSummary['10m']) || tf5;
+                const tf1h = (tfSummary && tfSummary['1h']) || { oiDiff: 0, priceDelta: 0, reaction: '' };
+
+                const r5 = tf5.reaction || '';
+                const r15 = tf15.reaction || '';
+                const r1h = tf1h.reaction || '';
+
+                // 1. Real Order Book depth around live price (+-2,000 pts)
+                let upBookUsd = 0, dnBookUsd = 0;
+                let nearestUpWall = { price: Math.round(currentPrice + 500), usd: 0 };
+                let nearestDnWall = { price: Math.max(100, Math.round(currentPrice - 500)), usd: 0 };
+
+                if (typeof cachedLimitBook !== 'undefined' && cachedLimitBook) {
+                    const upBuckets = new Map();
+                    const dnBuckets = new Map();
+                    if (Array.isArray(cachedLimitBook.bids)) {
+                        for (const b of cachedLimitBook.bids) {
+                            const bp = parseFloat(b[0]), bq = parseFloat(b[1]);
+                            if (!isNaN(bp) && !isNaN(bq) && bp > 0 && bp < currentPrice && (currentPrice - bp) <= 2000) {
+                                const usd = bp * bq;
+                                dnBookUsd += usd;
+                                const k = Math.round(bp / 100) * 100;
+                                dnBuckets.set(k, (dnBuckets.get(k) || 0) + usd);
+                            }
+                        }
+                    }
+                    if (Array.isArray(cachedLimitBook.asks)) {
+                        for (const a of cachedLimitBook.asks) {
+                            const ap = parseFloat(a[0]), aq = parseFloat(a[1]);
+                            if (!isNaN(ap) && !isNaN(aq) && ap > currentPrice && (ap - currentPrice) <= 2000) {
+                                const usd = ap * aq;
+                                upBookUsd += usd;
+                                const k = Math.round(ap / 100) * 100;
+                                upBuckets.set(k, (upBuckets.get(k) || 0) + usd);
+                            }
+                        }
+                    }
+                    upBuckets.forEach((usd, k) => {
+                        if (usd > nearestUpWall.usd) nearestUpWall = { price: k, usd };
+                    });
+                    dnBuckets.forEach((usd, k) => {
+                        if (usd > nearestDnWall.usd) nearestDnWall = { price: k, usd };
+                    });
+                }
+
+                const totalBook = upBookUsd + dnBookUsd;
+                const bidSharePct = totalBook > 0 ? Math.round((dnBookUsd / totalBook) * 100) : 50;
+                const askSharePct = 100 - bidSharePct;
+
+                // 2. Real executed Taker Buy/Sell flow
+                const buyUsd = realMoney && realMoney.buyUsd ? realMoney.buyUsd : 0;
+                const sellUsd = realMoney && realMoney.sellUsd ? realMoney.sellUsd : 0;
+                const totFlow = buyUsd + sellUsd;
+                const buyFlowPct = totFlow > 0 ? Math.round((buyUsd / totFlow) * 100) : 50;
+
+                // 3. Retail Long/Short & Funding
+                const glLong = retailLs && retailLs.globalLong ? retailLs.globalLong : 50;
+                const fundPct = typeof fundingRate === 'number' && !isNaN(fundingRate) ? fundingRate : 0;
+
+                // 4. Raw score anchored primarily on 15m & 1h (5m is light confirmation)
+                let rawUp = 50;
+                if (r1h.includes('Long Buildup')) rawUp += 10;
+                else if (r1h.includes('Short Squeeze')) rawUp += 8;
+                else if (r1h.includes('Short Buildup')) rawUp -= 10;
+                else if (r1h.includes('Long Liquidation')) rawUp -= 8;
+
+                if (r15.includes('Long Buildup')) rawUp += 7;
+                else if (r15.includes('Short Squeeze')) rawUp += 6;
+                else if (r15.includes('Short Buildup')) rawUp -= 7;
+                else if (r15.includes('Long Liquidation')) rawUp -= 6;
+
+                if (r5.includes('Long Buildup')) rawUp += 3;
+                else if (r5.includes('Short Squeeze')) rawUp += 2;
+                else if (r5.includes('Short Buildup')) rawUp -= 3;
+                else if (r5.includes('Long Liquidation')) rawUp -= 2;
+
+                rawUp += Math.round((buyFlowPct - 50) * 0.30);
+
+                if (askSharePct >= 58 && (nearestUpWall.price - currentPrice) <= 450) rawUp -= 6;
+                if (bidSharePct >= 58 && (currentPrice - nearestDnWall.price) <= 450) rawUp += 6;
+
+                if (glLong >= 64) rawUp -= 5;
+                else if (glLong <= 36) rawUp += 5;
+                if (fundPct > 0.025) rawUp -= 4;
+                else if (fundPct < -0.005) rawUp += 4;
+
+                rawUp = Math.max(15, Math.min(85, rawUp));
+
+                // Exponential smoothing so 1s micro-ticks don't cause jumps
+                lrteLockState.smoothedUp = Math.round((lrteLockState.smoothedUp * 0.78) + (rawUp * 0.22));
+                const upScore = lrteLockState.smoothedUp;
+                const dnScore = 100 - upScore;
+
+                // 5. Hysteresis & 60s Lock Logic with 40-60% Sideways Range Buffer
+                const nowMs = Date.now();
+                const isWeakRange = (upScore >= 40 && upScore <= 60) && (Math.abs(buyFlowPct - 50) < 12);
+                let desiredSide = 'RANGE';
+                if (upScore >= 62) desiredSide = 'UP';
+                else if (upScore <= 38) desiredSide = 'DN';
+                else if (!isWeakRange && lrteLockState.side === 'UP' && upScore >= 52) desiredSide = 'UP';
+                else if (!isWeakRange && lrteLockState.side === 'DN' && upScore <= 48) desiredSide = 'DN';
+
+                const lockAgeSec = Math.round((nowMs - lrteLockState.lockedAtMs) / 1000);
+                if (desiredSide !== lrteLockState.side) {
+                    if (lrteLockState.pendingSide !== desiredSide) {
+                        lrteLockState.pendingSide = desiredSide;
+                        lrteLockState.pendingSinceMs = nowMs;
+                    } else {
+                        const holdNeededMs = (lrteLockState.side === 'RANGE') ? 15000 : 60000;
+                        if ((nowMs - lrteLockState.pendingSinceMs) >= holdNeededMs) {
+                            lrteLockState.side = desiredSide;
+                            lrteLockState.lockedAtMs = nowMs;
+                            lrteLockState.pendingSide = null;
+                        }
+                    }
+                } else {
+                    lrteLockState.pendingSide = null;
+                }
+
+                const activeSide = lrteLockState.side;
+                const rangeSpan = nearestUpWall.price - nearestDnWall.price;
+                let regimeLabel = '⚖️ Sideways / Range (காத்திருப்பு நிலை)';
+                let contextTag = `சூழல்: 40–60% Buffer • $${nearestDnWall.price.toLocaleString()}–$${nearestUpWall.price.toLocaleString()}`;
+                let verdictText = `⚖️ கரண்ட் மார்க்கெட் $${nearestDnWall.price.toLocaleString()} – $${nearestUpWall.price.toLocaleString()} வரம்பிற்குள் சமநிலையில் உள்ளது (${upScore}% vs ${dnScore}%)`;
+                let reasonText = `15m/1h OI மற்றும் Taker பண ஓட்டத்தில் தெளிவான ஒருமுக அழுத்தம் இல்லாததால், சிறிய மாற்றங்களுக்கு திசை மாறாமல் நிலையாகக் காட்டப்படுகிறது.`;
+                let actionLine = `ACTION: WAIT (காத்திரு) • WATCH BREAKOUT > $${nearestUpWall.price.toLocaleString()} OR BREAKDOWN < $${nearestDnWall.price.toLocaleString()}`;
+
+                if (activeSide === 'UP') {
+                    const isSqz = r15.includes('Short Squeeze') || r1h.includes('Short Squeeze');
+                    regimeLabel = isSqz ? '⚡ Short Squeeze (பூட்டப்பட்ட மேல் உந்துதல்)' : '🟢 Bullish Regime (பூட்டப்பட்ட மேல் திசை)';
+                    contextTag = isSqz ? 'சூழல்: -OI Short Cover + Buy Flow' : 'சூழல்: 15m/1h +OI ↑ & Buy Edge';
+                    verdictText = `🟢 மேல்நோக்கிய திசை பலமாக உள்ளது — $${nearestUpWall.price.toLocaleString()} எல்லை நோக்கி நகர்வு (${upScore}% vs ${dnScore}%)`;
+                    reasonText = `15m/1h தரவு மற்றும் நேரடி பண ஓட்டம் மேல்நோக்கி ஒருங்கிணைந்துள்ளன. $${nearestUpWall.price.toLocaleString()} மேல் சுவர் உடைந்தால் தொடர்ச்சி வாய்ப்பு அதிகம்.`;
+                    actionLine = `ACTION: BULLISH BIAS — WATCH $${nearestUpWall.price.toLocaleString()} BREAKOUT (Invalid if drops below $${nearestDnWall.price.toLocaleString()})`;
+                } else if (activeSide === 'DN') {
+                    const isLiq = r15.includes('Long Liquidation') || r1h.includes('Long Liquidation');
+                    regimeLabel = isLiq ? '⚠️ Long Liquidation (பூட்டப்பட்ட கீழ் அழுத்தம்)' : '🔴 Bearish Regime (பூட்டப்பட்ட கீழ் திசை)';
+                    contextTag = isLiq ? 'சூழல்: -OI Long Close + Sell Flow' : 'சூழல்: 15m/1h +OI ↑ & Sell Edge';
+                    verdictText = `🔴 கீழ்நோக்கிய திசை பலமாக உள்ளது — $${nearestDnWall.price.toLocaleString()} எல்லை நோக்கி அழுத்தம் (${dnScore}% vs ${upScore}%)`;
+                    reasonText = `15m/1h தரவு மற்றும் விற்பனை பண ஓட்டம் கீழ்நோக்கி ஒருங்கிணைந்துள்ளன. $${nearestDnWall.price.toLocaleString()} கீழ் சுவர் உடைந்தால் இறக்கம் தொடர வாய்ப்பு அதிகம்.`;
+                    actionLine = `ACTION: BEARISH BIAS — WATCH $${nearestDnWall.price.toLocaleString()} BREAKDOWN (Invalid if breaks above $${nearestUpWall.price.toLocaleString()})`;
+                }
+
+                const fmtM = (n) => {
+                    const abs = Math.abs(n || 0);
+                    if (abs >= 1e6) return (n < 0 ? '-' : '') + '$' + (abs / 1e6).toFixed(1) + 'M';
+                    if (abs >= 1e3) return (n < 0 ? '-' : '') + '$' + (abs / 1e3).toFixed(0) + 'K';
+                    return '$' + Math.round(n || 0).toLocaleString();
+                };
+
+                setT('lrte-regime-badge', regimeLabel);
+                setT('lrte-context-tag', contextTag);
+                setT('lrte-lock-pill', lrteLockState.lockedAtMs > 0 ? `Lock: ${activeSide} (${lockAgeSec}s)` : `Lock: ${activeSide}`);
+                setT('lrte-turn-levels-pill', `மேல் எல்லை: $${nearestUpWall.price.toLocaleString()} | கீழ் எல்லை: $${nearestDnWall.price.toLocaleString()}`);
+                setT('lrte-main-verdict', verdictText);
+                setT('lrte-reason-desc', reasonText);
+                setT('lrte-action-strip', actionLine);
+                setT('lrte-up-txt', `🟢 மேல்நோக்கி நகர/திரும்ப வாய்ப்பு: ${upScore}%`);
+                setT('lrte-dn-txt', `🔴 கீழ்நோக்கி நகர/திரும்ப வாய்ப்பு: ${dnScore}%`);
+                setW('lrte-up-bar', upScore);
+                setW('lrte-dn-bar', dnScore);
+
+                const oiDelta15m = Math.round(tf15.oiDiff || 0);
+                setT('lrte-c1-val', `${oiDelta15m >= 0 ? '+' : ''}${oiDelta15m.toLocaleString()} BTC (15m OI)`);
+                setT('lrte-c1-sub', r1h || r15 || '15m/1h Price & OI delta');
+
+                setT('lrte-c2-val', `${buyFlowPct}% Buy / ${100 - buyFlowPct}% Sell`);
+                setT('lrte-c2-sub', `Buy ${fmtM(buyUsd)} vs Sell ${fmtM(sellUsd)}`);
+
+                setT('lrte-c3-val', `Bid ${bidSharePct}% / Ask ${askSharePct}%`);
+                setT('lrte-c3-sub', `↑$${nearestUpWall.price.toLocaleString()} (${fmtM(nearestUpWall.usd)}) | ↓$${nearestDnWall.price.toLocaleString()} (${fmtM(nearestDnWall.usd)})`);
+
+                setT('lrte-c4-val', `Long ${Math.round(glLong)}% | Fund ${(fundPct >= 0 ? '+' : '')}${fundPct.toFixed(4)}%`);
+                setT('lrte-c4-sub', `Total OI: ${Math.round(currentOI || 0).toLocaleString()} BTC • Span: ${rangeSpan} Pts`);
+            } catch (e) {
+                console.warn('Live regime engine skipped:', e);
+            }
+        }
+
+        let masterGuruState = {
+            mode: 'WAIT', // 'WAIT' | 'LONG' | 'SHORT' | 'EXIT'
+            entryPrice: 0,
+            targetPrice: 0,
+            targetStage: 1,
+            exitSlPrice: 0,
+            enteredAtMs: 0,
+            exitAtMs: 0,
+            pendingSignal: null,
+            pendingSinceMs: 0,
+            exitReason: '',
+            peakFavPts: 0,
+            maxAdversePts: 0
+        };
+
+        window.resetMasterGuruState = function() {
+            masterGuruState = {
+                mode: 'WAIT',
+                entryPrice: 0,
+                targetPrice: 0,
+                targetStage: 1,
+                exitSlPrice: 0,
+                enteredAtMs: 0,
+                exitAtMs: 0,
+                pendingSignal: null,
+                pendingSinceMs: 0,
+                exitReason: '',
+                peakFavPts: 0,
+                maxAdversePts: 0
+            };
+        };
+
+        function parsePctFromText(id, fallback) {
+            const el = document.getElementById(id);
+            if (!el) return fallback;
+            const m = (el.innerText || '').match(/(\d{1,3})\s*%/);
+            return m ? Math.max(0, Math.min(100, parseInt(m[1], 10))) : fallback;
+        }
+
+        function setGuruVoteChip(id, label, side) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (side === 'UP') {
+                el.className = 'bg-emerald-950/50 border border-emerald-500/60 rounded-lg px-2 py-1.5 text-emerald-300';
+                el.innerText = `🟢 ${label}: UP`;
+            } else if (side === 'DN') {
+                el.className = 'bg-rose-950/50 border border-rose-500/60 rounded-lg px-2 py-1.5 text-rose-300';
+                el.innerText = `🔴 ${label}: DN`;
+            } else {
+                el.className = 'bg-gray-950/90 border border-gray-800 rounded-lg px-2 py-1.5 text-gray-400';
+                el.innerText = `⚖️ ${label}: WAIT`;
+            }
+        }
+
+        function updateMasterEntryExitGuruEngine(currentPrice, currentOI, tfSummary, realMoney) {
+            try {
+                if (!currentPrice || isNaN(currentPrice) || currentPrice <= 0) return;
+
+                const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+                const setW = (id, p) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(8, Math.min(92, p))}%`; };
+
+                const compassUp = parsePctFromText('mdc-up-pct-txt', 50);
+                const regimeUp = parsePctFromText('lrte-up-txt', 50);
+                const altUp = parsePctFromText('galt-up-txt', 50);
+                const gexUp = parsePctFromText('gex-up-txt', 50);
+                const crossUp = Math.round((altUp * 0.5) + (gexUp * 0.5));
+
+                const tf5 = (tfSummary && tfSummary['5m']) || { oiDiff: 0, priceDelta: 0, reaction: '' };
+                const tf15 = (tfSummary && tfSummary['15m']) || (tfSummary && tfSummary['10m']) || tf5;
+                const tf1h = (tfSummary && tfSummary['1h']) || { oiDiff: 0, priceDelta: 0, reaction: '' };
+                const r15 = tf15.reaction || '';
+                const r1h = tf1h.reaction || '';
+
+                let oiUp = 50;
+                if (r1h.includes('Long Buildup') || r1h.includes('Short Squeeze')) oiUp += 12;
+                if (r1h.includes('Short Buildup') || r1h.includes('Long Liquidation')) oiUp -= 12;
+                if (r15.includes('Long Buildup') || r15.includes('Short Squeeze')) oiUp += 10;
+                if (r15.includes('Short Buildup') || r15.includes('Long Liquidation')) oiUp -= 10;
+                oiUp = Math.max(15, Math.min(85, oiUp));
+
+                const buyUsd = realMoney && realMoney.buyUsd ? realMoney.buyUsd : 0;
+                const sellUsd = realMoney && realMoney.sellUsd ? realMoney.sellUsd : 0;
+                const totFlow = buyUsd + sellUsd;
+                const flowUp = totFlow > 0 ? Math.round((buyUsd / totFlow) * 100) : 50;
+
+                let upBookUsd = 0, dnBookUsd = 0;
+                let nearUpWall = { price: Math.round(currentPrice + 600), usd: 0 };
+                let nearDnWall = { price: Math.max(100, Math.round(currentPrice - 600)), usd: 0 };
+                if (typeof cachedLimitBook !== 'undefined' && cachedLimitBook) {
+                    const upB = new Map(), dnB = new Map();
+                    if (Array.isArray(cachedLimitBook.bids)) {
+                        for (const b of cachedLimitBook.bids) {
+                            const bp = parseFloat(b[0]), bq = parseFloat(b[1]);
+                            if (!isNaN(bp) && !isNaN(bq) && bp > 0 && bp < currentPrice && (currentPrice - bp) <= 2500) {
+                                const usd = bp * bq;
+                                dnBookUsd += usd;
+                                const k = Math.round(bp / 100) * 100;
+                                dnB.set(k, (dnB.get(k) || 0) + usd);
+                            }
+                        }
+                    }
+                    if (Array.isArray(cachedLimitBook.asks)) {
+                        for (const a of cachedLimitBook.asks) {
+                            const ap = parseFloat(a[0]), aq = parseFloat(a[1]);
+                            if (!isNaN(ap) && !isNaN(aq) && ap > currentPrice && (ap - currentPrice) <= 2500) {
+                                const usd = ap * aq;
+                                upBookUsd += usd;
+                                const k = Math.round(ap / 100) * 100;
+                                upB.set(k, (upB.get(k) || 0) + usd);
+                            }
+                        }
+                    }
+                    upB.forEach((usd, k) => { if (usd > nearUpWall.usd) nearUpWall = { price: k, usd }; });
+                    dnB.forEach((usd, k) => { if (usd > nearDnWall.usd) nearDnWall = { price: k, usd }; });
+                }
+                const bookTot = upBookUsd + dnBookUsd;
+                const bookUp = bookTot > 0 ? Math.round((dnBookUsd / bookTot) * 100) : 50;
+
+                const upScore = Math.max(15, Math.min(85, Math.round(
+                    (compassUp * 0.25) +
+                    (regimeUp * 0.20) +
+                    (oiUp * 0.20) +
+                    (flowUp * 0.15) +
+                    (bookUp * 0.10) +
+                    (crossUp * 0.10)
+                )));
+                const dnScore = 100 - upScore;
+
+                const votes = [
+                    { id: 'guru-v1', lbl: 'Compass', side: compassUp >= 56 ? 'UP' : (compassUp <= 44 ? 'DN' : 'WAIT') },
+                    { id: 'guru-v2', lbl: 'Regime', side: regimeUp >= 56 ? 'UP' : (regimeUp <= 44 ? 'DN' : 'WAIT') },
+                    { id: 'guru-v3', lbl: '+OI/-OI', side: oiUp >= 56 ? 'UP' : (oiUp <= 44 ? 'DN' : 'WAIT') },
+                    { id: 'guru-v4', lbl: 'Taker $', side: flowUp >= 55 ? 'UP' : (flowUp <= 45 ? 'DN' : 'WAIT') },
+                    { id: 'guru-v5', lbl: 'Book', side: bookUp >= 54 ? 'UP' : (bookUp <= 46 ? 'DN' : 'WAIT') },
+                    { id: 'guru-v6', lbl: '12C/6Ex', side: crossUp >= 54 ? 'UP' : (crossUp <= 46 ? 'DN' : 'WAIT') }
+                ];
+                let upVotes = 0, dnVotes = 0;
+                votes.forEach(v => {
+                    setGuruVoteChip(v.id, v.lbl, v.side);
+                    if (v.side === 'UP') upVotes++;
+                    else if (v.side === 'DN') dnVotes++;
+                });
+
+                setT('guru-up-txt', `🟢 LONG ஒருங்கிணைப்பு பலம்: ${upScore}%`);
+                setT('guru-dn-txt', `🔴 SHORT ஒருங்கிணைப்பு பலம்: ${dnScore}%`);
+                setT('guru-vote-txt', `Confluence: UP ${upVotes}/6 | DN ${dnVotes}/6`);
+                setW('guru-up-bar', upScore);
+                setW('guru-dn-bar', dnScore);
+
+                const nowMs = Date.now();
+                const card = document.getElementById('master-entry-exit-guru-card');
+                const badge = document.getElementById('guru-state-badge');
+
+                if (masterGuruState.mode === 'WAIT' || masterGuruState.mode === 'EXIT') {
+                    setT('guru-max-peak-val', '-- Pts');
+                    setT('guru-max-pullback-val', '-- Pts');
+
+                    if (masterGuruState.mode === 'EXIT' && (nowMs - masterGuruState.exitAtMs) < 45000) {
+                        setT('guru-main-headline', `🛑 EXIT முடிந்தது — அடுத்த தெளிவான பாதைக்குக் காத்திருப்பு`);
+                        setT('guru-main-guidance', masterGuruState.exitReason || 'சந்தை திசை மாற்றம் அல்லது இலக்கு எட்டப்பட்டதால் வெளியேறியுள்ளது. புதிய ஒருங்கிணைப்பு உருவாகும் வரை காத்திருக்கவும்.');
+                        setT('guru-entry-price', `WAIT ($--)`);
+                        setT('guru-target-price', `↑$${nearUpWall.price.toLocaleString()} | ↓$${nearDnWall.price.toLocaleString()}`);
+                        setT('guru-exit-price', `$${Math.round(masterGuruState.exitSlPrice || currentPrice).toLocaleString()}`);
+                        setT('guru-status-val', `EXITED / COOL`);
+                        setT('guru-live-pnl-pill', `Move from Entry: Closed`);
+                        if (badge) { badge.innerText = '🛑 EXIT — Cooling Down'; badge.className = 'text-[10px] sm:text-xs font-mono font-black bg-rose-500/20 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/50'; }
+                        return;
+                    }
+
+                    const clearLong = (upVotes >= 4 && upScore >= 63);
+                    const clearShort = (dnVotes >= 4 && dnScore >= 63);
+                    const want = clearLong ? 'LONG' : (clearShort ? 'SHORT' : null);
+
+                    if (want) {
+                        if (masterGuruState.pendingSignal !== want) {
+                            masterGuruState.pendingSignal = want;
+                            masterGuruState.pendingSinceMs = nowMs;
+                        } else if ((nowMs - masterGuruState.pendingSinceMs) >= 12000) {
+                            masterGuruState.mode = want;
+                            masterGuruState.entryPrice = Math.round(currentPrice);
+                            masterGuruState.targetStage = 1;
+                            masterGuruState.enteredAtMs = nowMs;
+                            masterGuruState.peakFavPts = 0;
+                            masterGuruState.maxAdversePts = 0;
+                            if (want === 'LONG') {
+                                masterGuruState.targetPrice = Math.max(Math.round(currentPrice + 600), nearUpWall.price);
+                                masterGuruState.exitSlPrice = Math.min(Math.round(currentPrice - 350), nearDnWall.price);
+                            } else {
+                                masterGuruState.targetPrice = Math.min(Math.max(100, Math.round(currentPrice - 600)), nearDnWall.price);
+                                masterGuruState.exitSlPrice = Math.max(Math.round(currentPrice + 350), nearUpWall.price);
+                            }
+                            masterGuruState.pendingSignal = null;
+                        }
+                    } else {
+                        masterGuruState.pendingSignal = null;
+                    }
+
+                    if (masterGuruState.mode !== 'LONG' && masterGuruState.mode !== 'SHORT') {
+                        setT('guru-main-headline', `⏳ காத்திருப்பு (WAIT): தெளிவான பாதை இன்னும் அமையவில்லை`);
+                        setT('guru-main-guidance', `தற்போது UP ${upVotes}/6 (${upScore}%) vs DN ${dnVotes}/6 (${dnScore}%). குறைந்தது 4/6 இன்ஜின்கள் + 63% உறுதிப்பாடு ஒரே திசையில் இணையும் வரை என்ட்ரி எடுக்க வேண்டாம்.`);
+                        setT('guru-entry-price', `WAIT ($${Math.round(currentPrice).toLocaleString()})`);
+                        setT('guru-entry-sub', masterGuruState.pendingSignal ? `Confirming ${masterGuruState.pendingSignal}...` : '4/6 + ≥63% இணைப்பைக் காத்திருக்கிறது');
+                        setT('guru-target-price', `↑$${nearUpWall.price.toLocaleString()} | ↓$${nearDnWall.price.toLocaleString()}`);
+                        setT('guru-exit-price', `$--`);
+                        setT('guru-status-val', `WAIT / SCAN`);
+                        setT('guru-live-pnl-pill', `Move from Entry: -- Pts`);
+                        if (badge) { badge.innerText = '⏳ WAIT — Scanning Clear Path...'; badge.className = 'text-[10px] sm:text-xs font-mono font-black bg-amber-500/20 text-amber-300 px-3 py-1 rounded-lg border border-amber-400/50'; }
+                        if (card) card.className = 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-amber-400/80 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-amber-950/15 to-gray-950';
+                        return;
+                    }
+                }
+
+                // ACTIVE HOLD / ROLLING TARGET / EXIT MONITORING
+                const isLong = masterGuruState.mode === 'LONG';
+                const movePts = isLong
+                    ? Math.round(currentPrice - masterGuruState.entryPrice)
+                    : Math.round(masterGuruState.entryPrice - currentPrice);
+                if (movePts > masterGuruState.peakFavPts) masterGuruState.peakFavPts = movePts;
+                const adversePts = movePts < 0 ? Math.abs(movePts) : 0;
+                if (adversePts > masterGuruState.maxAdversePts) masterGuruState.maxAdversePts = adversePts;
+
+                setT('guru-max-peak-val', `+${Math.max(0, masterGuruState.peakFavPts).toLocaleString()} Pts`);
+                setT('guru-max-pullback-val', `-${masterGuruState.maxAdversePts.toLocaleString()} Pts`);
+
+                // Rolling Target Expansion: whenever target is reached and direction has NOT reversed, expand target (+600, +1000, +1500, +2000...) & trail SL up
+                const sameSideStrong = isLong ? (upScore >= 52 && dnVotes < 4) : (dnScore >= 52 && upVotes < 4);
+                const reachedTarget = isLong ? (currentPrice >= masterGuruState.targetPrice) : (currentPrice <= masterGuruState.targetPrice);
+
+                if (reachedTarget && sameSideStrong) {
+                    masterGuruState.targetStage += 1;
+                    const stepOffsets = [600, 1000, 1500, 2000, 2500, 3000];
+                    const nextSpan = stepOffsets[Math.min(stepOffsets.length - 1, masterGuruState.targetStage - 1)];
+                    if (isLong) {
+                        masterGuruState.targetPrice = Math.max(masterGuruState.targetPrice + 400, Math.round(masterGuruState.entryPrice + nextSpan));
+                        const lockFloor = Math.round(masterGuruState.entryPrice + Math.max(250, nextSpan - 450));
+                        if (lockFloor > masterGuruState.exitSlPrice) masterGuruState.exitSlPrice = lockFloor;
+                    } else {
+                        masterGuruState.targetPrice = Math.min(Math.max(100, masterGuruState.targetPrice - 400), Math.max(100, Math.round(masterGuruState.entryPrice - nextSpan)));
+                        const lockCeiling = Math.round(masterGuruState.entryPrice - Math.max(250, nextSpan - 450));
+                        if (lockCeiling < masterGuruState.exitSlPrice) masterGuruState.exitSlPrice = lockCeiling;
+                    }
+                }
+
+                // Trailing protection once 300+ favorable points achieved (and tighten if counter pressure rises)
+                const counterRising = isLong ? (dnVotes >= 2 || crossUp <= 46) : (upVotes >= 2 || crossUp >= 54);
+                if (isLong && masterGuruState.peakFavPts >= 300) {
+                    const cushion = counterRising ? 160 : 220;
+                    const trail = Math.round(masterGuruState.entryPrice + Math.max(100, masterGuruState.peakFavPts - cushion));
+                    if (trail > masterGuruState.exitSlPrice) masterGuruState.exitSlPrice = trail;
+                } else if (!isLong && masterGuruState.peakFavPts >= 300) {
+                    const cushion = counterRising ? 160 : 220;
+                    const trail = Math.round(masterGuruState.entryPrice - Math.max(100, masterGuruState.peakFavPts - cushion));
+                    if (trail < masterGuruState.exitSlPrice) masterGuruState.exitSlPrice = trail;
+                }
+
+                const slHit = isLong ? (currentPrice <= masterGuruState.exitSlPrice) : (currentPrice >= masterGuruState.exitSlPrice);
+                const strongReversal = isLong ? (dnVotes >= 4 && dnScore >= 62) : (upVotes >= 4 && upScore >= 62);
+                const finalTargetHitWithWeak = reachedTarget && !sameSideStrong;
+
+                if (slHit || strongReversal || finalTargetHitWithWeak) {
+                    const reason = finalTargetHitWithWeak
+                        ? `🎯 தொடர் இலக்கு $${masterGuruState.targetPrice.toLocaleString()} எட்டப்பட்டது & திசை வேகம் குறைந்ததால் EXIT (${movePts >= 0 ? '+' : ''}${movePts} Pts).`
+                        : (strongReversal
+                            ? `⚠️ எதிர் திசையில் ${isLong ? dnVotes : upVotes}/6 இன்ஜின்கள் திரும்பியுள்ளன (${isLong ? dnScore : upScore}%). ட்ரெண்ட் மாற்றம் காரணமாக EXIT.`
+                            : `🛑 பாதுகாப்பு எல்லை (SL) $${masterGuruState.exitSlPrice.toLocaleString()} எட்டப்பட்டது. லாபம்/நஷ்டத்தைக் கட்டுப்படுத்த EXIT.`);
+                    masterGuruState.mode = 'EXIT';
+                    masterGuruState.exitAtMs = nowMs;
+                    masterGuruState.exitReason = reason;
+                    setT('guru-main-headline', `🛑 EXIT NOW — $${Math.round(currentPrice).toLocaleString()} (${movePts >= 0 ? '+' : ''}${movePts} Pts)`);
+                    setT('guru-main-guidance', reason);
+                    setT('guru-status-val', `EXIT SIGNAL`);
+                    setT('guru-exit-price', `$${Math.round(currentPrice).toLocaleString()}`);
+                    if (badge) { badge.innerText = '🛑 EXIT — Trend Turn / Target'; badge.className = 'text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60'; }
+                    if (card) card.className = 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-500 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-rose-950/25 to-gray-950 glow-red';
+                    return;
+                }
+
+                const dirIcon = isLong ? '🟢 LONG' : '🔴 SHORT';
+                setT('guru-main-headline', `${dirIcon} HOLD (Tgt #${masterGuruState.targetStage}) — என்ட்ரி $${masterGuruState.entryPrice.toLocaleString()} | இலக்கு $${masterGuruState.targetPrice.toLocaleString()}`);
+                setT('guru-main-guidance', `பாதை இன்னும் ${isLong ? 'மேல்நோக்கி' : 'கீழ்நோக்கி'} பயணிக்கிறது (Stage #${masterGuruState.targetStage} இலக்கு $${masterGuruState.targetPrice.toLocaleString()}). Peak +${masterGuruState.peakFavPts} Pts எட்டப்பட்டுள்ளது; தடை இன்றி தொடரும் வரை இலக்கு தொடர்ந்து விரிவாக்கப்படும்.`);
+                setT('guru-entry-price', `$${masterGuruState.entryPrice.toLocaleString()} (${masterGuruState.mode})`);
+                setT('guru-entry-sub', `Locked Entry • Peak +${masterGuruState.peakFavPts} | Pullback -${masterGuruState.maxAdversePts}`);
+                setT('guru-target-price', `$${masterGuruState.targetPrice.toLocaleString()} (Tgt #${masterGuruState.targetStage})`);
+                setT('guru-target-sub', `தடை இன்றி தொடர்ந்தால் அடுத்த இலக்கிற்கு நகரும்`);
+                setT('guru-exit-price', `$${masterGuruState.exitSlPrice.toLocaleString()}`);
+                setT('guru-status-val', `HOLD #${masterGuruState.targetStage}${counterRising ? ' (TIGHT)' : ''}`);
+                setT('guru-live-pnl-pill', `Move from Entry: ${movePts >= 0 ? '+' : ''}${movePts} Pts`);
+                if (badge) {
+                    badge.innerText = isLong ? `🟢 LONG HOLD #${masterGuruState.targetStage} (+${upScore}%)` : `🔴 SHORT HOLD #${masterGuruState.targetStage} (${dnScore}%)`;
+                    badge.className = isLong
+                        ? 'text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400/60'
+                        : 'text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400/60';
+                }
+                if (card) {
+                    card.className = isLong
+                        ? 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-emerald-950/25 to-gray-950 glow-green'
+                        : 'glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-500 shadow-2xl space-y-4 bg-gradient-to-r from-gray-950 via-rose-950/25 to-gray-950 glow-red';
+                }
+            } catch (e) {
+                console.warn('Master Guru Engine skipped:', e);
             }
         }
 
