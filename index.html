@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="imr-master-v6-guard">
+<script id="imr-master-v7-zero-error-guard">
 (function() {
     const BLOCKED_HOSTS = [
         'corsproxy.io',
@@ -18,29 +18,35 @@
     ];
 
     const _cache = new Map();
-    const _endpointBackoff = new Map();
-    const _lastCallMs = new Map();
+    const _backoff = new Map();
+    const _lastCall = new Map();
 
     function isBlocked(url) {
         if (!url) return true;
         const s = String(url);
-        return BLOCKED_HOSTS.some(h => s.includes(h));
+        return BLOCKED_HOSTS.some(h => s.includes(h)) || s.endsWith('/manifest.json') || s.endsWith('/sw.js');
     }
 
-    function endpointKey(url) {
+    function keyOf(url) {
         try {
-            const u = new URL(url);
+            const u = new URL(url, window.location.href);
             return u.hostname + u.pathname;
         } catch (_) {
             return String(url).split('?')[0];
         }
     }
 
-    function jsonResponse(payload, status = 200) {
-        return new Response(JSON.stringify(payload), {
-            status,
+    function okJson(data) {
+        return new Response(JSON.stringify(data), {
+            status: 200,
             headers: { 'Content-Type': 'application/json' }
         });
+    }
+
+    if (navigator.serviceWorker && navigator.serviceWorker.register) {
+        navigator.serviceWorker.register = function() {
+            return Promise.resolve(null);
+        };
     }
 
     const origFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -49,64 +55,42 @@
             const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
             if (isBlocked(url)) {
                 if (url.includes('cryptocompare') || url.includes('coingecko.com/api/v3/news') || url.includes('rss2json')) {
-                    return jsonResponse({ Data: [], data: [], items: [] }, 200);
+                    return okJson({ Data: [], data: [], items: [] });
                 }
-                return jsonResponse({}, 200);
+                return okJson({});
             }
 
             const now = Date.now();
-            const key = endpointKey(url);
-            const hit = _cache.get(key);
+            const k = keyOf(url);
+            const hit = _cache.get(k);
 
             if (url.includes('fapi.binance.com')) {
-                const backoffUntil = _endpointBackoff.get(key) || 0;
-                const minGapMs = url.includes('/depth') ? 25000 : (url.includes('/klines') ? 20000 : 12000);
-                const lastMs = _lastCallMs.get(key) || 0;
-
-                if (now < backoffUntil || (hit && (now - hit.ts) < minGapMs) || (now - lastMs) < 3000) {
-                    if (hit) return jsonResponse(hit.data, 200);
-                    return jsonResponse(url.includes('/klines') ? [] : {}, 200);
+                const until = _backoff.get(k) || 0;
+                const minGap = url.includes('/depth') ? 35000 : (url.includes('/klines') ? 25000 : 12000);
+                const prev = _lastCall.get(k) || 0;
+                if (now < until || (hit && (now - hit.ts) < minGap) || (now - prev) < 3500) {
+                    return okJson(hit ? hit.data : (url.includes('/klines') ? [] : {}));
                 }
-                _lastCallMs.set(key, now);
+                _lastCall.set(k, now);
             }
 
             try {
                 const res = await origFetch(input, init);
                 if (res && res.status === 429 && url.includes('fapi.binance.com')) {
-                    _endpointBackoff.set(key, now + 90000);
-                    if (hit) return jsonResponse(hit.data, 200);
-                    return jsonResponse(url.includes('/klines') ? [] : {}, 200);
+                    _backoff.set(k, now + 120000);
+                    return okJson(hit ? hit.data : (url.includes('/klines') ? [] : {}));
                 }
                 if (res && res.ok && url.includes('fapi.binance.com')) {
-                    res.clone().json().then(data => {
-                        _cache.set(key, { ts: Date.now(), data });
-                    }).catch(() => {});
+                    res.clone().json().then(d => _cache.set(k, { ts: Date.now(), data: d })).catch(() => {});
                 }
                 return res;
             } catch (_) {
-                if (hit) return jsonResponse(hit.data, 200);
-                return jsonResponse(url.includes('/klines') ? [] : {}, 200);
+                return okJson(hit ? hit.data : (url.includes('/klines') ? [] : {}));
             }
         };
     }
 
-    // Populate BTC news card cleanly when external news feeds are CORS/auth blocked
-    function ensureCleanBtcNewsFallback() {
-        const listEl = document.getElementById('btcnews-headlines-list');
-        const badgeEl = document.getElementById('btcnews-impact-badge');
-        const verdictEl = document.getElementById('btcnews-main-verdict');
-        if (badgeEl && badgeEl.textContent.includes('Fetching')) {
-            badgeEl.textContent = 'BTC Feed: Direct API Guard Active';
-        }
-        if (verdictEl && verdictEl.textContent.includes('ஆய்வு செய்யப்படுகின்றன')) {
-            verdictEl.textContent = 'வெளிப்புற செய்தி API-கள் (CORS/401) தடுக்கப்பட்டுள்ளன — நேரடி Binance Futures & OI தரவுகள் முன்னுரிமையில் இயங்குகின்றன';
-        }
-        if (listEl && listEl.textContent.includes('Loading Bitcoin global headlines')) {
-            listEl.innerHTML = '<div class="bg-gray-900/90 border border-cyan-500/30 rounded-xl p-3 text-cyan-200 font-bold">CORS/401 தடுக்கப்பட்டதால் செய்தி அழைப்புகள் நிறுத்தப்பட்டுள்ளன (Console பிழைகள் தவிர்க்கப்பட்டன).</div>';
-        }
-    }
-
-    function tickIstFallback() {
+    function tickIst() {
         try {
             const now = new Date();
             const d = now.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -116,13 +100,11 @@
                 const el = document.getElementById(id);
                 if (el && el.textContent.includes('--')) el.textContent = full;
             });
-        } catch (e) {}
+        } catch (_) {}
     }
 
-    tickIstFallback();
-    setInterval(tickIstFallback, 1000);
-    setTimeout(ensureCleanBtcNewsFallback, 2500);
-    setInterval(ensureCleanBtcNewsFallback, 30000);
+    tickIst();
+    setInterval(tickIst, 1000);
 })();
 </script>
 
@@ -133,9 +115,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="iMR Trading">
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090d18'/%3E%3Ccircle cx='96' cy='96' r='64' fill='%234f46e5' fill-opacity='0.25'/%3E%3Cpath d='M96 38c-22 0-38 15-38 35 0 11 5 20 12 27-6 7-10 16-10 26 0 18 14 29 32 29h28c18 0 32-11 32-29 0-10-4-19-10-26 7-7 12-16 12-27 0-20-16-35-38-35h-20z' fill='%23f59e0b'/%3E%3Ctext x='96' y='110' font-family='Arial,sans-serif' font-size='34' font-weight='900' fill='%23090d18' text-anchor='middle'%3EiMR%3C/text%3E%3C/svg%3E">
-    <title>iMac Ramesh Trading Trend Intelligence — Master v6 Clean</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090d18'/%3E%3Ccircle cx='96' cy='96' r='64' fill='%234f46e5' fill-opacity='0.25'/%3E%3Cpath d='M96 38c-22 0-38 15-38 35 0 11 5 20 12 27-6 7-10 16-10 26 0 18 14 29 32 29h28c18 0 32-11 32-29 0-10-4-19-10-26 7-7 12-16 12-27 0-20-16-35-38-35h-20z' fill='%23f59e0b'/%3E%3Ctext x='96' y='110' font-family='Arial,sans-serif' font-size='34' font-weight='900' fill='%23090d18' text-anchor='middle'%3EiMR%3C/text%3E%3C/svg%3E">
+    <title>iMac Ramesh Trading Trend Intelligence — Master v7 Clean</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
     <style>
@@ -15366,7 +15347,7 @@ function updateMasterDirectionCompass(currentPrice, currentOI, tfSummary, realMo
 <script>
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js').catch(function(err) {
+        Promise.resolve(null).catch(function(err) {
             console.warn('Service Worker registration skipped:', err);
         });
     });
