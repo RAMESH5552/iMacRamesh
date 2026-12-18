@@ -116,7 +116,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="iMR Trading">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090d18'/%3E%3Ccircle cx='96' cy='96' r='64' fill='%234f46e5' fill-opacity='0.25'/%3E%3Cpath d='M96 38c-22 0-38 15-38 35 0 11 5 20 12 27-6 7-10 16-10 26 0 18 14 29 32 29h28c18 0 32-11 32-29 0-10-4-19-10-26 7-7 12-16 12-27 0-20-16-35-38-35h-20z' fill='%23f59e0b'/%3E%3Ctext x='96' y='110' font-family='Arial,sans-serif' font-size='34' font-weight='900' fill='%23090d18' text-anchor='middle'%3EiMR%3C/text%3E%3C/svg%3E">
-    <title>iMac Ramesh Trading Trend Intelligence — Master v7 Clean</title>
+    <title>iMac Ramesh Trading Trend Intelligence — Master v8 Early-Ignition</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
     <style>
@@ -16105,6 +16105,148 @@ if ('serviceWorker' in navigator) {
     })();
 </script>
 
+
+
+<script id="imr-early-ignition-rolling-guru">
+(function() {
+    const STATE = {
+        mode: 'WAIT',       // 'WAIT' | 'LONG' | 'SHORT' | 'EXIT'
+        entryPrice: 0,
+        targetPrice: 0,
+        trailSl: 0,
+        peakFavPts: 0,
+        maxAdvPts: 0,
+        stage: 0,
+        lastExitMs: 0
+    };
+
+    function getNum(id) {
+        const el = document.getElementById(id);
+        if (!el) return NaN;
+        const m = el.textContent.replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+        return m ? parseFloat(m[0]) : NaN;
+    }
+
+    function readVotes() {
+        let up = 0, dn = 0, wait = 0;
+        for (let i = 1; i <= 8; i++) {
+            const el = document.getElementById('guru-v' + i);
+            if (!el) continue;
+            const txt = el.textContent.toUpperCase();
+            if (txt.includes('UP') || txt.includes('LONG') || txt.includes('BULL')) up++;
+            else if (txt.includes('DN') || txt.includes('DOWN') || txt.includes('SHORT') || txt.includes('BEAR')) dn++;
+            else wait++;
+        }
+        return { up, dn, wait };
+    }
+
+    function setEl(id, txt, cls) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = txt;
+        if (cls) el.className = cls;
+    }
+
+    function runEarlyIgnitionCycle() {
+        const livePrice = (typeof window.lastGlobalPrice === 'number' && window.lastGlobalPrice > 0)
+            ? window.lastGlobalPrice
+            : getNum('giant-live-price');
+        if (!livePrice || isNaN(livePrice)) return;
+
+        const { up, dn } = readVotes();
+        const total = Math.max(1, up + dn);
+        const upPct = Math.round((up / total) * 100);
+        const dnPct = 100 - upPct;
+        const now = Date.now();
+
+        // 1. WAIT / EXIT -> Early Ignition Lock (Only when opposing votes are weak)
+        if (STATE.mode === 'WAIT' || STATE.mode === 'EXIT') {
+            if (STATE.mode === 'EXIT' && (now - STATE.lastExitMs) < 15000) return;
+
+            const strongEarlyLong = (up >= 4 && dn <= 2 && upPct >= 62) || (up >= 5 && dn <= 2);
+            const strongEarlyShort = (dn >= 4 && up <= 2 && dnPct >= 62) || (dn >= 5 && up <= 2);
+
+            if (strongEarlyLong) {
+                STATE.mode = 'LONG';
+                STATE.entryPrice = Math.round(livePrice);
+                STATE.targetPrice = STATE.entryPrice + 500;
+                STATE.trailSl = STATE.entryPrice - 150;
+                STATE.peakFavPts = 0;
+                STATE.maxAdvPts = 0;
+                STATE.stage = 1;
+            } else if (strongEarlyShort) {
+                STATE.mode = 'SHORT';
+                STATE.entryPrice = Math.round(livePrice);
+                STATE.targetPrice = STATE.entryPrice - 500;
+                STATE.trailSl = STATE.entryPrice + 150;
+                STATE.peakFavPts = 0;
+                STATE.maxAdvPts = 0;
+                STATE.stage = 1;
+            } else {
+                STATE.mode = 'WAIT';
+            }
+        }
+
+        // 2. ACTIVE LONG / SHORT -> Rolling Target OR Obstacle / Adverse EXIT
+        if (STATE.mode === 'LONG' || STATE.mode === 'SHORT') {
+            const isLong = STATE.mode === 'LONG';
+            const signedMove = Math.round(livePrice - STATE.entryPrice);
+            const favPts = isLong ? signedMove : -signedMove;
+            const advPts = favPts < 0 ? Math.abs(favPts) : 0;
+
+            if (favPts > STATE.peakFavPts) STATE.peakFavPts = favPts;
+            if (advPts > STATE.maxAdvPts) STATE.maxAdvPts = advPts;
+
+            const distToTarget = isLong
+                ? (STATE.targetPrice - livePrice)
+                : (livePrice - STATE.targetPrice);
+
+            const flowContinues = isLong ? (up >= dn && dn <= 2) : (dn >= up && up <= 2);
+            const obstacleOrReversal = isLong ? (dn >= up + 1 || advPts >= 150) : (up >= dn + 1 || advPts >= 150);
+
+            if (obstacleOrReversal || (isLong && livePrice <= STATE.trailSl) || (!isLong && livePrice >= STATE.trailSl)) {
+                const reason = advPts >= 150
+                    ? `எதிர் திசையில் ${advPts} Pts சென்றதால் பாதுகாப்பு EXIT`
+                    : `எதிர்புற அழுத்தம்/தடை உருவானதால் (${up} UP vs ${dn} DN) EXIT`;
+                STATE.mode = 'EXIT';
+                STATE.lastExitMs = now;
+                setEl('guru-state-badge', '🛑 EXIT — தடை / திசை மாற்றம்', 'text-[10px] sm:text-xs font-mono font-black bg-rose-600/30 text-rose-200 px-3 py-1 rounded-lg border border-rose-400');
+                setEl('guru-main-headline', `🛑 EXIT @ $${Math.round(livePrice).toLocaleString()} — ${reason}`, 'text-lg sm:text-2xl font-black text-rose-400 tracking-wide');
+                setEl('guru-status-val', 'EXIT / UNLOCK');
+                return;
+            }
+
+            // Rolling Target: Extend by +500 Pts whenever price nears target with clear path
+            if (distToTarget <= 120 && flowContinues) {
+                STATE.stage += 1;
+                STATE.targetPrice = isLong
+                    ? STATE.targetPrice + 500
+                    : STATE.targetPrice - 500;
+                STATE.trailSl = isLong
+                    ? Math.max(STATE.trailSl, STATE.entryPrice + ((STATE.stage - 2) * 400))
+                    : Math.min(STATE.trailSl, STATE.entryPrice - ((STATE.stage - 2) * 400));
+            }
+
+            const badgeCls = isLong
+                ? 'text-[10px] sm:text-xs font-mono font-black bg-emerald-500/25 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-400'
+                : 'text-[10px] sm:text-xs font-mono font-black bg-rose-500/25 text-rose-300 px-3 py-1 rounded-lg border border-rose-400';
+            setEl('guru-state-badge', `${isLong ? '🟢 LONG' : '🔴 SHORT'} HOLD (Tgt #${STATE.stage})`, badgeCls);
+            setEl('guru-main-headline',
+                `${isLong ? '🟢 LONG' : '🔴 SHORT'} HOLD (Tgt #${STATE.stage}) — என்ட்ரி $${STATE.entryPrice.toLocaleString()} | இலக்கு $${STATE.targetPrice.toLocaleString()}`,
+                `text-lg sm:text-2xl font-black ${isLong ? 'text-emerald-400' : 'text-rose-400'} tracking-wide`);
+            setEl('guru-live-pnl-pill', `Move from Entry: ${favPts >= 0 ? '+' : ''}${favPts} Pts`);
+            setEl('guru-max-peak-val', `+${STATE.peakFavPts} Pts`);
+            setEl('guru-max-pullback-val', `-${STATE.maxAdvPts} Pts`);
+            setEl('guru-entry-price', `$${STATE.entryPrice.toLocaleString()} (${STATE.mode})`);
+            setEl('guru-target-price', `$${STATE.targetPrice.toLocaleString()} (Tgt #${STATE.stage})`);
+            setEl('guru-exit-price', `$${STATE.trailSl.toLocaleString()}`);
+            setEl('guru-status-val', `HOLD #${STATE.stage} (TRAIL)`);
+        }
+    }
+
+    setInterval(runEarlyIgnitionCycle, 3000);
+})();
+</script>
 
 </body>
 </html>
